@@ -51,3 +51,38 @@ jobs:
 
       - name: Build (${{ matrix.pkg }})
         run: npm run build -w ${{ matrix.pkg }}
+
+  database:
+    name: database schema + seed
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: p7
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Apply schema (init.sql)
+        run: psql -h localhost -U postgres -d p7 -v ON_ERROR_STOP=1 -f database/init.sql
+
+      - name: Apply seed (seed.sql)
+        run: psql -h localhost -U postgres -d p7 -v ON_ERROR_STOP=1 -f database/seed.sql
+
+      - name: Smoke test (counts + constraint rejections)
+        run: psql -h localhost -U postgres -d p7 -v ON_ERROR_STOP=1 -f database/tests/smoke-test.sql
