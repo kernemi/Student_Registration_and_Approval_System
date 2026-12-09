@@ -1,0 +1,33 @@
+# application.reviewed event payload schema
+# Published by the Application service on a registrar review
+# decision; consumed by the Notification service.
+# Source of truth: contracts/asyncapi/asyncapi.yaml
+title: ApplicationReviewedPayload
+type: object
+additionalProperties: false
+required:
+  - eventId
+  - applicationId
+  - decision
+  - reviewedAt
+  - studentId
+properties:
+  eventId:
+    type: string
+    format: uuid
+    description: Unique event id; dedup key on the consumer side.
+  applicationId:
+    type: string
+    format: uuid
+  decision:
+    type: string
+    enum: [approve, reject, return]
+  comment:
+    type: string
+    description: Registrar comment; present on reject/return.
+  reviewedAt:
+    type: string
+    format: date-time
+  studentId:
+    type: string
+    format: uuid

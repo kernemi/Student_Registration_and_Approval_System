@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: ${{ matrix.pkg }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { pkg: '@p7/auth',             dir: 'services/auth' }
+          - { pkg: '@p7/applications',     dir: 'services/applications' }
+          - { pkg: '@p7/documents',        dir: 'services/documents' }
+          - { pkg: '@p7/payments',         dir: 'services/payments' }
+          - { pkg: '@p7/notifications',    dir: 'services/notifications' }
+          - { pkg: '@p7/reports',          dir: 'services/reports' }
+          - { pkg: '@p7/portal',           dir: 'apps/portal' }
+          - { pkg: '@p7/design-system',    dir: 'packages/design-system' }
+          - { pkg: '@p7/auth-middleware',  dir: 'packages/auth-middleware' }
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies (npm ci, all workspaces)
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint (${{ matrix.dir }})
+        run: npx eslint ${{ matrix.dir }}
+
+      - name: Test (${{ matrix.pkg }})
+        run: npm test -w ${{ matrix.pkg }}
+
+      - name: Build (${{ matrix.pkg }})
+        run: npm run build -w ${{ matrix.pkg }}

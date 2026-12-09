@@ -1,0 +1,133 @@
+# P7 Student Registration — base stack (Task 1.4).
+# Infrastructure + gateway now; services and portal are stubbed and enabled
+# in later tasks (see notes at the bottom of each commented block).
+name: p7-student-registration
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-p7}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-p7}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - p7net
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - p7net
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    volumes:
+      - minio_data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - p7net
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # Web UI
+    networks:
+      - p7net
+
+  gateway:
+    image: nginx:alpine
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+      - redis
+      - minio
+      - mailhog
+    networks:
+      - p7net
+
+  # ---- Service stubs (enabled in later tasks) --------------------------
+  # Each gets a multi-stage Dockerfile + healthcheck when its task lands.
+  #
+  # auth:
+  #   build: ./services/auth
+  #   environment: &svcEnv
+  #     DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-p7}
+  #     REDIS_URL: redis://redis:6379
+  #     JWT_SECRET: ${JWT_SECRET}
+  #   depends_on:
+  #     postgres: { condition: service_healthy }
+  #   networks: [p7net]
+  #
+  # applications:
+  #   build: ./services/applications
+  #   <<: *svcEnv
+  #   networks: [p7net]
+  #
+  # documents:
+  #   build: ./services/documents
+  #   <<: *svcEnv
+  #   S3_ENDPOINT: http://minio:9000
+  #   networks: [p7net]
+  #
+  # payments:
+  #   build: ./services/payments
+  #   <<: *svcEnv
+  #   PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-mock}
+  #   PAYMENT_SIGNING_SECRET: ${PAYMENT_SIGNING_SECRET}
+  #   networks: [p7net]
+  #
+  # notifications:
+  #   build: ./services/notifications
+  #   <<: *svcEnv
+  #   SMTP_HOST: mailhog
+  #   SMTP_PORT: 1025
+  #   networks: [p7net]
+  #
+  # reports:
+  #   build: ./services/reports
+  #   <<: *svcEnv
+  #   networks: [p7net]
+  #
+  # portal:   # enabled in Task 13
+  #   build: ./apps/portal
+  #   ports: ["5173:80"]
+  #   networks: [p7net]
+
+networks:
+  p7net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  minio_data:

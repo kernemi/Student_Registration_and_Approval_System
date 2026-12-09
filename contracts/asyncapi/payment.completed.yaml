@@ -1,0 +1,41 @@
+# payment.completed event payload schema
+# Shared by publisher (Payment service) and consumers
+# (Notification service, Application registration consumer).
+# Source of truth: contracts/asyncapi/asyncapi.yaml
+title: PaymentCompletedPayload
+type: object
+additionalProperties: false
+required:
+  - eventId
+  - studentId
+  - feeId
+  - applicationId
+  - amount
+  - paidAt
+  - reference
+properties:
+  eventId:
+    type: string
+    format: uuid
+    description: Unique event id; dedup key on the consumer side.
+  studentId:
+    type: string
+    format: uuid
+  feeId:
+    type: string
+    format: uuid
+  applicationId:
+    type: string
+    format: uuid
+  amount:
+    type: number
+    exclusiveMinimum: 0
+    description: Server-side fee amount (2 decimal places).
+  paidAt:
+    type: string
+    format: date-time
+  reference:
+    type: string
+    minLength: 1
+    maxLength: 64
+    description: Payment reference (idempotency key).

@@ -1,0 +1,130 @@
+asyncapi: 2.6.0
+info:
+  title: P7 Event Contracts
+  version: 0.1.0
+  description: >
+    Redis Pub/Sub event contract for the P7 student registration
+    platform. The Payment service publishes payment.completed;
+    the Application service publishes application.reviewed. The
+    Notification service and the Application service's registration
+    consumer subscribe. Publisher and consumer both validate
+    payloads against these schemas (loose coupling via a shared
+    contract only).
+defaultContentType: application/json
+
+channels:
+  payment.completed:
+    description: >
+      Published by the Payment service after a verified,
+      idempotent payment. Consumers: Notification service
+      (exactly-once in-app notification + email, dedup by
+      eventId) and the Application service registration
+      consumer (AWAITING_PAYMENT → REGISTERED, guarded).
+    subscribe:
+      operationId: onPaymentCompleted
+      message:
+        $ref: '#/components/messages/PaymentCompleted'
+    publish:
+      operationId: publishPaymentCompleted
+      message:
+        $ref: '#/components/messages/PaymentCompleted'
+
+  application.reviewed:
+    description: >
+      Published by the Application service when a registrar
+      applies a review decision. Consumer: Notification service
+      (student in-app notification; includes decision comment
+      on reject/return).
+    subscribe:
+      operationId: onApplicationReviewed
+      message:
+        $ref: '#/components/messages/ApplicationReviewed'
+    publish:
+      operationId: publishApplicationReviewed
+      message:
+        $ref: '#/components/messages/ApplicationReviewed'
+
+components:
+  messages:
+    PaymentCompleted:
+      name: paymentCompleted
+      title: Payment completed
+      summary: A registration fee has been paid and verified.
+      payload:
+        $ref: '#/components/schemas/PaymentCompletedPayload'
+    ApplicationReviewed:
+      name: applicationReviewed
+      title: Application reviewed
+      summary: A registrar reviewed an application.
+      payload:
+        $ref: '#/components/schemas/ApplicationReviewedPayload'
+
+  schemas:
+    PaymentCompletedPayload:
+      type: object
+      additionalProperties: false
+      required:
+        - eventId
+        - studentId
+        - feeId
+        - applicationId
+        - amount
+        - paidAt
+        - reference
+      properties:
+        eventId:
+          type: string
+          format: uuid
+          description: Unique event id; dedup key on the consumer side.
+        studentId:
+          type: string
+          format: uuid
+        feeId:
+          type: string
+          format: uuid
+        applicationId:
+          type: string
+          format: uuid
+        amount:
+          type: number
+          format: double
+          exclusiveMinimum: 0
+          description: Server-side fee amount (2 decimal places).
+        paidAt:
+          type: string
+          format: date-time
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: Payment reference (idempotency key).
+
+    ApplicationReviewedPayload:
+      type: object
+      additionalProperties: false
+      required:
+        - eventId
+        - applicationId
+        - decision
+        - reviewedAt
+        - studentId
+      properties:
+        eventId:
+          type: string
+          format: uuid
+          description: Unique event id; dedup key on the consumer side.
+        applicationId:
+          type: string
+          format: uuid
+        decision:
+          type: string
+          enum: [approve, reject, return]
+        comment:
+          type: string
+          description: Registrar comment; present on reject/return.
+        reviewedAt:
+          type: string
+          format: date-time
+        studentId:
+          type: string
+          format: uuid
