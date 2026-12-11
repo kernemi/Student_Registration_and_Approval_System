@@ -14,7 +14,9 @@
   },
   "scripts": {
     "lint": "eslint .",
+    "pretest": "npm run build -w @p7/auth-middleware",
     "test": "vitest run",
+    "prebuild": "npm run build -w @p7/auth-middleware",
     "build": "npm run build --workspaces --if-present",
     "format": "prettier --write \"**/*.{ts,tsx,json,md,yml,yaml}\""
   },

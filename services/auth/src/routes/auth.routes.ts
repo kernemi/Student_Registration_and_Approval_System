@@ -1,0 +1,26 @@
+import { Router, type RequestHandler } from 'express';
+import { requireAuth, requireRole } from '@p7/auth-middleware';
+import type { AuthController } from '../controllers/auth.controller.js';
+import { asyncHandler } from '../lib/asyncHandler.js';
+
+export interface AuthRouterOptions {
+  controller: AuthController;
+  jwtSecret: string;
+  loadPrincipal: (id: string) => Promise<{ id: string; role: 'student' | 'registrar'; name?: string } | null>;
+  loginRateLimiter: RequestHandler;
+}
+
+export function createAuthRouter(options: AuthRouterOptions): Router {
+  const { controller, jwtSecret, loadPrincipal, loginRateLimiter } = options;
+  const authenticated = requireAuth({ secret: jwtSecret, loadUser: loadPrincipal });
+  const registrarOnly = requireRole('registrar');
+
+  const router = Router();
+
+  router.post('/login', loginRateLimiter, asyncHandler(controller.login));
+  router.get('/me', authenticated, asyncHandler(controller.me));
+  router.post('/logout', authenticated, asyncHandler(controller.logout));
+  router.get('/registrar/ping', authenticated, registrarOnly, controller.registrarPing);
+
+  return router;
+}

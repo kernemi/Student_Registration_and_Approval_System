@@ -1,0 +1,8 @@
+# Keep build contexts small; images install and compile from source.
+**/node_modules
+**/dist
+**/coverage
+**/.vite
+.git
+.env
+*.log

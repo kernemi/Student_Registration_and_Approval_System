@@ -1,3 +1,16 @@
-// @p7/auth-middleware — shared auth middleware placeholder.
-// requireAuth / requireRole arrive in task 3.3.
-export const AUTH_MIDDLEWARE_PLACEHOLDER = true;
+// @p7/auth-middleware — shared JWT + role middleware (design.md §3.2).
+export {
+  signToken,
+  verifyToken,
+  TokenError,
+  type AuthenticatedUser,
+  type Role,
+  type SignTokenOptions,
+  type TokenClaims,
+  type TokenFailure,
+} from './tokens.js';
+export {
+  requireAuth,
+  requireRole,
+  type RequireAuthOptions,
+} from './middleware.js';

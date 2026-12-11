@@ -69,25 +69,36 @@ services:
     ports:
       - "8080:8080"
     depends_on:
-      - postgres
-      - redis
-      - minio
-      - mailhog
+      - auth
+    networks:
+      - p7net
+
+  # ---- Auth service (Task 3) -------------------------------------------
+  auth:
+    build:
+      context: .
+      dockerfile: services/auth/Dockerfile
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-p7}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-jwt-secret}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-5}
+      PORT: "3001"
+    ports:
+      - "${AUTH_PORT:-3001}:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3001/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - p7net
 
   # ---- Service stubs (enabled in later tasks) --------------------------
   # Each gets a multi-stage Dockerfile + healthcheck when its task lands.
-  #
-  # auth:
-  #   build: ./services/auth
-  #   environment: &svcEnv
-  #     DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-p7}
-  #     REDIS_URL: redis://redis:6379
-  #     JWT_SECRET: ${JWT_SECRET}
-  #   depends_on:
-  #     postgres: { condition: service_healthy }
-  #   networks: [p7net]
   #
   # applications:
   #   build: ./services/applications

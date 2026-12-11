@@ -1,16 +1,31 @@
-// @p7/auth — service entrypoint (scaffold; routes arrive in later tasks).
-import express from 'express';
+// @p7/auth — service entrypoint (design.md §3.2).
+import { Pool } from 'pg';
+import { createApp } from './app.js';
+import { loadConfig } from './config.js';
+import { PgUsersRepository } from './repositories/users.repository.js';
 
-export const app = express();
+const config = loadConfig();
+const pool = new Pool({ connectionString: config.databaseUrl });
 
-app.get('/healthz', (_req, res) => {
-  res.status(200).json({ service: 'auth', status: 'ok' });
+export const app = createApp({
+  users: new PgUsersRepository(pool),
+  jwtSecret: config.jwtSecret,
+  jwtExpiresIn: config.jwtExpiresIn,
+  rateLimitMax: config.rateLimitMax,
+  rateLimitWindowMs: config.rateLimitWindowMs,
 });
 
-const PORT = Number(process.env.PORT ?? 3000);
-
 if (process.env.NODE_ENV !== 'test') {
-  app.listen(PORT, () => {
-    console.log(`@p7/auth listening on ${PORT}`);
+  const server = app.listen(config.port, () => {
+    console.log(`@p7/auth listening on ${config.port}`);
   });
+
+  const shutdown = (signal: string) => {
+    console.log(`@p7/auth received ${signal}, shutting down`);
+    server.close(() => {
+      void pool.end().finally(() => process.exit(0));
+    });
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }
