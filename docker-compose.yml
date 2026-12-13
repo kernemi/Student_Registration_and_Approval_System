@@ -1,6 +1,7 @@
 # P7 Student Registration — base stack (Task 1.4, extended per task).
-# Infra plus the Auth (Task 3), Applications (Task 5) and gateway services.
-# Remaining services are stubbed and enabled in later tasks (see notes below).
+# Infra plus the Auth (Task 3), Applications (Task 5), Documents (Task 6) and
+# gateway services. Remaining services are stubbed and enabled in later tasks
+# (see notes below).
 name: p7-student-registration
 
 services:
@@ -36,7 +37,11 @@ services:
       - p7net
 
   minio:
-    image: minio/minio:latest
+    # The upstream `minio/minio` Docker Hub repository is no longer accessible
+    # from this environment (pull access denied), so the public Elestio repack
+    # of the same MinIO server release is used, pinned by digest. The binary,
+    # S3 API, console and `mc` healthcheck command are unchanged.
+    image: elestio/minio@sha256:25348a257f1ece1b192f25f6cd9854618fa86422ac87b494b5d4e629c556d4bd
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
@@ -62,6 +67,23 @@ services:
     networks:
       - p7net
 
+  # One-shot: uploads the placeholder objects referenced by the seeded
+  # applications.documents rows so seeded demo applications download cleanly.
+  minio-seed:
+    image: elestio/minio@sha256:25348a257f1ece1b192f25f6cd9854618fa86422ac87b494b5d4e629c556d4bd
+    entrypoint: ["/bin/sh", "/seed-minio.sh"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    volumes:
+      - ./database/seed-minio.sh:/seed-minio.sh:ro
+    depends_on:
+      minio:
+        condition: service_healthy
+    restart: "no"
+    networks:
+      - p7net
+
   gateway:
     image: nginx:alpine
     volumes:
@@ -71,6 +93,7 @@ services:
     depends_on:
       - auth
       - applications
+      - documents
     networks:
       - p7net
 
@@ -92,6 +115,34 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3001/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - p7net
+
+  # ---- Documents service (Task 6) ---------------------------------------
+  documents:
+    build:
+      context: .
+      dockerfile: services/documents/Dockerfile
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-p7}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-jwt-secret}
+      PORT: "3003"
+      S3_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
+      S3_SECRET: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_BUCKET: documents
+    ports:
+      - "${DOCUMENTS_PORT:-3003}:3003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3003/healthz"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -122,12 +173,6 @@ services:
 
   # ---- Service stubs (enabled in later tasks) --------------------------
   # Each gets a multi-stage Dockerfile + healthcheck when its task lands.
-  #
-  # documents:
-  #   build: ./services/documents
-  #   <<: *svcEnv
-  #   S3_ENDPOINT: http://minio:9000
-  #   networks: [p7net]
   #
   # payments:
   #   build: ./services/payments

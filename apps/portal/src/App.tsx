@@ -6,6 +6,7 @@ import { IndexRedirect } from './components/IndexRedirect.js';
 import { RequireRole } from './components/RequireRole.js';
 import { LoginPage } from './pages/LoginPage.js';
 import { ApplicationFormPage } from './pages/ApplicationFormPage.js';
+import { RegistrarApplicantPage } from './pages/RegistrarApplicantPage.js';
 import { RegistrarDashboard } from './pages/RegistrarDashboard.js';
 import { StudentDashboard } from './pages/StudentDashboard.js';
 import { NotFoundPage } from './pages/NotFoundPage.js';
@@ -40,6 +41,14 @@ export function AppRoutes() {
             element={
               <RequireRole role="student">
                 <ApplicationFormPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/registrar/applications/:applicationId"
+            element={
+              <RequireRole role="registrar">
+                <RegistrarApplicantPage />
               </RequireRole>
             }
           />

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Card, StatusBadge, Table, type TableColumn } from '@p7/design-system';
 import { useAuth } from '../state/AuthContext.js';
 import {
@@ -59,7 +60,14 @@ export function RegistrarDashboard() {
       key: 'applicant',
       header: 'Applicant',
       sortable: true,
-      render: (row) => applicantName(row),
+      render: (row) => (
+        <Link
+          to={`/registrar/applications/${row.id}`}
+          className="font-semibold text-blue-700 underline-offset-2 hover:underline"
+        >
+          {applicantName(row)}
+        </Link>
+      ),
       sortValue: (row) => applicantName(row),
     },
     { key: 'department', header: 'Department', sortable: true },
@@ -76,6 +84,19 @@ export function RegistrarDashboard() {
       sortable: true,
       render: (row) => formatTimestamp(row.submitted_at),
       sortValue: (row) => row.submitted_at ?? '',
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      render: (row) => (
+        <Link
+          to={`/registrar/applications/${row.id}`}
+          className="text-sm font-semibold text-blue-700 underline-offset-2 hover:underline"
+          aria-label={`Open ${applicantName(row)} application`}
+        >
+          Open
+        </Link>
+      ),
     },
   ];
 

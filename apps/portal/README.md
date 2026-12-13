@@ -7,7 +7,8 @@ Tailwind CSS 4, compiled by `@tailwindcss/vite`.
 
 - `src/App.tsx` — providers (`ServiceStatusProvider`, `AuthProvider`) and the
   route table (`/login`, `/student`, `/student/applications/new`,
-  `/student/applications/:applicationId/edit`, `/registrar`, fallback page)
+  `/student/applications/:applicationId/edit`, `/registrar`,
+  `/registrar/applications/:applicationId`, fallback page)
 - `src/components/RequireRole.tsx` — role guard; anonymous → `/login`, wrong
   role → the user's own home
 - `src/components/AppShell.tsx` — header, account menu, sign-out, degradation
@@ -17,12 +18,22 @@ Tailwind CSS 4, compiled by `@tailwindcss/vite`.
 - `src/lib/api.ts` — `fetch` wrapper: attaches the Bearer token, maps the
   shared `{ error: { code, message, details } }` contract to `ApiError`, maps
   502/503 and network failures to `ServiceUnavailableError` and raises the
-  global banner signal, and clears the session on 401
+  global banner signal, clears the session on 401, and sends multipart
+  `FormData` without forcing a JSON content type. `apiDownload` fetches a
+  protected file as a `Blob` and returns an object URL so the token never
+  appears in a URL.
 - `src/lib/applications.ts` — application API calls and helpers (`isEditable`,
   `applicantName`, `formatTimestamp`) mirroring the snake_case contract
+- `src/lib/documents.ts` — document types, `listDocuments`/`uploadDocument`/
+  `deleteDocument`, inline file checks (`validateFile`), size/date formatting,
+  and `downloadDocument`
+- `src/components/DocumentChecklist.tsx` — per-application upload (document
+  type + file), list, download and delete; inline rejection for unsupported
+  types and files over 5 MB; read-only with a hint outside `DRAFT`/`RETURNED`
 - `src/pages/` — login screen, student dashboard (own applications, submit
-  action), application form (create/edit draft), registrar queue (status
-  filter), not-found page
+  action), application form (create/edit draft plus the document checklist),
+  registrar queue (status filter), registrar applicant detail (read-only
+  application + document downloads), not-found page
 
 ## Tailwind CSS 4
 
@@ -47,9 +58,10 @@ npm run dev -w @p7/portal
 
 Vite serves the portal on `http://localhost:5173` and proxies `/api` to the
 nginx gateway on `http://localhost:8080` (so run
-`docker compose up -d postgres auth applications gateway` first). Students can
-then create, edit and submit applications, and registrars see the submitted
-queue. If the gateway is published on another host/port, set
+`docker compose up -d postgres minio auth applications documents gateway`
+first). Students can then create, edit and submit applications and attach
+documents, and registrars see the submitted queue and can download an
+applicant's documents. If the gateway is published on another host/port, set
 `VITE_PROXY_TARGET` for the dev server (for example
 `VITE_PROXY_TARGET=http://localhost:8088`) or `VITE_API_BASE_URL` to call an
 absolute API origin instead of the proxy.
@@ -69,3 +81,6 @@ npm test -w @p7/portal
 - `tests/applications.test.tsx` — dashboard listing and submit, draft creation,
   server-driven 400 when editing a submitted application, registrar queue
   filtered to `SUBMITTED`
+- `tests/documents.test.tsx` — checklist listing, multipart PDF upload and list
+  refresh, inline `.exe` rejection without an API call, server `400`/`409`
+  messages, download links on the registrar applicant detail page

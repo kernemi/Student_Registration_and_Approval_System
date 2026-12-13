@@ -126,6 +126,7 @@ describe('application form and student dashboard', () => {
     stubApi({
       'GET /api/auth/me': STUDENT,
       'GET /api/applications/a1': SUBMITTED,
+      'GET /api/documents': [],
       'PUT /api/applications/a1': jsonResponse(
         {
           error: {

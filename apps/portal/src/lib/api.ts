@@ -73,12 +73,17 @@ export interface ApiRequestOptions {
   signal?: AbortSignal;
 }
 
+function isFormData(body: unknown): body is FormData {
+  return typeof FormData !== 'undefined' && body instanceof FormData;
+}
+
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
   const { method = 'GET', body, signal } = options;
   const token = options.token === undefined ? getStoredToken() : options.token;
+  const multipart = isFormData(body);
 
   const headers = new Headers();
-  if (body !== undefined) headers.set('Content-Type', 'application/json');
+  if (body !== undefined && !multipart) headers.set('Content-Type', 'application/json');
   if (token) headers.set('Authorization', `Bearer ${token}`);
 
   let response: Response;
@@ -87,7 +92,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
       method,
       headers,
       signal,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : multipart ? body : JSON.stringify(body),
     });
   } catch (error) {
     if ((error as { name?: string }).name === 'AbortError') throw error;
@@ -127,6 +132,58 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
 
   return payload as T;
 }
+
+export interface DownloadedFile {
+  blob: Blob;
+  filename: string | null;
+}
+
+/**
+ * Fetch a binary response (document download) with the same auth, 401 and
+ * degradation handling as JSON requests.
+ */
+export async function apiDownload(path: string): Promise<DownloadedFile> {
+  const token = getStoredToken();
+  const headers = new Headers();
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, { headers });
+  } catch (error) {
+    if ((error as { name?: string }).name === 'AbortError') throw error;
+    unavailableHandler?.(true);
+    throw new ServiceUnavailableError('Cannot reach the server. Check your connection.');
+  }
+
+  if (response.status === 502 || response.status === 503) {
+    unavailableHandler?.(true);
+    throw new ServiceUnavailableError();
+  }
+  unavailableHandler?.(false);
+
+  if (!response.ok) {
+    if (response.status === 401 && token) unauthorizedHandler?.();
+    const text = await response.text();
+    let contract: { code?: string; message?: string; details?: unknown } | undefined;
+    try {
+      contract = (JSON.parse(text) as { error?: typeof contract }).error;
+    } catch {
+      contract = undefined;
+    }
+    throw new ApiError(
+      response.status,
+      contract?.code ?? 'REQUEST_FAILED',
+      contract?.message ?? `Download failed with status ${response.status}`,
+      contract?.details,
+    );
+  }
+
+  const disposition = response.headers.get('Content-Disposition');
+  const match = disposition ? /filename="([^"]+)"/i.exec(disposition) : null;
+  return { blob: await response.blob(), filename: match?.[1] ?? null };
+}
+
 
 export const api = {
   get: <T>(path: string, options?: Omit<ApiRequestOptions, 'method' | 'body'>) =>

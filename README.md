@@ -27,15 +27,19 @@ npm run build
 ```
 
 Every deployable exposes `/healthz`. Infra (Postgres, Redis, MinIO, MailHog) is
-wired via `docker-compose.yml`. The Auth and Applications services run against
-the seeded database; the remaining services are enabled as their tasks land.
+wired via `docker-compose.yml`. The Auth, Applications and Documents services
+run against the seeded database and object store; the remaining services are
+enabled as their tasks land.
 
 ```bash
-docker compose up -d postgres auth applications gateway
+docker compose up -d postgres minio auth applications documents gateway
 ```
 
-See `services/auth/README.md` and `services/applications/README.md` for the
-endpoint tables, demo curls and behaviour notes.
+The `minio-seed` one-shot container uploads placeholder objects for the
+document rows in `database/seed.sql`, so seeded applications download cleanly.
+See `services/auth/README.md`, `services/applications/README.md` and
+`services/documents/README.md` for endpoint tables, demo curls and behaviour
+notes.
 
 ## Frontend styling
 

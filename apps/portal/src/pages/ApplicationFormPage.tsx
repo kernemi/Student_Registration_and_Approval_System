@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Button, Card, Input, statusLabel } from '@p7/design-system';
+import { DocumentChecklist } from '../components/DocumentChecklist.js';
 import {
   createApplication,
   getApplication,
@@ -227,6 +228,23 @@ export function ApplicationFormPage() {
           </form>
         )}
       </Card>
+
+      {applicationId ? (
+        <DocumentChecklist
+          applicationId={applicationId}
+          canEdit={status !== null && isEditable(status)}
+        />
+      ) : (
+        <Card
+          title="Supporting documents"
+          subtitle="The checklist becomes available once the draft exists."
+        >
+          <p className="m-0 text-sm text-slate-500">
+            Save this application as a draft, then reopen it to attach a PDF, JPG or PNG
+            transcript (up to 5 MB).
+          </p>
+        </Card>
+      )}
     </div>
   );
 }
