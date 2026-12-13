@@ -1,34 +1,132 @@
-import { Card, Table } from '@p7/design-system';
+import { useEffect, useState } from 'react';
+import { Card, StatusBadge, Table, type TableColumn } from '@p7/design-system';
 import { useAuth } from '../state/AuthContext.js';
+import {
+  applicantName,
+  formatTimestamp,
+  listApplications,
+  type Application,
+  type ApplicationStatus,
+} from '../lib/applications.js';
 
-type QueueRow = { id: string; applicant: string; status: string; submitted: string };
-
-const PLACEHOLDER_ROWS: QueueRow[] = [
-  { id: 'demo-1', applicant: 'Awaiting live data', status: 'SUBMITTED', submitted: '—' },
+const FILTER_OPTIONS: Array<{ value: ApplicationStatus | 'ALL'; label: string }> = [
+  { value: 'SUBMITTED', label: 'Submitted' },
+  { value: 'UNDER_REVIEW', label: 'Under review' },
+  { value: 'RETURNED', label: 'Returned' },
+  { value: 'APPROVED', label: 'Approved' },
+  { value: 'AWAITING_PAYMENT', label: 'Awaiting payment' },
+  { value: 'REGISTERED', label: 'Registered' },
+  { value: 'REJECTED', label: 'Rejected' },
+  { value: 'DRAFT', label: 'Draft' },
+  { value: 'ALL', label: 'All statuses' },
 ];
 
-const COLUMNS = [
-  { key: 'applicant', header: 'Applicant', sortable: true },
-  { key: 'status', header: 'Status', sortable: true },
-  { key: 'submitted', header: 'Submitted', sortable: true },
-];
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : 'Could not load the registrar queue.';
+}
 
 export function RegistrarDashboard() {
   const { user } = useAuth();
+  const [statusFilter, setStatusFilter] = useState<ApplicationStatus | 'ALL'>('SUBMITTED');
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+
+    const filters = statusFilter === 'ALL' ? {} : { status: statusFilter };
+    listApplications(filters)
+      .then((rows) => {
+        if (!cancelled) setApplications(rows);
+      })
+      .catch((cause: unknown) => {
+        if (!cancelled) setError(errorMessage(cause));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [statusFilter]);
+
+  const columns: TableColumn<Application>[] = [
+    {
+      key: 'applicant',
+      header: 'Applicant',
+      sortable: true,
+      render: (row) => applicantName(row),
+      sortValue: (row) => applicantName(row),
+    },
+    { key: 'department', header: 'Department', sortable: true },
+    {
+      key: 'status',
+      header: 'Status',
+      sortable: true,
+      render: (row) => <StatusBadge status={row.status} />,
+      sortValue: (row) => row.status,
+    },
+    {
+      key: 'submitted_at',
+      header: 'Submitted',
+      sortable: true,
+      render: (row) => formatTimestamp(row.submitted_at),
+      sortValue: (row) => row.submitted_at ?? '',
+    },
+  ];
 
   return (
     <div className="flex flex-col gap-4">
       <Card title="Registrar queue" subtitle={`Signed in as ${user?.name ?? 'registrar'}`}>
-        <p className="mt-0 text-slate-500">
-          Applications submitted by students will be reviewed from here. Live queue data
-          arrives with the application service.
-        </p>
-        <Table
-          columns={COLUMNS}
-          rows={PLACEHOLDER_ROWS}
-          rowKey={(row) => row.id}
-          emptyMessage="No applications in the queue yet."
-        />
+        <div className="mb-4 flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1.5 text-sm font-semibold text-slate-700">
+            Filter by status
+            <select
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              value={statusFilter}
+              onChange={(event) =>
+                setStatusFilter(event.target.value as ApplicationStatus | 'ALL')
+              }
+            >
+              {FILTER_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          {!loading && (
+            <p className="m-0 pb-2 text-sm text-slate-500" role="status">
+              {applications.length} application{applications.length === 1 ? '' : 's'}
+            </p>
+          )}
+        </div>
+
+        {error && (
+          <div
+            className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+            role="alert"
+          >
+            {error}
+          </div>
+        )}
+
+        {loading ? (
+          <p className="m-0 text-slate-500" role="status">
+            Loading the queue…
+          </p>
+        ) : (
+          <Table
+            columns={columns}
+            rows={applications}
+            rowKey={(row) => row.id}
+            emptyMessage="No applications match this filter."
+          />
+        )}
       </Card>
     </div>
   );

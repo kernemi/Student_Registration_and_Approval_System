@@ -8,16 +8,10 @@ import { AppRoutes } from '../src/App.js';
 import { AuthProvider } from '../src/state/AuthContext.js';
 import { ServiceStatusProvider } from '../src/state/ServiceStatus.js';
 import { TOKEN_KEY } from '../src/lib/api.js';
+import { jsonResponse, stubApi } from './helpers/mockApi.js';
 
 const STUDENT = { id: 's1', name: 'Abebe Bikila', role: 'student' };
 const REGISTRAR = { id: 'r1', name: 'Registrar Ruth', role: 'registrar' };
-
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
 
 function renderLogin() {
   return render(
@@ -53,10 +47,10 @@ afterEach(() => {
 
 describe('login screen', () => {
   it('signs a student in, stores the token, and routes to the student dashboard', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(jsonResponse({ token: 'student-token', user: STUDENT }));
-    vi.stubGlobal('fetch', fetchMock);
+    const fetchMock = stubApi({
+      'POST /api/auth/login': { token: 'student-token', user: STUDENT },
+      'GET /api/applications/me': [],
+    });
 
     renderLogin();
     await screen.findByRole('heading', { name: 'Sign in' });
@@ -77,10 +71,10 @@ describe('login screen', () => {
   });
 
   it('routes a registrar to the registrar queue', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue(jsonResponse({ token: 'registrar-token', user: REGISTRAR })),
-    );
+    stubApi({
+      'POST /api/auth/login': { token: 'registrar-token', user: REGISTRAR },
+      'GET /api/applications': [],
+    });
 
     renderLogin();
     await screen.findByRole('heading', { name: 'Sign in' });
@@ -90,12 +84,12 @@ describe('login screen', () => {
   });
 
   it('shows an inline error for wrong credentials and keeps the user signed out', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue(
-        jsonResponse({ error: { code: 'UNAUTHORIZED', message: 'Invalid email or password' } }, 401),
+    stubApi({
+      'POST /api/auth/login': jsonResponse(
+        { error: { code: 'UNAUTHORIZED', message: 'Invalid email or password' } },
+        401,
       ),
-    );
+    });
 
     renderLogin();
     await screen.findByRole('heading', { name: 'Sign in' });
@@ -107,12 +101,12 @@ describe('login screen', () => {
   });
 
   it('shows a rate-limit message on 429', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue(
-        jsonResponse({ error: { code: 'RATE_LIMITED', message: 'Too many requests' } }, 429),
+    stubApi({
+      'POST /api/auth/login': jsonResponse(
+        { error: { code: 'RATE_LIMITED', message: 'Too many requests' } },
+        429,
       ),
-    );
+    });
 
     renderLogin();
     await screen.findByRole('heading', { name: 'Sign in' });
@@ -122,8 +116,7 @@ describe('login screen', () => {
   });
 
   it('validates empty fields without calling the API', async () => {
-    const fetchMock = vi.fn();
-    vi.stubGlobal('fetch', fetchMock);
+    const fetchMock = stubApi({});
 
     renderLogin();
     await screen.findByRole('heading', { name: 'Sign in' });

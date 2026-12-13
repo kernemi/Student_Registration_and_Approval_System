@@ -7,16 +7,30 @@ import { AppRoutes } from '../src/App.js';
 import { AuthProvider } from '../src/state/AuthContext.js';
 import { ServiceStatusProvider } from '../src/state/ServiceStatus.js';
 import { TOKEN_KEY } from '../src/lib/api.js';
+import { jsonResponse, stubApi } from './helpers/mockApi.js';
 
 const STUDENT = { id: 's1', name: 'Abebe Bikila', role: 'student' };
 const REGISTRAR = { id: 'r1', name: 'Registrar Ruth', role: 'registrar' };
 
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
+const STUDENT_APPLICATION = {
+  id: 'a1',
+  student_id: STUDENT.id,
+  status: 'SUBMITTED',
+  department: 'Software Engineering',
+  semester: '2026-Fall',
+  personal_data: { first_name: 'Abebe', last_name: 'Bikila' },
+  submitted_at: '2026-12-12T10:00:00.000Z',
+  updated_at: '2026-12-12T10:00:00.000Z',
+  review_comment: null,
+};
+
+const OTHER_APPLICATION = {
+  ...STUDENT_APPLICATION,
+  id: 'a2',
+  student_id: 's2',
+  department: 'Computer Science',
+  personal_data: { first_name: 'Sara', last_name: 'Tesfaye' },
+};
 
 function renderAt(path: string) {
   return render(
@@ -60,29 +74,40 @@ describe('role-based routing', () => {
 
   it('renders the student dashboard for a student session', async () => {
     localStorage.setItem(TOKEN_KEY, 'student-token');
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(STUDENT)));
+    stubApi({
+      'GET /api/auth/me': STUDENT,
+      'GET /api/applications/me': [STUDENT_APPLICATION],
+    });
 
     renderAt('/student');
 
     expect(
       await screen.findByRole('heading', { name: /welcome back, Abebe Bikila/i }),
     ).toBeInTheDocument();
+    expect(await screen.findByText('Software Engineering')).toBeInTheDocument();
     expect(screen.getByText('Abebe Bikila')).toBeInTheDocument();
   });
 
   it('renders the registrar queue for a registrar session', async () => {
     localStorage.setItem(TOKEN_KEY, 'registrar-token');
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(REGISTRAR)));
+    stubApi({
+      'GET /api/auth/me': REGISTRAR,
+      'GET /api/applications': [OTHER_APPLICATION],
+    });
 
     renderAt('/registrar');
 
     expect(await screen.findByRole('heading', { name: 'Registrar queue' })).toBeInTheDocument();
+    expect(await screen.findByText('Sara Tesfaye')).toBeInTheDocument();
     expect(screen.getByText('Registrar Ruth')).toBeInTheDocument();
   });
 
   it('bounces a student away from the registrar area', async () => {
     localStorage.setItem(TOKEN_KEY, 'student-token');
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(STUDENT)));
+    stubApi({
+      'GET /api/auth/me': STUDENT,
+      'GET /api/applications/me': [STUDENT_APPLICATION],
+    });
 
     renderAt('/registrar');
 
@@ -94,7 +119,10 @@ describe('role-based routing', () => {
 
   it('bounces a registrar away from the student area', async () => {
     localStorage.setItem(TOKEN_KEY, 'registrar-token');
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(REGISTRAR)));
+    stubApi({
+      'GET /api/auth/me': REGISTRAR,
+      'GET /api/applications': [],
+    });
 
     renderAt('/student');
 

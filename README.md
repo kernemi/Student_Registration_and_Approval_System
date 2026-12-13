@@ -26,8 +26,16 @@ npm test
 npm run build
 ```
 
-Services expose `/healthz`. Infra (Postgres, Redis, MinIO, MailHog) is wired
-via `docker-compose.yml` (populated in later tasks).
+Every deployable exposes `/healthz`. Infra (Postgres, Redis, MinIO, MailHog) is
+wired via `docker-compose.yml`. The Auth and Applications services run against
+the seeded database; the remaining services are enabled as their tasks land.
+
+```bash
+docker compose up -d postgres auth applications gateway
+```
+
+See `services/auth/README.md` and `services/applications/README.md` for the
+endpoint tables, demo curls and behaviour notes.
 
 ## Frontend styling
 
@@ -45,9 +53,9 @@ its own to import. See `apps/portal/README.md` and
 
 ## Demo accounts
 
-After `docker compose up -d postgres auth` (or the seeded database), the portal
-accepts the synthetic accounts below. The password for all of them is
-`password123`.
+After `docker compose up -d postgres auth applications` (or the seeded
+database), the portal accepts the synthetic accounts below. The password for
+all of them is `password123`.
 
 | Email | Role |
 |---|---|

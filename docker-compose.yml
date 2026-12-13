@@ -1,6 +1,6 @@
-# P7 Student Registration — base stack (Task 1.4).
-# Infrastructure + gateway now; services and portal are stubbed and enabled
-# in later tasks (see notes at the bottom of each commented block).
+# P7 Student Registration — base stack (Task 1.4, extended per task).
+# Infra plus the Auth (Task 3), Applications (Task 5) and gateway services.
+# Remaining services are stubbed and enabled in later tasks (see notes below).
 name: p7-student-registration
 
 services:
@@ -70,6 +70,7 @@ services:
       - "8080:8080"
     depends_on:
       - auth
+      - applications
     networks:
       - p7net
 
@@ -97,13 +98,30 @@ services:
     networks:
       - p7net
 
+  # ---- Applications service (Task 5) -----------------------------------
+  applications:
+    build:
+      context: .
+      dockerfile: services/applications/Dockerfile
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-p7}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-jwt-secret}
+      PORT: "3002"
+    ports:
+      - "${APPLICATIONS_PORT:-3002}:3002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3002/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - p7net
+
   # ---- Service stubs (enabled in later tasks) --------------------------
   # Each gets a multi-stage Dockerfile + healthcheck when its task lands.
-  #
-  # applications:
-  #   build: ./services/applications
-  #   <<: *svcEnv
-  #   networks: [p7net]
   #
   # documents:
   #   build: ./services/documents

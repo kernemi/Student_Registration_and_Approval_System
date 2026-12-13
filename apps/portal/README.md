@@ -6,7 +6,8 @@ Tailwind CSS 4, compiled by `@tailwindcss/vite`.
 ## Layout
 
 - `src/App.tsx` — providers (`ServiceStatusProvider`, `AuthProvider`) and the
-  route table (`/login`, `/student`, `/registrar`, fallback page)
+  route table (`/login`, `/student`, `/student/applications/new`,
+  `/student/applications/:applicationId/edit`, `/registrar`, fallback page)
 - `src/components/RequireRole.tsx` — role guard; anonymous → `/login`, wrong
   role → the user's own home
 - `src/components/AppShell.tsx` — header, account menu, sign-out, degradation
@@ -17,8 +18,11 @@ Tailwind CSS 4, compiled by `@tailwindcss/vite`.
   shared `{ error: { code, message, details } }` contract to `ApiError`, maps
   502/503 and network failures to `ServiceUnavailableError` and raises the
   global banner signal, and clears the session on 401
-- `src/pages/` — login screen, student dashboard placeholder, registrar queue
-  placeholder, not-found page
+- `src/lib/applications.ts` — application API calls and helpers (`isEditable`,
+  `applicantName`, `formatTimestamp`) mirroring the snake_case contract
+- `src/pages/` — login screen, student dashboard (own applications, submit
+  action), application form (create/edit draft), registrar queue (status
+  filter), not-found page
 
 ## Tailwind CSS 4
 
@@ -43,10 +47,12 @@ npm run dev -w @p7/portal
 
 Vite serves the portal on `http://localhost:5173` and proxies `/api` to the
 nginx gateway on `http://localhost:8080` (so run
-`docker compose up -d postgres auth gateway` first). If the gateway is
-published on another host/port, set `VITE_PROXY_TARGET` for the dev server
-(for example `VITE_PROXY_TARGET=http://localhost:8088`) or `VITE_API_BASE_URL`
-to call an absolute API origin instead of the proxy.
+`docker compose up -d postgres auth applications gateway` first). Students can
+then create, edit and submit applications, and registrars see the submitted
+queue. If the gateway is published on another host/port, set
+`VITE_PROXY_TARGET` for the dev server (for example
+`VITE_PROXY_TARGET=http://localhost:8088`) or `VITE_API_BASE_URL` to call an
+absolute API origin instead of the proxy.
 
 ## Tests
 
@@ -60,3 +66,6 @@ npm test -w @p7/portal
   bounces, invalid stored session, not-found route
 - `tests/login.test.tsx` — student/registrar routing by role, inline 401 error,
   429 rate-limit message, empty-field validation
+- `tests/applications.test.tsx` — dashboard listing and submit, draft creation,
+  server-driven 400 when editing a submitted application, registrar queue
+  filtered to `SUBMITTED`

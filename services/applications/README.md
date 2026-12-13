@@ -1,0 +1,121 @@
+# @p7/applications
+
+Student application lifecycle: create and edit drafts, submit them for
+registrar review, and list the registrar queue. The service is the only writer
+of application status and delegates every transition decision to a pure state
+machine.
+
+## Endpoints
+
+All routes are served under `/api/applications` behind the gateway.
+
+| Method | Path | Auth | Result |
+|---|---|---|---|
+| `POST` | `/api/applications` | student | `201` created in `DRAFT`; `400` validation |
+| `GET` | `/api/applications/me` | student | `200` own applications only |
+| `GET` | `/api/applications` | registrar | `200` all applications; `?status=` / `?department=` filters |
+| `GET` | `/api/applications/:id` | owner or registrar | `200`; `403` another student; `404` unknown |
+| `PUT` | `/api/applications/:id` | owner (student) | `200`; `400 ILLEGAL_TRANSITION` unless `DRAFT`/`RETURNED` |
+| `POST` | `/api/applications/:id/submit` | owner (student) | `200` now `SUBMITTED`; `400` from any other status |
+| `GET` | `/healthz` | none | `200 { service: "applications", status: "ok" }` |
+
+Errors use the shared contract: `{ error: { code, message, details? } }`.
+
+## State machine
+
+`src/stateMachine.ts` is pure: no database, network, clock or environment
+access. `canTransition(from, event, role)` is the single authority for the
+design.md §2.2 table; every pair outside it returns
+`{ allowed: false, reason }`.
+
+| From | Event | Role | To |
+|---|---|---|---|
+| `DRAFT` | `submit` | student | `SUBMITTED` |
+| `RETURNED` | `submit` | student | `SUBMITTED` |
+| `SUBMITTED` | `startReview` | registrar | `UNDER_REVIEW` |
+| `UNDER_REVIEW` | `reject` | registrar | `REJECTED` |
+| `UNDER_REVIEW` | `return` | registrar | `RETURNED` |
+| `UNDER_REVIEW` | `approve` | registrar | `APPROVED` |
+| `APPROVED` | `feeCreated` | system | `AWAITING_PAYMENT` |
+| `AWAITING_PAYMENT` | `paymentCompleted` | system | `REGISTERED` |
+
+`canEdit(status)` is `true` only for `DRAFT` and `RETURNED`, which is the update
+eligibility rule (Requirements 2.2, 2.3). The later review, fee and payment
+tasks reuse `transitionAsSystem` for the role-agnostic rows; no HTTP route can
+invoke a `system` event.
+
+## Behaviour notes
+
+- The student is always taken from the verified JWT; `student_id` is never read
+  from the request body, so callers cannot create or read another student's
+  applications (Requirement 2.5, Property 6).
+- Rejected updates and submissions return `400` with
+  `code: "ILLEGAL_TRANSITION"` and leave the stored status untouched
+  (Property 2). `updated_at` only changes when an update is accepted.
+- `personal_data` is validated with zod: `first_name` and `last_name` are
+  required, `phone` and `address` are optional, and strings are trimmed.
+- `submitted_at` is set from an injectable clock on the first submission; a
+  returned application keeps its original timestamp when resubmitted.
+- The in-memory repository in `tests/helpers/` lets the API tests run without
+  PostgreSQL, mirroring the Auth service pattern.
+
+## Environment
+
+| Variable | Default (dev) | Purpose |
+|---|---|---|
+| `DATABASE_URL` | `postgres://postgres:postgres@localhost:5432/p7` | PostgreSQL |
+| `JWT_SECRET` | required in production | HS256 verification key (must match Auth) |
+| `PORT` | `3002` | internal listen port |
+
+## Local demo
+
+```bash
+docker compose up -d postgres auth applications gateway
+```
+
+Use the seeded accounts (password `password123`):
+
+```bash
+# Log in and capture the student token
+curl -s -X POST localhost:8080/api/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"student1@example.com","password":"password123"}'
+
+# Create a draft
+curl -s -X POST localhost:8080/api/applications \
+  -H "Authorization: Bearer <student-token>" \
+  -H 'Content-Type: application/json' \
+  -d '{"department":"Software Engineering","semester":"2026-Fall","personal_data":{"first_name":"Abebe","last_name":"Bikila"}}'
+
+# Submit it (DRAFT -> SUBMITTED)
+curl -s -X POST localhost:8080/api/applications/<id>/submit \
+  -H "Authorization: Bearer <student-token>"
+
+# A later edit is rejected with 400 and does not change the status
+curl -s -X PUT localhost:8080/api/applications/<id> \
+  -H "Authorization: Bearer <student-token>" \
+  -H 'Content-Type: application/json' \
+  -d '{"department":"Computer Science"}'
+
+# Registrar queue (filtered)
+curl -s 'localhost:8080/api/applications?status=SUBMITTED' \
+  -H "Authorization: Bearer <registrar-token>"
+```
+
+If host port `8080` is already taken, publish the gateway elsewhere or test the
+service directly on `localhost:3002`.
+
+## Tests
+
+```bash
+npm test -w @p7/applications
+```
+
+- `tests/stateMachine.test.ts` — exact eight-row table, Property 1 (generated
+  status × event × role combinations), Property 3 (`canEdit` is exactly
+  `DRAFT`/`RETURNED`), and representative illegal moves.
+- `tests/applications.api.test.ts` — Supertest: `201` create, `400` validation,
+  owner/registrar reads, `403` foreign application, `403` student on the
+  registrar list, submit from `DRAFT`/`RETURNED`, Property 2 (illegal
+  transitions leave the status unchanged), Property 6 (tenant isolation).
+- `tests/health.test.ts` — `/healthz`.
