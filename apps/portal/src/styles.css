@@ -1,0 +1,16 @@
+@import 'tailwindcss';
+
+/* Tailwind only auto-detects files inside the Vite project (apps/portal).
+   The shared design-system lives outside it, so point Tailwind at its source
+   as well — otherwise the utility classes used by @p7/design-system would be
+   tree-shaken out of the portal bundle. */
+@source '../../../packages/design-system/src';
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background-color: #f1f5f9;
+  color: #1e293b;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

@@ -1,3 +1,54 @@
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './state/AuthContext.js';
+import { ServiceStatusProvider, ServiceUnavailableBanner } from './state/ServiceStatus.js';
+import { AppShell } from './components/AppShell.js';
+import { IndexRedirect } from './components/IndexRedirect.js';
+import { RequireRole } from './components/RequireRole.js';
+import { LoginPage } from './pages/LoginPage.js';
+import { RegistrarDashboard } from './pages/RegistrarDashboard.js';
+import { StudentDashboard } from './pages/StudentDashboard.js';
+import { NotFoundPage } from './pages/NotFoundPage.js';
+
+/** Route table, separate from the providers so tests can supply a router. */
+export function AppRoutes() {
+  return (
+    <>
+      <ServiceUnavailableBanner />
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route element={<AppShell />}>
+          <Route path="/" element={<IndexRedirect />} />
+          <Route
+            path="/student"
+            element={
+              <RequireRole role="student">
+                <StudentDashboard />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/registrar"
+            element={
+              <RequireRole role="registrar">
+                <RegistrarDashboard />
+              </RequireRole>
+            }
+          />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </>
+  );
+}
+
 export default function App() {
-  return <h1>P7 Student Registration Portal</h1>;
+  return (
+    <ServiceStatusProvider>
+      <AuthProvider>
+        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <AppRoutes />
+        </BrowserRouter>
+      </AuthProvider>
+    </ServiceStatusProvider>
+  );
 }

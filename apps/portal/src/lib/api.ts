@@ -1,0 +1,142 @@
+// Thin fetch wrapper: attaches the Bearer token, normalises errors, and reports
+// downstream-unavailable (502/503) and session-expiry (401) to the app shell so
+// the portal can degrade instead of crashing (Requirements 9.8, 1.3).
+
+export const TOKEN_KEY = 'p7.token';
+
+const API_BASE = (import.meta.env?.VITE_API_BASE_URL as string | undefined) ?? '';
+
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly code: string,
+    message: string,
+    public readonly details?: unknown,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+export class ServiceUnavailableError extends ApiError {
+  constructor(message = 'A required service is currently unavailable. Please try again shortly.') {
+    super(503, 'SERVICE_UNAVAILABLE', message);
+    this.name = 'ServiceUnavailableError';
+  }
+}
+
+type UnavailableHandler = (unavailable: boolean) => void;
+type UnauthorizedHandler = () => void;
+
+let unavailableHandler: UnavailableHandler | null = null;
+let unauthorizedHandler: UnauthorizedHandler | null = null;
+
+export function setServiceUnavailableHandler(handler: UnavailableHandler): () => void {
+  unavailableHandler = handler;
+  return () => {
+    if (unavailableHandler === handler) unavailableHandler = null;
+  };
+}
+
+export function setUnauthorizedHandler(handler: UnauthorizedHandler): () => void {
+  unauthorizedHandler = handler;
+  return () => {
+    if (unauthorizedHandler === handler) unauthorizedHandler = null;
+  };
+}
+
+function storage(): Storage | null {
+  try {
+    return typeof globalThis.localStorage === 'undefined' ? null : globalThis.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+export function getStoredToken(): string | null {
+  return storage()?.getItem(TOKEN_KEY) ?? null;
+}
+
+export function setStoredToken(token: string): void {
+  storage()?.setItem(TOKEN_KEY, token);
+}
+
+export function clearStoredToken(): void {
+  storage()?.removeItem(TOKEN_KEY);
+}
+
+export interface ApiRequestOptions {
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  body?: unknown;
+  /** Overrides the stored token; pass `null` to send no Authorization header. */
+  token?: string | null;
+  signal?: AbortSignal;
+}
+
+export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+  const { method = 'GET', body, signal } = options;
+  const token = options.token === undefined ? getStoredToken() : options.token;
+
+  const headers = new Headers();
+  if (body !== undefined) headers.set('Content-Type', 'application/json');
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      method,
+      headers,
+      signal,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch (error) {
+    if ((error as { name?: string }).name === 'AbortError') throw error;
+    unavailableHandler?.(true);
+    throw new ServiceUnavailableError('Cannot reach the server. Check your connection.');
+  }
+
+  if (response.status === 502 || response.status === 503) {
+    unavailableHandler?.(true);
+    throw new ServiceUnavailableError();
+  }
+  unavailableHandler?.(false);
+
+  if (response.status === 204) return undefined as T;
+
+  const text = await response.text();
+  let payload: unknown = undefined;
+  if (text) {
+    try {
+      payload = JSON.parse(text);
+    } catch {
+      payload = undefined;
+    }
+  }
+
+  if (!response.ok) {
+    if (response.status === 401 && token) unauthorizedHandler?.();
+    const contract = (payload as { error?: { code?: string; message?: string; details?: unknown } } | null)
+      ?.error;
+    throw new ApiError(
+      response.status,
+      contract?.code ?? 'REQUEST_FAILED',
+      contract?.message ?? `Request failed with status ${response.status}`,
+      contract?.details,
+    );
+  }
+
+  return payload as T;
+}
+
+export const api = {
+  get: <T>(path: string, options?: Omit<ApiRequestOptions, 'method' | 'body'>) =>
+    apiRequest<T>(path, { ...options, method: 'GET' }),
+  post: <T>(path: string, body?: unknown, options?: Omit<ApiRequestOptions, 'method' | 'body'>) =>
+    apiRequest<T>(path, { ...options, method: 'POST', body }),
+  put: <T>(path: string, body?: unknown, options?: Omit<ApiRequestOptions, 'method' | 'body'>) =>
+    apiRequest<T>(path, { ...options, method: 'PUT', body }),
+  patch: <T>(path: string, body?: unknown, options?: Omit<ApiRequestOptions, 'method' | 'body'>) =>
+    apiRequest<T>(path, { ...options, method: 'PATCH', body }),
+  delete: <T>(path: string, options?: Omit<ApiRequestOptions, 'method' | 'body'>) =>
+    apiRequest<T>(path, { ...options, method: 'DELETE' }),
+};

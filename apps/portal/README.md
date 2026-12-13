@@ -1,0 +1,62 @@
+# @p7/portal
+
+React 18 + Vite + React Router portal for students and registrars. Styling is
+Tailwind CSS 4, compiled by `@tailwindcss/vite`.
+
+## Layout
+
+- `src/App.tsx` — providers (`ServiceStatusProvider`, `AuthProvider`) and the
+  route table (`/login`, `/student`, `/registrar`, fallback page)
+- `src/components/RequireRole.tsx` — role guard; anonymous → `/login`, wrong
+  role → the user's own home
+- `src/components/AppShell.tsx` — header, account menu, sign-out, degradation
+  banner, page frame
+- `src/state/AuthContext.tsx` — login/logout, `/api/auth/me` session restore,
+  JWT in `localStorage` (`p7.token`)
+- `src/lib/api.ts` — `fetch` wrapper: attaches the Bearer token, maps the
+  shared `{ error: { code, message, details } }` contract to `ApiError`, maps
+  502/503 and network failures to `ServiceUnavailableError` and raises the
+  global banner signal, and clears the session on 401
+- `src/pages/` — login screen, student dashboard placeholder, registrar queue
+  placeholder, not-found page
+
+## Tailwind CSS 4
+
+`src/styles.css` is the only global stylesheet:
+
+```css
+@import 'tailwindcss';
+@source '../../../packages/design-system/src';
+```
+
+The `@source` line is required because Tailwind only detects files under this
+Vite project by default and the shared design system lives at the repo root.
+All page/layout styles are utility classes in TSX; there is no separate
+component CSS to maintain.
+
+## Local development
+
+```bash
+# from the repo root
+npm run dev -w @p7/portal
+```
+
+Vite serves the portal on `http://localhost:5173` and proxies `/api` to the
+nginx gateway on `http://localhost:8080` (so run
+`docker compose up -d postgres auth gateway` first). If the gateway is
+published on another host/port, set `VITE_PROXY_TARGET` for the dev server
+(for example `VITE_PROXY_TARGET=http://localhost:8088`) or `VITE_API_BASE_URL`
+to call an absolute API origin instead of the proxy.
+
+## Tests
+
+```bash
+npm test -w @p7/portal
+```
+
+- `tests/api.test.ts` — bearer header, shared error contract, 502/503 banner
+  signal, 401 session clear, 204 handling
+- `tests/routing.test.tsx` — anonymous redirects, role guards and cross-role
+  bounces, invalid stored session, not-found route
+- `tests/login.test.tsx` — student/registrar routing by role, inline 401 error,
+  429 rate-limit message, empty-field validation

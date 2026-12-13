@@ -7,9 +7,9 @@ registration with a notification.
 
 ## Structure
 
-- `apps/portal` — React (Vite, TypeScript) student/registrar portal
+- `apps/portal` — React 18 + Vite + React Router + **Tailwind CSS 4** student/registrar portal
 - `services/` — auth, applications, documents, payments, notifications, reports (Express + TypeScript)
-- `packages/design-system` — shared React UI components
+- `packages/design-system` — shared React UI components (Tailwind utility classes)
 - `packages/auth-middleware` — shared `@p7/auth-middleware` (token verification)
 - `contracts/` — OpenAPI (REST) and AsyncAPI (events) source of truth
 - `database/` — PostgreSQL schema init and seed
@@ -28,3 +28,29 @@ npm run build
 
 Services expose `/healthz`. Infra (Postgres, Redis, MinIO, MailHog) is wired
 via `docker-compose.yml` (populated in later tasks).
+
+## Frontend styling
+
+The portal owns the single Tailwind entry point at
+`apps/portal/src/styles.css` (`@import 'tailwindcss'`). Tailwind CSS 4 is wired
+through the official `@tailwindcss/vite` plugin. Because
+`@p7/design-system` lives outside the Vite project root, the stylesheet uses
+`@source '../../../packages/design-system/src'` so the utility classes used by
+the shared components are included in the portal bundle.
+
+There is no hand-written component CSS: every shared component and page uses
+Tailwind utility classes, and the design system therefore has no stylesheet of
+its own to import. See `apps/portal/README.md` and
+`packages/design-system/README.md` for details.
+
+## Demo accounts
+
+After `docker compose up -d postgres auth` (or the seeded database), the portal
+accepts the synthetic accounts below. The password for all of them is
+`password123`.
+
+| Email | Role |
+|---|---|
+| `student1@example.com` | student |
+| `student2@example.com` | student |
+| `registrar@example.com` | registrar |
