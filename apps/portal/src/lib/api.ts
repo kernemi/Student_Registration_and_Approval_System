@@ -31,7 +31,26 @@ type UnauthorizedHandler = () => void;
 let unavailableHandler: UnavailableHandler | null = null;
 let unauthorizedHandler: UnauthorizedHandler | null = null;
 
+/**
+ * One failed service must not be hidden by a later success from another
+ * service, so availability is tracked per gateway prefix. A service clears its
+ * own flag only when that same service responds successfully again.
+ */
+const unavailableServices = new Set<string>();
+
+function serviceKey(path: string): string {
+  return /^\/api\/([^/?]+)/.exec(path)?.[1] ?? 'other';
+}
+
+function reportServiceUnavailable(path: string, unavailable: boolean): void {
+  const key = serviceKey(path);
+  if (unavailable) unavailableServices.add(key);
+  else unavailableServices.delete(key);
+  unavailableHandler?.(unavailableServices.size > 0);
+}
+
 export function setServiceUnavailableHandler(handler: UnavailableHandler): () => void {
+  unavailableServices.clear();
   unavailableHandler = handler;
   return () => {
     if (unavailableHandler === handler) unavailableHandler = null;
@@ -96,15 +115,15 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     });
   } catch (error) {
     if ((error as { name?: string }).name === 'AbortError') throw error;
-    unavailableHandler?.(true);
+    reportServiceUnavailable(path, true);
     throw new ServiceUnavailableError('Cannot reach the server. Check your connection.');
   }
 
   if (response.status === 502 || response.status === 503) {
-    unavailableHandler?.(true);
+    reportServiceUnavailable(path, true);
     throw new ServiceUnavailableError();
   }
-  unavailableHandler?.(false);
+  reportServiceUnavailable(path, false);
 
   if (response.status === 204) return undefined as T;
 
@@ -152,15 +171,15 @@ export async function apiDownload(path: string): Promise<DownloadedFile> {
     response = await fetch(`${API_BASE}${path}`, { headers });
   } catch (error) {
     if ((error as { name?: string }).name === 'AbortError') throw error;
-    unavailableHandler?.(true);
+    reportServiceUnavailable(path, true);
     throw new ServiceUnavailableError('Cannot reach the server. Check your connection.');
   }
 
   if (response.status === 502 || response.status === 503) {
-    unavailableHandler?.(true);
+    reportServiceUnavailable(path, true);
     throw new ServiceUnavailableError();
   }
-  unavailableHandler?.(false);
+  reportServiceUnavailable(path, false);
 
   if (!response.ok) {
     if (response.status === 401 && token) unauthorizedHandler?.();

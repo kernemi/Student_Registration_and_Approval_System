@@ -51,6 +51,21 @@ export function listDocuments(applicationId: string): Promise<DocumentRecord[]> 
   return api.get<DocumentRecord[]>(`/api/documents?${query.toString()}`);
 }
 
+/**
+ * Load the current user's visible documents across their applications. Each
+ * request is tenant-scoped by the owner/registrar checks in Document service;
+ * a failed application lookup is treated as no documents rather than crashing
+ * the dashboard.
+ */
+export async function listOwnDocuments(applications: string[]): Promise<DocumentRecord[]> {
+  const results = await Promise.all(
+    applications.map((applicationId) =>
+      listDocuments(applicationId).catch(() => [] as DocumentRecord[]),
+    ),
+  );
+  return results.flat();
+}
+
 export function uploadDocument(
   applicationId: string,
   docType: DocType,

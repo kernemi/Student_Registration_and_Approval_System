@@ -73,6 +73,26 @@ describe('apiRequest', () => {
     off();
   });
 
+  it('keeps the banner on when another service succeeds after a 503', async () => {
+    const onUnavailable = vi.fn();
+    const off = setServiceUnavailableHandler(onUnavailable);
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) =>
+      String(input) === '/api/applications'
+        ? new Response('service down', { status: 503 })
+        : jsonResponse({ ok: true }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(apiRequest('/api/applications')).rejects.toBeInstanceOf(ServiceUnavailableError);
+    await expect(apiRequest('/api/fees/me')).resolves.toEqual({ ok: true });
+    expect(onUnavailable).toHaveBeenLastCalledWith(true);
+
+    fetchMock.mockImplementation(async () => jsonResponse({ ok: true }));
+    await expect(apiRequest('/api/applications')).resolves.toEqual({ ok: true });
+    expect(onUnavailable).toHaveBeenLastCalledWith(false);
+    off();
+  });
+
   it('surfaces the shared error contract as ApiError', async () => {
     vi.stubGlobal(
       'fetch',

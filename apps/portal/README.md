@@ -24,18 +24,22 @@ Tailwind CSS 4, compiled by `@tailwindcss/vite`.
   appears in a URL.
 - `src/lib/applications.ts` — application API calls and helpers (`isEditable`,
   `applicantName`, `formatTimestamp`) mirroring the snake_case contract
-- `src/lib/documents.ts` — document types, `listDocuments`/`uploadDocument`/
-  `deleteDocument`, inline file checks (`validateFile`), size/date formatting,
-  and `downloadDocument`
+- `src/lib/documents.ts` — document types, `listDocuments`/`listOwnDocuments`/
+  `uploadDocument`/`deleteDocument`, inline file checks (`preflightFile`),
+  size/date formatting, and `downloadDocument`
+- `src/lib/dashboard.ts` — pure student overview (registration stage, checklist
+  counts, fee/notification totals) and registrar status-count derivations
 - `src/components/DocumentChecklist.tsx` — per-application upload (document
   type + file), list, download and delete; inline rejection for unsupported
   types and files over 5 MB; read-only with a hint outside `DRAFT`/`RETURNED`
-- `src/pages/` — login screen, student dashboard (own applications, submit
-  action), application form (create/edit draft plus the document checklist,
-  status timeline and registrar comment), registrar queue (status filter,
+- `src/pages/` — login screen, student dashboard (own applications, registration
+  stage, document checklist counts, pending/paid fees, unread notifications,
+  submit/pay actions), application form (create/edit draft plus the document
+  checklist, status timeline and registrar comment), My fees and sandbox
+  checkout, notification centre, registrar queue (status counts, status filter,
   start-review action per row), registrar applicant detail (application data,
-  document downloads, status timeline, start-review and review modal for the
-  registrar workflow), not-found page
+  document downloads, status timeline, start-review and review modal), registrar
+  reports, not-found page
 
 ## Tailwind CSS 4
 
@@ -86,3 +90,11 @@ npm test -w @p7/portal
 - `tests/documents.test.tsx` — checklist listing, multipart PDF upload and list
   refresh, inline `.exe` rejection without an API call, server `400`/`409`
   messages, download links on the registrar applicant detail page
+- `tests/dashboard.test.tsx` — student overview from tenant-scoped calls,
+  optional-request degradation, inline shared-contract 400, global 503 banner
+  without an unmount, registrar counts and reports entry point
+- `tests/review.test.tsx`, `tests/payments.test.tsx`,
+  `tests/notifications.test.tsx` — review modal, sandbox checkout and bell/
+  notification-centre behaviour
+
+The full 15-minute presentation script is in the repository root `README.md`.

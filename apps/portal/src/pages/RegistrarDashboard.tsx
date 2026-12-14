@@ -1,6 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Button, Card, StatusBadge, Table, type TableColumn } from '@p7/design-system';
+import {
+  Button,
+  Card,
+  StatusBadge,
+  Table,
+  statusLabel,
+  type TableColumn,
+} from '@p7/design-system';
 import { useAuth } from '../state/AuthContext.js';
 import {
   applicantName,
@@ -10,6 +17,7 @@ import {
   type Application,
   type ApplicationStatus,
 } from '../lib/applications.js';
+import { statusCounts } from '../lib/dashboard.js';
 
 const FILTER_OPTIONS: Array<{ value: ApplicationStatus | 'ALL'; label: string }> = [
   { value: 'SUBMITTED', label: 'Submitted' },
@@ -31,6 +39,7 @@ export function RegistrarDashboard() {
   const { user } = useAuth();
   const [statusFilter, setStatusFilter] = useState<ApplicationStatus | 'ALL'>('SUBMITTED');
   const [applications, setApplications] = useState<Application[]>([]);
+  const [allApplications, setAllApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -41,9 +50,12 @@ export function RegistrarDashboard() {
     setError(null);
 
     const filters = statusFilter === 'ALL' ? {} : { status: statusFilter };
-    listApplications(filters)
-      .then((rows) => {
-        if (!cancelled) setApplications(rows);
+    Promise.all([listApplications(filters), listApplications()])
+      .then(([filtered, all]) => {
+        if (!cancelled) {
+          setApplications(filtered);
+          setAllApplications(all);
+        }
       })
       .catch((cause: unknown) => {
         if (!cancelled) setError(errorMessage(cause));
@@ -57,12 +69,18 @@ export function RegistrarDashboard() {
     };
   }, [statusFilter]);
 
+  const counts = useMemo(() => statusCounts(allApplications), [allApplications]);
+  const submittedCount = counts.find((row) => row.status === 'SUBMITTED')?.count ?? 0;
+
   const onStartReview = async (application: Application) => {
     setBusyId(application.id);
     setError(null);
     try {
       const updated = await startReviewApplication(application.id);
       setApplications((current) =>
+        current.map((row) => (row.id === updated.id ? updated : row)),
+      );
+      setAllApplications((current) =>
         current.map((row) => (row.id === updated.id ? updated : row)),
       );
     } catch (cause: unknown) {
@@ -130,7 +148,39 @@ export function RegistrarDashboard() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Card title="Registrar queue" subtitle={`Signed in as ${user?.name ?? 'registrar'}`}>
+      <Card
+        title="Registrar workspace"
+        subtitle={`Signed in as ${user?.name ?? 'registrar'}`}
+        actions={
+          <Link
+            to="/registrar/reports"
+            className="rounded-md bg-blue-700 px-3 py-2 text-sm font-semibold text-white no-underline hover:bg-blue-800"
+          >
+            Open reports
+          </Link>
+        }
+      >
+        <div className="flex flex-wrap gap-2" aria-label="Queue status counts">
+          <span className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-900">
+            <strong>{submittedCount}</strong> submitted
+          </span>
+          {counts
+            .filter((row) => row.status !== 'SUBMITTED')
+            .map((row) => (
+              <span
+                key={row.status}
+                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
+              >
+                <strong>{row.count}</strong> {statusLabel(row.status).toLowerCase()}
+              </span>
+            ))}
+          {!loading && counts.length === 0 && (
+            <span className="text-sm text-slate-500">No applications in the system yet.</span>
+          )}
+        </div>
+      </Card>
+
+      <Card title="Registrar queue" subtitle="Open an applicant to see documents and review history.">
         <div className="mb-4 flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1.5 text-sm font-semibold text-slate-700">
             Filter by status
