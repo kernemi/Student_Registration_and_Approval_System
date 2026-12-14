@@ -38,6 +38,11 @@ export function AppShell() {
             <NavLink to={homePathForRole(user.role)} end className={navLinkClasses}>
               {user.role === 'registrar' ? 'Queue' : 'Dashboard'}
             </NavLink>
+            {user.role === 'student' && (
+              <NavLink to="/student/fees" className={navLinkClasses}>
+                Fees
+              </NavLink>
+            )}
           </nav>
         )}
 

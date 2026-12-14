@@ -1,16 +1,43 @@
-// @p7/payments — service entrypoint (scaffold; routes arrive in later tasks).
-import express from 'express';
+// @p7/payments — service entrypoint (design.md §3.2).
+import { Pool } from 'pg';
+import { createApp } from './app.js';
+import { loadConfig } from './config.js';
+import { PgPaymentsRepository } from './repositories/payments.repository.js';
+import { createPaymentProvider } from './providers/index.js';
+import { RedisPaymentEventPublisher } from './events/redisEventPublisher.js';
 
-export const app = express();
+const config = loadConfig();
+const pool = new Pool({ connectionString: config.databaseUrl });
+const provider = createPaymentProvider(config);
+const eventPublisher = new RedisPaymentEventPublisher(config.redisUrl, 'payment.completed');
 
-app.get('/healthz', (_req, res) => {
-  res.status(200).json({ service: 'payments', status: 'ok' });
+export const app = createApp({
+  payments: new PgPaymentsRepository(pool),
+  provider,
+  jwtSecret: config.jwtSecret,
+  eventPublisher,
+  callbackUrl: config.callbackUrl,
 });
 
-const PORT = Number(process.env.PORT ?? 3003);
-
 if (process.env.NODE_ENV !== 'test') {
-  app.listen(PORT, () => {
-    console.log(`@p7/payments listening on ${PORT}`);
-  });
+  (async () => {
+    try {
+      await eventPublisher.connect();
+      const server = app.listen(config.port, () => {
+        console.log(`@p7/payments listening on ${config.port}`);
+      });
+
+      const shutdown = (signal: string) => {
+        console.log(`@p7/payments received ${signal}, shutting down`);
+        server.close(() => {
+          void pool.end().finally(() => process.exit(0));
+        });
+      };
+      process.on('SIGTERM', () => shutdown('SIGTERM'));
+      process.on('SIGINT', () => shutdown('SIGINT'));
+    } catch (error) {
+      console.error('[payments] failed to start', error);
+      process.exit(1);
+    }
+  })();
 }

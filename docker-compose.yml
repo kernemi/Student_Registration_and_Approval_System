@@ -174,15 +174,37 @@ services:
     networks:
       - p7net
 
+  # ---- Payments service (Task 8) ---------------------------------------
+  payments:
+    build:
+      context: .
+      dockerfile: services/payments/Dockerfile
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-p7}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-jwt-secret}
+      PORT: "3004"
+      REDIS_URL: redis://redis:6379
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-mock}
+      PAYMENT_SIGNING_SECRET: ${PAYMENT_SIGNING_SECRET:-dev-only-insecure-payment-secret}
+      CHAPA_SECRET: ${CHAPA_SECRET:-}
+      PAYMENT_CALLBACK_URL: ${PAYMENT_CALLBACK_URL:-/api/payments/callback}
+    ports:
+      - "${PAYMENTS_PORT:-3004}:3004"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3004/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - p7net
+
   # ---- Service stubs (enabled in later tasks) --------------------------
   # Each gets a multi-stage Dockerfile + healthcheck when its task lands.
-  #
-  # payments:
-  #   build: ./services/payments
-  #   <<: *svcEnv
-  #   PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-mock}
-  #   PAYMENT_SIGNING_SECRET: ${PAYMENT_SIGNING_SECRET}
-  #   networks: [p7net]
   #
   # notifications:
   #   build: ./services/notifications
