@@ -9,6 +9,7 @@ import type { PaymentEventPublisher } from '../src/events/paymentCompletedEvent.
 import { InMemoryPaymentsRepository } from './helpers/inMemoryPayments.js';
 
 const JWT_SECRET = 'test-secret';
+const INTERNAL_API_KEY = 'test-internal-key';
 const SIGNING_SECRET = 'test-payment-signing-secret';
 const STUDENT_A = '11111111-1111-4111-8111-111111111111';
 const STUDENT_B = '22222222-2222-4222-8222-222222222222';
@@ -40,6 +41,7 @@ function makeApp() {
     payments: repo,
     provider: new MockProvider(SIGNING_SECRET),
     jwtSecret: JWT_SECRET,
+    internalApiKey: INTERNAL_API_KEY,
     now: () => NOW,
     eventPublisher: publisher,
   });
@@ -145,6 +147,77 @@ describe('POST /api/fees', () => {
         amount: -5,
         description: '',
       });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
+});
+
+describe('POST /internal/fees (approval hook)', () => {
+  const body = () => ({
+    student_id: STUDENT_A,
+    application_id: APPLICATION_A,
+    amount: 1500,
+    description: 'Registration fee - 2026 Fall',
+  });
+
+  it('rejects a missing or wrong internal API key with 401', async () => {
+    const { app } = makeApp();
+
+    const missing = await request(app).post('/internal/fees').send(body());
+    expect(missing.status).toBe(401);
+    expect(missing.body.error.code).toBe('UNAUTHORIZED');
+
+    const wrong = await request(app)
+      .post('/internal/fees')
+      .set('X-Internal-API-Key', 'wrong-key')
+      .send(body());
+    expect(wrong.status).toBe(401);
+  });
+
+  it('never accepts a user JWT in place of the internal key', async () => {
+    const { app } = makeApp();
+
+    const res = await request(app)
+      .post('/internal/fees')
+      .set('Authorization', registrar())
+      .send(body());
+    expect(res.status).toBe(401);
+  });
+
+  it('creates the fee idempotently on application_id', async () => {
+    const { app, repo } = makeApp();
+
+    const first = await request(app)
+      .post('/internal/fees')
+      .set('X-Internal-API-Key', INTERNAL_API_KEY)
+      .send(body());
+    expect(first.status).toBe(200);
+    expect(first.body).toMatchObject({
+      student_id: STUDENT_A,
+      application_id: APPLICATION_A,
+      amount: 1500,
+      status: 'pending',
+    });
+
+    const retry = await request(app)
+      .post('/internal/fees')
+      .set('X-Internal-API-Key', INTERNAL_API_KEY)
+      .send(body());
+    expect(retry.status).toBe(200);
+    expect(retry.body.id).toBe(first.body.id);
+
+    const fees = await repo.listFeesByStudent(STUDENT_A);
+    expect(fees).toHaveLength(1);
+  });
+
+  it('validates the payload (400)', async () => {
+    const { app } = makeApp();
+
+    const res = await request(app)
+      .post('/internal/fees')
+      .set('X-Internal-API-Key', INTERNAL_API_KEY)
+      .send({ student_id: 'nope' });
 
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('VALIDATION_ERROR');

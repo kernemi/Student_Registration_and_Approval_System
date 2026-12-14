@@ -7,6 +7,7 @@ import { createApplicationsController } from './controllers/applications.control
 import { createApplicationsRouter } from './routes/applications.routes.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import type { EventPublisher } from './events/applicationReviewedEvent.js';
+import type { FeeCreateClient } from './clients/feeClient.js';
 
 export interface AppDependencies {
   applications: ApplicationsRepository;
@@ -15,16 +16,23 @@ export interface AppDependencies {
   now?: () => Date;
   /** Publishes application.reviewed events (no-op when omitted). */
   eventPublisher?: EventPublisher;
+  /** Creates the pending fee on approval (no-op when omitted). */
+  feeClient?: FeeCreateClient;
+  feeAmount?: number;
+  feeDescription?: string;
 }
 
 export function createApp(deps: AppDependencies): Express {
-  const service = new ApplicationsService(
-    deps.applications,
-    deps.now,
-    deps.eventPublisher,
-  );
+  const service = new ApplicationsService(deps.applications, {
+    now: deps.now,
+    eventPublisher: deps.eventPublisher,
+    feeClient: deps.feeClient,
+    feeAmount: deps.feeAmount,
+    feeDescription: deps.feeDescription,
+  });
 
   const app = express();
+  app.locals.applicationsService = service;
   app.disable('x-powered-by');
   app.use(express.json({ limit: '100kb' }));
 

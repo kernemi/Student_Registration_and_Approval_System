@@ -9,6 +9,8 @@ import {
   type EventPublisher,
 } from '../src/events/applicationReviewedEvent.js';
 import { InMemoryApplicationsRepository } from './helpers/inMemoryApplications.js';
+import type { FeeCreateClient, FeeCreateInput } from '../src/clients/feeClient.js';
+import { FeeCreationError } from '../src/clients/feeClient.js';
 
 const JWT_SECRET = 'test-secret';
 const STUDENT_A = '11111111-1111-4111-8111-111111111111';
@@ -32,14 +34,32 @@ class RecordingPublisher implements EventPublisher {
   }
 }
 
-function makeApp(publisher?: EventPublisher) {
+/** Records every fee the approval hook would create. */
+class RecordingFeeClient implements FeeCreateClient {
+  readonly fees: FeeCreateInput[] = [];
+  shouldFail = false;
+
+  async createFee(input: FeeCreateInput): Promise<{ id: string }> {
+    if (this.shouldFail) throw new FeeCreationError('payments down');
+    this.fees.push(input);
+    return { id: `fee-${this.fees.length}` };
+  }
+}
+
+function makeApp(
+  publisher?: EventPublisher,
+  feeClient: FeeCreateClient = new RecordingFeeClient(),
+) {
   const repo = new InMemoryApplicationsRepository();
   const app = createApp({
     applications: repo,
     jwtSecret: JWT_SECRET,
     eventPublisher: publisher,
+    feeClient,
+    feeAmount: 1500,
+    feeDescription: 'Registration fee - 2026 Fall',
   });
-  return { app, repo };
+  return { app, repo, feeClient };
 }
 
 describe('POST /api/applications/:id/start-review', () => {
@@ -87,9 +107,10 @@ describe('POST /api/applications/:id/start-review', () => {
 });
 
 describe('POST /api/applications/:id/review', () => {
-  it('approve moves UNDER_REVIEW to APPROVED and publishes application.reviewed', async () => {
+  it('approve creates the fee and moves UNDER_REVIEW through APPROVED to AWAITING_PAYMENT', async () => {
     const publisher = new RecordingPublisher();
-    const { app, repo } = makeApp(publisher);
+    const feeClient = new RecordingFeeClient();
+    const { app, repo } = makeApp(publisher, feeClient);
     const application = repo.seed({ studentId: STUDENT_A, status: 'UNDER_REVIEW' });
 
     const res = await request(app)
@@ -98,8 +119,16 @@ describe('POST /api/applications/:id/review', () => {
       .send({ decision: 'approve' });
 
     expect(res.status).toBe(200);
-    expect(res.body.status).toBe('APPROVED');
+    expect(res.body.status).toBe('AWAITING_PAYMENT');
     expect(publisher.events).toHaveLength(1);
+    expect(feeClient.fees).toEqual([
+      {
+        studentId: STUDENT_A,
+        applicationId: application.id,
+        amount: 1500,
+        description: 'Registration fee - 2026 Fall',
+      },
+    ]);
 
     const event = publisher.events[0];
     expect(event.applicationId).toBe(application.id);
@@ -181,7 +210,7 @@ describe('POST /api/applications/:id/review', () => {
       .set('Authorization', registrar())
       .send({ decision: 'approve', comment: 'looks fine' });
     expect(rejectRes.status).toBe(200);
-    expect(rejectRes.body.status).toBe('APPROVED');
+    expect(rejectRes.body.status).toBe('AWAITING_PAYMENT');
   });
 
   it('rejects students (route is registrar-only) and foreign students with 403', async () => {
@@ -199,6 +228,45 @@ describe('POST /api/applications/:id/review', () => {
       .set('Authorization', studentB())
       .send({ decision: 'approve' });
     expect(foreign.status).toBe(403);
+  });
+
+  it('leaves the application in UNDER_REVIEW and publishes nothing when fee creation fails', async () => {
+    const publisher = new RecordingPublisher();
+    const feeClient = new RecordingFeeClient();
+    feeClient.shouldFail = true;
+    const { app, repo } = makeApp(publisher, feeClient);
+    const application = repo.seed({ studentId: STUDENT_A, status: 'UNDER_REVIEW' });
+
+    const res = await request(app)
+      .post(`/api/applications/${application.id}/review`)
+      .set('Authorization', registrar())
+      .send({ decision: 'approve' });
+
+    expect(res.status).toBe(502);
+    expect(res.body.error.code).toBe('FEE_CREATION_FAILED');
+    expect((await repo.findById(application.id))?.status).toBe('UNDER_REVIEW');
+    expect(publisher.events).toHaveLength(0);
+  });
+
+  it('does not create a fee for reject or return', async () => {
+    const feeClient = new RecordingFeeClient();
+    const { app, repo } = makeApp(undefined, feeClient);
+    const application = repo.seed({ studentId: STUDENT_A, status: 'UNDER_REVIEW' });
+
+    const reject = await request(app)
+      .post(`/api/applications/${application.id}/review`)
+      .set('Authorization', registrar())
+      .send({ decision: 'reject', comment: 'Missing transcript' });
+    expect(reject.status).toBe(200);
+
+    const second = repo.seed({ studentId: STUDENT_A, status: 'UNDER_REVIEW' });
+    const returned = await request(app)
+      .post(`/api/applications/${second.id}/review`)
+      .set('Authorization', registrar())
+      .send({ decision: 'return', comment: 'Add the ID card' });
+    expect(returned.status).toBe(200);
+
+    expect(feeClient.fees).toHaveLength(0);
   });
 });
 
@@ -235,7 +303,7 @@ describe('property: review actions match the transition table', () => {
         fc.constantFrom(...STATUSES),
         fc.constantFrom(...decisions),
         async (status: Status, decision: (typeof decisions)[number]) => {
-          const { app, repo } = makeApp();
+          const { app, repo, feeClient } = makeApp();
           const application = repo.seed({ studentId: STUDENT_A, status });
 
           const body: Record<string, unknown> = { decision };
@@ -249,11 +317,15 @@ describe('property: review actions match the transition table', () => {
           const after = await repo.findById(application.id);
           if (status === 'UNDER_REVIEW') {
             expect(res.status).toBe(200);
-            expect(after?.status).not.toBe(status);
+            expect(after?.status).toBe(
+              decision === 'approve' ? 'AWAITING_PAYMENT' : decision === 'reject' ? 'REJECTED' : 'RETURNED',
+            );
+            expect(feeClient.fees).toHaveLength(decision === 'approve' ? 1 : 0);
           } else {
             expect(res.status).toBe(400);
             expect(res.body.error.code).toBe('ILLEGAL_TRANSITION');
             expect(after?.status).toBe(status);
+            expect(feeClient.fees).toHaveLength(0);
           }
           return true;
         },

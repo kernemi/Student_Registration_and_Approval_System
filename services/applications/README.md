@@ -18,7 +18,7 @@ All routes are served under `/api/applications` behind the gateway.
 | `PUT` | `/api/applications/:id` | owner (student) | `200`; `400 ILLEGAL_TRANSITION` unless `DRAFT`/`RETURNED` |
 | `POST` | `/api/applications/:id/submit` | owner (student) | `200` now `SUBMITTED`; `400` from any other status |
 | `POST` | `/api/applications/:id/start-review` | registrar | `200` now `UNDER_REVIEW`; `400` unless `SUBMITTED` |
-| `POST` | `/api/applications/:id/review` | registrar | `200` decision applied (`approve`/`reject`/`return`); `400` for illegal transitions; reject/return require a comment |
+| `POST` | `/api/applications/:id/review` | registrar | `200` decision applied (`approve`/`reject`/`return`); approve creates the fee and ends in `AWAITING_PAYMENT`; `400` for illegal transitions; reject/return require a comment |
 | `GET` | `/healthz` | none | `200 { service: "applications", status: "ok" }` |
 
 Errors use the shared contract: `{ error: { code, message, details? } }`.
@@ -69,6 +69,21 @@ invoke a `system` event.
   `contracts/asyncapi/application.reviewed.yaml`). The payload is built
   without I/O so tests can assert it; publishing happens through the
   injectable `EventPublisher` (the real service uses the Redis publisher).
+- Approval hook (Task 10): before recording an approval, the service calls the
+  Payment service's `POST /internal/fees` with `X-Internal-API-Key` (the
+  `IFeeCreateAPI` interface, idempotent on `application_id`). If that call
+  fails the application stays `UNDER_REVIEW`, nothing is published, and the
+  endpoint returns `502 FEE_CREATION_FAILED` so the registrar can retry. After
+  the fee exists the service records `APPROVED`, publishes
+  `application.reviewed`, and completes the system transition
+  `APPROVED -> AWAITING_PAYMENT` via `feeCreated`.
+- Registration consumer (Task 10): `src/services/registrationConsumer.ts`
+  subscribes to `payment.completed` on Redis. It validates the payload against
+  `contracts/asyncapi/payment.completed.yaml`; malformed messages are logged
+  and discarded. A valid event is applied with the `system`
+  `paymentCompleted` event, so only `AWAITING_PAYMENT -> REGISTERED` succeeds.
+  Any other status (including a redelivered `REGISTERED` event) is logged as a
+  mismatch, leaves the row untouched, and never crashes the service.
 - The in-memory repository in `tests/helpers/` lets the API tests run without
   PostgreSQL, mirroring the Auth service pattern.
 
@@ -79,7 +94,11 @@ invoke a `system` event.
 | `DATABASE_URL` | `postgres://postgres:postgres@localhost:5432/p7` | PostgreSQL |
 | `JWT_SECRET` | required in production | HS256 verification key (must match Auth) |
 | `PORT` | `3002` | internal listen port |
-| `REDIS_URL` | `redis://localhost:6379` | Redis for the `application.reviewed` event |
+| `REDIS_URL` | `redis://localhost:6379` | Redis for the `application.reviewed` event and the `payment.completed` consumer |
+| `PAYMENTS_URL` | `http://localhost:3004` | Payment service base URL for the approval hook |
+| `INTERNAL_API_KEY` | dev-only value; required in production | shared secret for `POST /internal/fees` |
+| `REGISTRATION_FEE_AMOUNT` | `1500` | fee created on approval (max two decimals) |
+| `REGISTRATION_FEE_DESCRIPTION` | `Registration fee` | fee description shown to the student |
 
 ## Local demo
 
@@ -129,6 +148,21 @@ curl -s -X POST localhost:8080/api/applications/<id>/review \
   -H 'Content-Type: application/json' \
   -d '{"decision":"return","comment":"Please add the ID card"}'
 
+# Approve: creates the fee, records APPROVED -> AWAITING_PAYMENT
+curl -s -X POST localhost:8080/api/applications/<id>/review \
+  -H "Authorization: Bearer <registrar-token>" \
+  -H 'Content-Type: application/json' \
+  -d '{"decision":"approve"}'
+
+# The student's pending fee now exists
+curl -s localhost:8080/api/fees/me \
+  -H "Authorization: Bearer <student-token>"
+
+# After the sandbox payment callback, the consumer flips the application
+curl -s localhost:8080/api/applications/<id> \
+  -H "Authorization: Bearer <student-token>"
+# => "status": "REGISTERED"
+
 # A decision from SUBMITTED (or start-review from another status) is 400
 curl -s -o /dev/null -w '%{http_code}\n' -X POST localhost:8080/api/applications/<id>/review \
   -H "Authorization: Bearer <registrar-token>" \
@@ -155,6 +189,13 @@ npm test -w @p7/applications
 - `tests/review.test.ts` — Supertest for the review workflow: `startReview`
   only from `SUBMITTED`, decisions only from `UNDER_REVIEW`, comment
   required for reject/return, illegal transitions leave the status
-  unchanged, the `application.reviewed` event is published on approve,
-  and Property 2 at the API layer for the review actions.
+  unchanged, approve creates exactly one fee and ends in `AWAITING_PAYMENT`,
+  a failed fee call returns `502` and leaves `UNDER_REVIEW`, the
+  `application.reviewed` event is published on approve, and Property 2 at the
+  API layer for the review actions.
+- `tests/registrationConsumer.test.ts` — the guarded registration consumer:
+  `AWAITING_PAYMENT -> REGISTERED`, redelivery is a no-op mismatch, malformed
+  and out-of-contract messages are discarded, unknown applications are
+  ignored, Property 10 over the full status matrix, and schema sync with
+  `contracts/asyncapi/payment.completed.yaml`.
 - `tests/health.test.ts` — `/healthz`.

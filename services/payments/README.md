@@ -17,7 +17,13 @@ Except for the provider callback, they require a Bearer token.
 | `GET` | `/api/fees/me` | student | `200` own fees (pending and paid) |
 | `POST` | `/api/payments/checkout` | student | `200 { reference, checkoutUrl }`; `403` another student's fee; `404` unknown fee; `409` `FEE_ALREADY_PAID` |
 | `POST` | `/api/payments/callback` | provider signature | `200 { ok, reference }`; `400` `INVALID_PAYMENT` / `UNKNOWN_REFERENCE` / `PAYMENT_REJECTED` |
+| `POST` | `/internal/fees` | `X-Internal-API-Key` | `200` existing or created fee (idempotent on `application_id`); `401`; `400` validation |
 | `GET` | `/healthz` | none | `200 { service: "payments", status: "ok" }` |
+
+`POST /internal/fees` is the approval hook the Application service calls after
+a registrar approves. It is not routed by the gateway, never accepts a user
+JWT, and returns the existing fee on a retry so one application can never have
+two fees.
 
 Errors use the shared contract: `{ error: { code, message, details? } }`.
 
@@ -69,6 +75,7 @@ channel. The payload is validated against the schema before publishing.
 | `PAYMENT_SIGNING_SECRET` | dev-only value; required when `NODE_ENV=production` | callback HMAC |
 | `CHAPA_SECRET` | empty | required when `PAYMENT_PROVIDER=chapa` in production |
 | `PAYMENT_CALLBACK_URL` | `/api/payments/callback` | callback URL passed to the adapter |
+| `INTERNAL_API_KEY` | dev-only value; required in production | shared secret for `POST /internal/fees` |
 | `PORTAL_BASE_URL` | empty (same origin) | base for the mock sandbox URL |
 
 ## Local development

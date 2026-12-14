@@ -10,7 +10,7 @@ import {
   type Event,
   type Status,
 } from '../stateMachine.js';
-import { forbidden, illegalTransition, notFound } from '../lib/httpError.js';
+import { forbidden, HttpError, illegalTransition, notFound } from '../lib/httpError.js';
 import type {
   ApplicationFilters,
   ApplicationRecord,
@@ -23,6 +23,7 @@ import {
   type ReviewDecision,
   buildApplicationReviewedEvent,
 } from '../events/applicationReviewedEvent.js';
+import type { FeeCreateClient } from '../clients/feeClient.js';
 
 const personalDataSchema = z.object({
   first_name: z.string().trim().min(1, 'First name is required').max(60),
@@ -65,6 +66,18 @@ const REVIEW_EVENT_BY_DECISION: Record<ReviewDecision, Event> = {
   return: 'return',
 };
 
+/** Injected dependencies; every field is optional for unit tests. */
+export interface ApplicationsServiceOptions {
+  now?: () => Date;
+  eventPublisher?: EventPublisher;
+  /** IFeeCreateAPI: creates the pending fee on approval. */
+  feeClient?: FeeCreateClient;
+  /** Standard registration fee used by the approval hook. */
+  feeAmount?: number;
+  feeDescription?: string;
+  logger?: { info(message: string): void; warn(message: string): void };
+}
+
 /** The snake_case representation defined by contracts/openapi/openapi.yaml. */
 export interface ApplicationView {
   id: string;
@@ -93,11 +106,16 @@ export function toApplicationView(record: ApplicationRecord): ApplicationView {
 }
 
 export class ApplicationsService {
+  private readonly now: () => Date;
+  private readonly logger: { info(message: string): void; warn(message: string): void };
+
   constructor(
     private readonly applications: ApplicationsRepository,
-    private readonly now: () => Date = () => new Date(),
-    private readonly eventPublisher?: EventPublisher,
-  ) {}
+    private readonly options: ApplicationsServiceOptions = {},
+  ) {
+    this.now = options.now ?? (() => new Date());
+    this.logger = options.logger ?? console;
+  }
 
   async create(principal: AuthenticatedUser, input: unknown): Promise<ApplicationView> {
     if (principal.role !== 'student') throw forbidden('Only students can create applications');
@@ -195,7 +213,10 @@ export class ApplicationsService {
    * Registrar review decision: approve | reject | return. The decision is
    * dispatched through the state machine; reject/return require a comment
    * and store it on the application (Requirements 4.2, 4.4). A successful
-   * decision also publishes the application.reviewed event.
+   * decision also publishes the application.reviewed event. On approval the
+   * service first creates the pending fee through IFeeCreateAPI, then records
+   * APPROVED and completes the system transition APPROVED -> AWAITING_PAYMENT
+   * via feeCreated (Requirements 4.1 transition 7, 5.1).
    */
   async review(
     principal: AuthenticatedUser,
@@ -212,6 +233,13 @@ export class ApplicationsService {
       throw illegalTransition(record.status, event, decision.reason);
     }
 
+    // Create the fee before persisting the approval: a payment outage must
+    // leave the application in UNDER_REVIEW so the registrar can retry, and
+    // must not publish a review event for an approval that has no fee.
+    if (body.decision === 'approve') {
+      await this.createApprovalFee(record);
+    }
+
     // reject/return store the comment; approve may carry an optional one.
     const options: StatusUpdateOptions = {};
     if (body.comment !== undefined) options.reviewComment = body.comment;
@@ -219,15 +247,64 @@ export class ApplicationsService {
     const updated = await this.applications.updateStatus(record.id, decision.to, options);
     if (!updated) throw notFound();
 
-    if (this.eventPublisher) {
+    if (this.options.eventPublisher) {
       const eventPayload = buildApplicationReviewedEvent(
         updated,
         body.decision,
         body.comment,
       );
-      await this.eventPublisher.publish(eventPayload);
+      await this.options.eventPublisher.publish(eventPayload);
+    }
+
+    if (body.decision === 'approve') {
+      return toApplicationView(await this.completeFeeCreated(updated));
     }
     return toApplicationView(updated);
+  }
+
+  /**
+   * Create the one pending fee for an approved application. The Payment
+   * service's internal endpoint is idempotent on application_id, so a retried
+   * approval never duplicates a fee.
+   */
+  private async createApprovalFee(record: ApplicationRecord): Promise<void> {
+    const { feeClient, feeAmount = 1500, feeDescription = 'Registration fee' } =
+      this.options;
+    if (!feeClient) return;
+
+    try {
+      await feeClient.createFee({
+        studentId: record.studentId,
+        applicationId: record.id,
+        amount: feeAmount,
+        description: feeDescription,
+      });
+    } catch (error) {
+      this.logger.warn(
+        `[applications] fee creation failed for application ${record.id}: ${(error as Error).message}`,
+      );
+      throw new HttpError(
+        502,
+        'FEE_CREATION_FAILED',
+        'The registration fee could not be created, so the approval was not recorded. Please retry.',
+      );
+    }
+  }
+
+  /** Apply the system transition APPROVED -> AWAITING_PAYMENT (feeCreated). */
+  private async completeFeeCreated(updated: ApplicationRecord): Promise<ApplicationRecord> {
+    const transition = canTransition(updated.status, 'feeCreated', 'system');
+    if (!transition.allowed) {
+      // The fee exists; leave the recorded status and surface the mismatch.
+      this.logger.warn(
+        `[applications] approved application ${updated.id} stayed in ${updated.status}: ${transition.reason}`,
+      );
+      return updated;
+    }
+
+    const awaiting = await this.applications.updateStatus(updated.id, transition.to);
+    if (!awaiting) throw notFound();
+    return awaiting;
   }
 
   /**

@@ -15,6 +15,8 @@ export interface AppConfig {
   portalBaseUrl: string;
   /** Provider-facing callback URL (informational for the mock adapter). */
   callbackUrl: string;
+  /** Shared secret for the Applications approval hook (internal API). */
+  internalApiKey: string;
 }
 
 function positiveInt(value: string | undefined, fallback: number, name: string): number {
@@ -56,6 +58,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     throw new Error('CHAPA_SECRET must be set when PAYMENT_PROVIDER=chapa');
   }
 
+  const internalApiKey =
+    env.INTERNAL_API_KEY?.trim() ||
+    (isProduction ? '' : 'dev-only-insecure-internal-key');
+  if (!internalApiKey) {
+    throw new Error('INTERNAL_API_KEY must be set in production');
+  }
+
   return {
     databaseUrl:
       env.DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5432/p7',
@@ -67,5 +76,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     chapaSecret,
     portalBaseUrl: env.PORTAL_BASE_URL?.trim() ?? '',
     callbackUrl: env.PAYMENT_CALLBACK_URL?.trim() || '/api/payments/callback',
+    internalApiKey,
   };
 }

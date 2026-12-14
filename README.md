@@ -41,6 +41,33 @@ See `services/auth/README.md`, `services/applications/README.md` and
 `services/documents/README.md` for endpoint tables, demo curls and behaviour
 notes.
 
+## Registration event flow
+
+Approval and registration are joined by events rather than shared database
+writes:
+
+1. A registrar approves an application. The Applications service calls the
+   Payments service's internal `POST /internal/fees` (shared
+   `INTERNAL_API_KEY`, one fee per `application_id`) and records
+   `APPROVED -> AWAITING_PAYMENT`.
+2. The student pays the pending fee in the sandbox. The Payments service
+   verifies the callback and publishes `payment.completed` on Redis.
+3. The Applications registration consumer validates the event and moves
+   `AWAITING_PAYMENT -> REGISTERED`. Any other current status is logged as a
+   mismatch and left unchanged.
+4. The Notifications consumer stores exactly one in-app notification and sends
+   one MailHog email for the same event.
+
+```bash
+docker compose up -d --build
+# portal on :5173, gateway on :8080, MailHog UI on :8025
+```
+
+The seeded data already contains an approved application, an
+`AWAITING_PAYMENT` application and pending fees, so the full flow can be shown
+without creating new records. `services/applications/README.md` and
+`services/payments/README.md` list the individual demo curls.
+
 ## Frontend styling
 
 The portal owns the single Tailwind entry point at

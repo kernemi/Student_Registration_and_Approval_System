@@ -159,6 +159,10 @@ services:
       JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-jwt-secret}
       PORT: "3002"
       REDIS_URL: redis://redis:6379
+      PAYMENTS_URL: http://payments:3004
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-only-insecure-internal-key}
+      REGISTRATION_FEE_AMOUNT: ${REGISTRATION_FEE_AMOUNT:-1500}
+      REGISTRATION_FEE_DESCRIPTION: ${REGISTRATION_FEE_DESCRIPTION:-Registration fee}
     ports:
       - "${APPLICATIONS_PORT:-3002}:3002"
     depends_on:
@@ -188,6 +192,7 @@ services:
       PAYMENT_SIGNING_SECRET: ${PAYMENT_SIGNING_SECRET:-dev-only-insecure-payment-secret}
       CHAPA_SECRET: ${CHAPA_SECRET:-}
       PAYMENT_CALLBACK_URL: ${PAYMENT_CALLBACK_URL:-/api/payments/callback}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-only-insecure-internal-key}
     ports:
       - "${PAYMENTS_PORT:-3004}:3004"
     depends_on:

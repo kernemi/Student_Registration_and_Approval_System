@@ -4,22 +4,42 @@ import { createApp } from './app.js';
 import { loadConfig } from './config.js';
 import { PgApplicationsRepository } from './repositories/applications.repository.js';
 import { RedisEventPublisher } from './events/redisEventPublisher.js';
+import { RedisEventSubscriber } from './events/redisSubscriber.js';
+import { HttpFeeCreateClient } from './clients/feeClient.js';
+import { RegistrationConsumer } from './services/registrationConsumer.js';
+import type { ApplicationsService } from './services/applications.service.js';
 
 const config = loadConfig();
 const pool = new Pool({ connectionString: config.databaseUrl });
+const repository = new PgApplicationsRepository(pool);
 
 const eventPublisher = new RedisEventPublisher(config.redisUrl, 'application.reviewed');
+const feeClient = new HttpFeeCreateClient(config.paymentsUrl, config.internalApiKey);
 
 export const app = createApp({
-  applications: new PgApplicationsRepository(pool),
+  applications: repository,
   jwtSecret: config.jwtSecret,
   eventPublisher,
+  feeClient,
+  feeAmount: config.registrationFeeAmount,
+  feeDescription: config.registrationFeeDescription,
 });
+
+// The consumer reuses the HTTP service so both paths share the same state
+// machine and repository (a second instance would be equally safe).
+const service = app.locals.applicationsService as ApplicationsService;
+const consumer = new RegistrationConsumer(service);
+const subscriber = new RedisEventSubscriber(
+  config.redisUrl,
+  ['payment.completed'],
+  (channel, raw) => consumer.ingest(channel, raw),
+);
 
 if (process.env.NODE_ENV !== 'test') {
   (async () => {
     try {
       await eventPublisher.connect();
+      await subscriber.connect();
       const server = app.listen(config.port, () => {
         console.log(`@p7/applications listening on ${config.port}`);
       });
@@ -27,7 +47,10 @@ if (process.env.NODE_ENV !== 'test') {
       const shutdown = (signal: string) => {
         console.log(`@p7/applications received ${signal}, shutting down`);
         server.close(() => {
-          void pool.end().finally(() => process.exit(0));
+          void subscriber
+            .disconnect()
+            .finally(() => pool.end())
+            .finally(() => process.exit(0));
         });
       };
       process.on('SIGTERM', () => shutdown('SIGTERM'));

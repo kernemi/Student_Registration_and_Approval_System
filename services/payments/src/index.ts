@@ -15,6 +15,7 @@ export const app = createApp({
   payments: new PgPaymentsRepository(pool),
   provider,
   jwtSecret: config.jwtSecret,
+  internalApiKey: config.internalApiKey,
   eventPublisher,
   callbackUrl: config.callbackUrl,
 });

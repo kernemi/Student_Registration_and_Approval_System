@@ -111,6 +111,34 @@ export class PaymentsService {
     }
   }
 
+  /**
+   * Approval hook (called by the Application service, never by a browser).
+   * Idempotent on `application_id`: a retried approval returns the existing
+   * fee instead of a 409 (Requirements 5.1, 7.3).
+   */
+  async createFeeForApproval(input: unknown): Promise<FeeView> {
+    const body = createFeeSchema.parse(input);
+
+    const existing = await this.payments.findFeeByApplicationId(body.application_id);
+    if (existing) return toFeeView(existing);
+
+    try {
+      const fee = await this.payments.createFee({
+        studentId: body.student_id,
+        applicationId: body.application_id,
+        amount: body.amount,
+        description: body.description,
+      });
+      return toFeeView(fee);
+    } catch (error) {
+      if (error instanceof DuplicateFeeError) {
+        const raced = await this.payments.findFeeByApplicationId(body.application_id);
+        if (raced) return toFeeView(raced);
+      }
+      throw error;
+    }
+  }
+
   /** Students see only their own pending and paid fees (Requirements 5.2). */
   async listMyFees(principal: AuthenticatedUser): Promise<FeeView[]> {
     this.assertStudent(principal);
