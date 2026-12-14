@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Button } from '@p7/design-system';
 import { homePathForRole, useAuth } from '../state/AuthContext.js';
+import { NotificationsBell } from './NotificationsBell.js';
 
 const navLinkClasses = ({ isActive }: { isActive: boolean }) =>
   [
@@ -48,6 +49,7 @@ export function AppShell() {
 
         {user && (
           <div className="ml-auto flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end">
+            <NotificationsBell />
             <span className="flex flex-col text-sm font-semibold leading-tight text-slate-800">
               {user.name}
               <span className="text-xs uppercase tracking-wide text-slate-500">

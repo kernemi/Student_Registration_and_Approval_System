@@ -4,10 +4,12 @@ import { ServiceStatusProvider, ServiceUnavailableBanner } from './state/Service
 import { AppShell } from './components/AppShell.js';
 import { IndexRedirect } from './components/IndexRedirect.js';
 import { RequireRole } from './components/RequireRole.js';
+import { RequireAuth } from './components/RequireAuth.js';
 import { LoginPage } from './pages/LoginPage.js';
 import { ApplicationFormPage } from './pages/ApplicationFormPage.js';
 import { MyFeesPage } from './pages/MyFeesPage.js';
 import { MockCheckoutPage } from './pages/MockCheckoutPage.js';
+import { NotificationsPage } from './pages/NotificationsPage.js';
 import { RegistrarApplicantPage } from './pages/RegistrarApplicantPage.js';
 import { RegistrarDashboard } from './pages/RegistrarDashboard.js';
 import { StudentDashboard } from './pages/StudentDashboard.js';
@@ -23,6 +25,14 @@ export function AppRoutes() {
         <Route path="/checkout/mock" element={<MockCheckoutPage />} />
         <Route element={<AppShell />}>
           <Route path="/" element={<IndexRedirect />} />
+          <Route
+            path="/notifications"
+            element={
+              <RequireAuth>
+                <NotificationsPage />
+              </RequireAuth>
+            }
+          />
           <Route
             path="/student"
             element={

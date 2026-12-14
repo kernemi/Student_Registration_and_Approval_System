@@ -1,16 +1,64 @@
-// @p7/notifications — service entrypoint (scaffold; routes arrive in later tasks).
-import express from 'express';
+// @p7/notifications — service entrypoint (design.md §3.2).
+import { Pool } from 'pg';
+import { createApp } from './app.js';
+import { loadConfig } from './config.js';
+import { PgNotificationsRepository } from './repositories/notifications.repository.js';
+import { NotificationProcessor } from './services/notificationProcessor.js';
+import {
+  ConfiguredRecipientDirectory,
+  NodemailerEmailSender,
+} from './email/emailSender.js';
+import { RedisEventSubscriber } from './events/redisSubscriber.js';
 
-export const app = express();
+const config = loadConfig();
+const pool = new Pool({ connectionString: config.databaseUrl });
+const repository = new PgNotificationsRepository(pool);
 
-app.get('/healthz', (_req, res) => {
-  res.status(200).json({ service: 'notifications', status: 'ok' });
+const processor = new NotificationProcessor(repository, {
+  emailSender: new NodemailerEmailSender({
+    host: config.smtpHost,
+    port: config.smtpPort,
+    from: config.emailFrom,
+  }),
+  recipientDirectory: new ConfiguredRecipientDirectory(
+    config.emailDirectory,
+    config.emailFallbackDomain,
+  ),
 });
 
-const PORT = Number(process.env.PORT ?? 3004);
+const subscriber = new RedisEventSubscriber(
+  config.redisUrl,
+  ['payment.completed', 'application.reviewed'],
+  (channel, raw) => processor.ingest(channel, raw),
+);
+
+export const app = createApp({
+  notifications: repository,
+  jwtSecret: config.jwtSecret,
+});
 
 if (process.env.NODE_ENV !== 'test') {
-  app.listen(PORT, () => {
-    console.log(`@p7/notifications listening on ${PORT}`);
-  });
+  (async () => {
+    try {
+      await subscriber.connect();
+      const server = app.listen(config.port, () => {
+        console.log(`@p7/notifications listening on ${config.port}`);
+      });
+
+      const shutdown = (signal: string) => {
+        console.log(`@p7/notifications received ${signal}, shutting down`);
+        server.close(() => {
+          void subscriber
+            .disconnect()
+            .finally(() => pool.end())
+            .finally(() => process.exit(0));
+        });
+      };
+      process.on('SIGTERM', () => shutdown('SIGTERM'));
+      process.on('SIGINT', () => shutdown('SIGINT'));
+    } catch (error) {
+      console.error('[notifications] failed to start', error);
+      process.exit(1);
+    }
+  })();
 }
