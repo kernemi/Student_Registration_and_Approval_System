@@ -44,6 +44,11 @@ export function AppShell() {
                 Fees
               </NavLink>
             )}
+            {user.role === 'registrar' && (
+              <NavLink to="/registrar/reports" className={navLinkClasses}>
+                Reports
+              </NavLink>
+            )}
           </nav>
         )}
 

@@ -12,6 +12,7 @@ import { MockCheckoutPage } from './pages/MockCheckoutPage.js';
 import { NotificationsPage } from './pages/NotificationsPage.js';
 import { RegistrarApplicantPage } from './pages/RegistrarApplicantPage.js';
 import { RegistrarDashboard } from './pages/RegistrarDashboard.js';
+import { RegistrarReportsPage } from './pages/RegistrarReportsPage.js';
 import { StudentDashboard } from './pages/StudentDashboard.js';
 import { NotFoundPage } from './pages/NotFoundPage.js';
 
@@ -70,6 +71,14 @@ export function AppRoutes() {
             element={
               <RequireRole role="registrar">
                 <RegistrarApplicantPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/registrar/reports"
+            element={
+              <RequireRole role="registrar">
+                <RegistrarReportsPage />
               </RequireRole>
             }
           />

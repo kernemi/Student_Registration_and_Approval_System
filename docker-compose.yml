@@ -242,13 +242,31 @@ services:
     networks:
       - p7net
 
+  # ---- Reports service (Task 11) ---------------------------------------
+  reports:
+    build:
+      context: .
+      dockerfile: services/reports/Dockerfile
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-p7}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-jwt-secret}
+      PORT: "3006"
+      REPORT_DB_ROLE: ${REPORT_DB_ROLE:-report_reader}
+    ports:
+      - "${REPORTS_PORT:-3006}:3006"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3006/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - p7net
+
   # ---- Service stubs (enabled in later tasks) --------------------------
   # Each gets a multi-stage Dockerfile + healthcheck when its task lands.
-  #
-  # reports:
-  #   build: ./services/reports
-  #   <<: *svcEnv
-  #   networks: [p7net]
   #
   # portal:   # enabled in Task 13
   #   build: ./apps/portal

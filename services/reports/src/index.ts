@@ -1,16 +1,28 @@
-// @p7/reports — service entrypoint (scaffold; routes arrive in later tasks).
-import express from 'express';
+// @p7/reports — service entrypoint (design.md §3.2).
+import { Pool } from 'pg';
+import { createApp } from './app.js';
+import { loadConfig } from './config.js';
+import { PgReportsRepository } from './repositories/reports.repository.js';
 
-export const app = express();
+const config = loadConfig();
+const pool = new Pool({ connectionString: config.databaseUrl });
 
-app.get('/healthz', (_req, res) => {
-  res.status(200).json({ service: 'reports', status: 'ok' });
+export const app = createApp({
+  reports: new PgReportsRepository(pool, config.reportRole),
+  jwtSecret: config.jwtSecret,
 });
 
-const PORT = Number(process.env.PORT ?? 3005);
-
 if (process.env.NODE_ENV !== 'test') {
-  app.listen(PORT, () => {
-    console.log(`@p7/reports listening on ${PORT}`);
+  const server = app.listen(config.port, () => {
+    console.log(`@p7/reports listening on ${config.port}`);
   });
+
+  const shutdown = (signal: string) => {
+    console.log(`@p7/reports received ${signal}, shutting down`);
+    server.close(() => {
+      void pool.end().finally(() => process.exit(0));
+    });
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }
