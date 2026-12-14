@@ -15,8 +15,14 @@ import type {
   ApplicationFilters,
   ApplicationRecord,
   ApplicationsRepository,
+  StatusUpdateOptions,
   UpdateApplicationData,
 } from '../repositories/applications.repository.js';
+import {
+  type EventPublisher,
+  type ReviewDecision,
+  buildApplicationReviewedEvent,
+} from '../events/applicationReviewedEvent.js';
 
 const personalDataSchema = z.object({
   first_name: z.string().trim().min(1, 'First name is required').max(60),
@@ -37,6 +43,27 @@ const listQuerySchema = z.object({
   status: z.enum(STATUSES).optional(),
   department: z.string().trim().min(1).max(80).optional(),
 });
+
+const reviewRequestSchema = z
+  .object({
+    decision: z.enum(['approve', 'reject', 'return']),
+    comment: z.string().trim().max(500).optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.decision !== 'approve' && !value.comment) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['comment'],
+        message: 'A comment is required for reject and return decisions',
+      });
+    }
+  });
+
+const REVIEW_EVENT_BY_DECISION: Record<ReviewDecision, Event> = {
+  approve: 'approve',
+  reject: 'reject',
+  return: 'return',
+};
 
 /** The snake_case representation defined by contracts/openapi/openapi.yaml. */
 export interface ApplicationView {
@@ -69,6 +96,7 @@ export class ApplicationsService {
   constructor(
     private readonly applications: ApplicationsRepository,
     private readonly now: () => Date = () => new Date(),
+    private readonly eventPublisher?: EventPublisher,
   ) {}
 
   async create(principal: AuthenticatedUser, input: unknown): Promise<ApplicationView> {
@@ -142,6 +170,67 @@ export class ApplicationsService {
   }
 
   /**
+   * Registrar action: pull a SUBMITTED application into review
+   * (SUBMITTED -> UNDER_REVIEW). Any other status is rejected with 400 and
+   * the status is left unchanged (Requirements 4.1, 4.3).
+   */
+  async startReview(
+    principal: AuthenticatedUser,
+    id: string,
+  ): Promise<ApplicationView> {
+    this.assertRegistrar(principal);
+
+    const record = await this.findAccessible(principal, id);
+    const decision = canTransition(record.status, 'startReview', 'registrar');
+    if (!decision.allowed) {
+      throw illegalTransition(record.status, 'startReview', decision.reason);
+    }
+
+    const updated = await this.applications.updateStatus(record.id, decision.to);
+    if (!updated) throw notFound();
+    return toApplicationView(updated);
+  }
+
+  /**
+   * Registrar review decision: approve | reject | return. The decision is
+   * dispatched through the state machine; reject/return require a comment
+   * and store it on the application (Requirements 4.2, 4.4). A successful
+   * decision also publishes the application.reviewed event.
+   */
+  async review(
+    principal: AuthenticatedUser,
+    id: string,
+    input: unknown,
+  ): Promise<ApplicationView> {
+    this.assertRegistrar(principal);
+    const body = reviewRequestSchema.parse(input);
+    const record = await this.findAccessible(principal, id);
+
+    const event = REVIEW_EVENT_BY_DECISION[body.decision];
+    const decision = canTransition(record.status, event, 'registrar');
+    if (!decision.allowed) {
+      throw illegalTransition(record.status, event, decision.reason);
+    }
+
+    // reject/return store the comment; approve may carry an optional one.
+    const options: StatusUpdateOptions = {};
+    if (body.comment !== undefined) options.reviewComment = body.comment;
+
+    const updated = await this.applications.updateStatus(record.id, decision.to, options);
+    if (!updated) throw notFound();
+
+    if (this.eventPublisher) {
+      const eventPayload = buildApplicationReviewedEvent(
+        updated,
+        body.decision,
+        body.comment,
+      );
+      await this.eventPublisher.publish(eventPayload);
+    }
+    return toApplicationView(updated);
+  }
+
+  /**
    * Dispatch an internal/system event (used by the fee-created hook and the
    * payment.completed consumer in later tasks). No HTTP route may call this
    * with a system role (Requirement 4.7).
@@ -179,5 +268,12 @@ export class ApplicationsService {
     const record = await this.findAccessible(principal, id);
     if (record.studentId !== principal.id) throw forbidden();
     return record;
+  }
+
+  /** Review actions are registrar-only (Requirement 1.4). */
+  private assertRegistrar(principal: AuthenticatedUser): void {
+    if (principal.role !== 'registrar') {
+      throw forbidden('Only the registrar can perform review actions');
+    }
   }
 }

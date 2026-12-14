@@ -6,16 +6,23 @@ import { ApplicationsService } from './services/applications.service.js';
 import { createApplicationsController } from './controllers/applications.controller.js';
 import { createApplicationsRouter } from './routes/applications.routes.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import type { EventPublisher } from './events/applicationReviewedEvent.js';
 
 export interface AppDependencies {
   applications: ApplicationsRepository;
   jwtSecret: string;
   /** Injectable clock for deterministic submitted_at assertions. */
   now?: () => Date;
+  /** Publishes application.reviewed events (no-op when omitted). */
+  eventPublisher?: EventPublisher;
 }
 
 export function createApp(deps: AppDependencies): Express {
-  const service = new ApplicationsService(deps.applications, deps.now);
+  const service = new ApplicationsService(
+    deps.applications,
+    deps.now,
+    deps.eventPublisher,
+  );
 
   const app = express();
   app.disable('x-powered-by');

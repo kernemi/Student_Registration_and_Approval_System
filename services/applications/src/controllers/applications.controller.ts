@@ -8,6 +8,8 @@ export interface ApplicationsController {
   get(req: Request, res: Response): Promise<void>;
   update(req: Request, res: Response): Promise<void>;
   submit(req: Request, res: Response): Promise<void>;
+  startReview(req: Request, res: Response): Promise<void>;
+  review(req: Request, res: Response): Promise<void>;
 }
 
 export function createApplicationsController(
@@ -37,6 +39,16 @@ export function createApplicationsController(
 
     async submit(req, res) {
       res.status(200).json(await service.submit(req.auth!, req.params.id));
+    },
+
+    async startReview(req, res) {
+      const application = await service.startReview(req.auth!, req.params.id);
+      res.status(200).json(application);
+    },
+
+    async review(req, res) {
+      const application = await service.review(req.auth!, req.params.id, req.body);
+      res.status(200).json(application);
     },
   };
 }

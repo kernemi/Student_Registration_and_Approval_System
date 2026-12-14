@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Card, StatusBadge } from '@p7/design-system';
+import { Button, Card, Input, Modal, StatusBadge, Timeline } from '@p7/design-system';
 import { DocumentChecklist } from '../components/DocumentChecklist.js';
+import { applicationTimelineItems } from '../lib/timeline.js';
 import {
   applicantName,
   formatTimestamp,
   getApplication,
+  reviewApplication,
+  startReviewApplication,
   type Application,
+  type ReviewDecision,
 } from '../lib/applications.js';
 
 function errorMessage(error: unknown): string {
@@ -23,14 +27,22 @@ function Detail({ label, value }: { label: string; value: string }) {
 }
 
 /**
- * Registrar applicant detail: the full submitted data plus the document
- * checklist with authenticated download links (Requirements 3.4, 4.5).
+ * Registrar applicant detail: the full application data, the document
+ * checklist with download links, the status timeline, and the review
+ * workflow (start review for SUBMITTED, review modal from UNDER_REVIEW)
+ * (Requirements 3.4, 4.1-4.5).
  */
 export function RegistrarApplicantPage() {
   const { applicationId } = useParams<{ applicationId: string }>();
   const [application, setApplication] = useState<Application | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [decision, setDecision] = useState<ReviewDecision>('approve');
+  const [comment, setComment] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!applicationId) return;
@@ -87,6 +99,47 @@ export function RegistrarApplicantPage() {
 
   const personal = application.personal_data;
 
+  const reload = async () => {
+    try {
+      const row = await getApplication(applicationId!);
+      setApplication(row);
+    } catch (cause: unknown) {
+      setActionError(errorMessage(cause));
+    }
+  };
+
+  const onStartReview = async () => {
+    setBusy(true);
+    setActionError(null);
+    try {
+      await startReviewApplication(application.id);
+      await reload();
+    } catch (cause: unknown) {
+      setActionError(errorMessage(cause));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onApplyReview = async () => {
+    if ((decision === 'reject' || decision === 'return') && !comment.trim()) {
+      setActionError('A comment is required for reject and return decisions.');
+      return;
+    }
+    setBusy(true);
+    setActionError(null);
+    try {
+      await reviewApplication(application.id, decision, comment.trim() || undefined);
+      setReviewOpen(false);
+      setComment('');
+      await reload();
+    } catch (cause: unknown) {
+      setActionError(errorMessage(cause));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-4">
       <Card
@@ -122,9 +175,74 @@ export function RegistrarApplicantPage() {
             {application.review_comment}
           </div>
         )}
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          {application.status === 'SUBMITTED' && (
+            <Button loading={busy} onClick={() => void onStartReview()}>
+              Start review
+            </Button>
+          )}
+          {application.status === 'UNDER_REVIEW' && (
+            <Button loading={busy} onClick={() => setReviewOpen(true)}>
+              Review
+            </Button>
+          )}
+        </div>
+
+        {actionError && (
+          <div
+            className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+            role="alert"
+          >
+            {actionError}
+          </div>
+        )}
+      </Card>
+
+      <Card title="Status timeline" subtitle="The application's status history (Requirement 4.5)">
+        <Timeline items={applicationTimelineItems(application)} emptyMessage="No history yet." />
       </Card>
 
       <DocumentChecklist applicationId={application.id} />
+
+      <Modal
+        open={reviewOpen}
+        title="Review application"
+        onClose={() => setReviewOpen(false)}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setReviewOpen(false)}>
+              Cancel
+            </Button>
+            <Button loading={busy} onClick={() => void onApplyReview()}>
+              Apply decision
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap gap-2">
+            {(['approve', 'reject', 'return'] as ReviewDecision[]).map((option) => (
+              <Button
+                key={option}
+                variant={decision === option ? 'primary' : 'secondary'}
+                onClick={() => setDecision(option)}
+              >
+                {option === 'approve' ? 'Approve' : option === 'reject' ? 'Reject' : 'Return'}
+              </Button>
+            ))}
+          </div>
+          <Input
+            label="Comment"
+            value={comment}
+            onChange={(event) => setComment(event.target.value)}
+            placeholder="Required for reject and return"
+          />
+          <p className="m-0 text-xs text-slate-500">
+            Reject and return require a comment; approve may leave it empty.
+          </p>
+        </div>
+      </Modal>
     </div>
   );
 }

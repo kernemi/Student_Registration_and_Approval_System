@@ -91,3 +91,20 @@ export function updateApplication(
 export function submitApplication(id: string): Promise<Application> {
   return api.post<Application>(`/api/applications/${encodeURIComponent(id)}/submit`);
 }
+
+export type ReviewDecision = 'approve' | 'reject' | 'return';
+
+export function startReviewApplication(id: string): Promise<Application> {
+  return api.post<Application>(`/api/applications/${encodeURIComponent(id)}/start-review`);
+}
+
+export function reviewApplication(
+  id: string,
+  decision: ReviewDecision,
+  comment?: string,
+): Promise<Application> {
+  return api.post<Application>(`/api/applications/${encodeURIComponent(id)}/review`, {
+    decision,
+    comment,
+  });
+}

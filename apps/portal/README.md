@@ -31,9 +31,11 @@ Tailwind CSS 4, compiled by `@tailwindcss/vite`.
   type + file), list, download and delete; inline rejection for unsupported
   types and files over 5 MB; read-only with a hint outside `DRAFT`/`RETURNED`
 - `src/pages/` — login screen, student dashboard (own applications, submit
-  action), application form (create/edit draft plus the document checklist),
-  registrar queue (status filter), registrar applicant detail (read-only
-  application + document downloads), not-found page
+  action), application form (create/edit draft plus the document checklist,
+  status timeline and registrar comment), registrar queue (status filter,
+  start-review action per row), registrar applicant detail (application data,
+  document downloads, status timeline, start-review and review modal for the
+  registrar workflow), not-found page
 
 ## Tailwind CSS 4
 

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Card, StatusBadge, Table, type TableColumn } from '@p7/design-system';
+import { Button, Card, StatusBadge, Table, type TableColumn } from '@p7/design-system';
 import { useAuth } from '../state/AuthContext.js';
 import {
   applicantName,
   formatTimestamp,
   listApplications,
+  startReviewApplication,
   type Application,
   type ApplicationStatus,
 } from '../lib/applications.js';
@@ -32,6 +33,7 @@ export function RegistrarDashboard() {
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -54,6 +56,21 @@ export function RegistrarDashboard() {
       cancelled = true;
     };
   }, [statusFilter]);
+
+  const onStartReview = async (application: Application) => {
+    setBusyId(application.id);
+    setError(null);
+    try {
+      const updated = await startReviewApplication(application.id);
+      setApplications((current) =>
+        current.map((row) => (row.id === updated.id ? updated : row)),
+      );
+    } catch (cause: unknown) {
+      setError(errorMessage(cause));
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   const columns: TableColumn<Application>[] = [
     {
@@ -89,13 +106,24 @@ export function RegistrarDashboard() {
       key: 'actions',
       header: 'Actions',
       render: (row) => (
-        <Link
-          to={`/registrar/applications/${row.id}`}
-          className="text-sm font-semibold text-blue-700 underline-offset-2 hover:underline"
-          aria-label={`Open ${applicantName(row)} application`}
-        >
-          Open
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to={`/registrar/applications/${row.id}`}
+            className="text-sm font-semibold text-blue-700 underline-offset-2 hover:underline"
+            aria-label={`Open ${applicantName(row)} application`}
+          >
+            Open
+          </Link>
+          {row.status === 'SUBMITTED' && (
+            <Button
+              variant="secondary"
+              loading={busyId === row.id}
+              onClick={() => void onStartReview(row)}
+            >
+              Start review
+            </Button>
+          )}
+        </div>
       ),
     },
   ];

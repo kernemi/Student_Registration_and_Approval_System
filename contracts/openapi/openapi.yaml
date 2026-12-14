@@ -194,6 +194,25 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
 
+  /api/applications/{id}/start-review:
+    post:
+      tags: [Applications]
+      summary: Pull a SUBMITTED application into review (registrar; SUBMITTED -> UNDER_REVIEW)
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Application now UNDER_REVIEW
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /api/applications/{id}/review:
     post:
       tags: [Applications]

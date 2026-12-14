@@ -29,5 +29,10 @@ export function createApplicationsRouter(options: ApplicationsRouterOptions): Ro
   router.put('/:id', requireRole('student'), asyncHandler(controller.update));
   router.post('/:id/submit', requireRole('student'), asyncHandler(controller.submit));
 
+  // Registrar review workflow: pull SUBMITTED into review, then record a
+  // decision (approve | reject | return) from UNDER_REVIEW.
+  router.post('/:id/start-review', requireRole('registrar'), asyncHandler(controller.startReview));
+  router.post('/:id/review', requireRole('registrar'), asyncHandler(controller.review));
+
   return router;
 }

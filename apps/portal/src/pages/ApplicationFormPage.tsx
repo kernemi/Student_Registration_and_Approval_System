@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Button, Card, Input, statusLabel } from '@p7/design-system';
+import { Button, Card, Input, Timeline, statusLabel, type TimelineItem } from '@p7/design-system';
 import { DocumentChecklist } from '../components/DocumentChecklist.js';
+import { applicationTimelineItems } from '../lib/timeline.js';
 import {
   createApplication,
   getApplication,
@@ -51,6 +52,8 @@ export function ApplicationFormPage() {
 
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [status, setStatus] = useState<ApplicationStatus | null>(null);
+  const [timeline, setTimeline] = useState<TimelineItem[]>([]);
+  const [reviewComment, setReviewComment] = useState<string | null>(null);
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -66,6 +69,8 @@ export function ApplicationFormPage() {
       .then((application) => {
         if (cancelled) return;
         setStatus(application.status);
+        setReviewComment(application.review_comment ?? null);
+        setTimeline(applicationTimelineItems(application));
         setForm(
           toFormState(application.personal_data, application.department, application.semester),
         );
@@ -244,6 +249,22 @@ export function ApplicationFormPage() {
             transcript (up to 5 MB).
           </p>
         </Card>
+      )}
+
+      {applicationId && (
+        <Card
+          title="Status timeline"
+          subtitle="The application's status history (Requirement 4.5)"
+        >
+          <Timeline items={timeline} emptyMessage="No timeline yet." />
+        </Card>
+      )}
+
+      {reviewComment && (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <strong className="block">Registrar comment</strong>
+          {reviewComment}
+        </div>
       )}
     </div>
   );

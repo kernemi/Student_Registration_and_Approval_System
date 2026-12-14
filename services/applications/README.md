@@ -17,6 +17,8 @@ All routes are served under `/api/applications` behind the gateway.
 | `GET` | `/api/applications/:id` | owner or registrar | `200`; `403` another student; `404` unknown |
 | `PUT` | `/api/applications/:id` | owner (student) | `200`; `400 ILLEGAL_TRANSITION` unless `DRAFT`/`RETURNED` |
 | `POST` | `/api/applications/:id/submit` | owner (student) | `200` now `SUBMITTED`; `400` from any other status |
+| `POST` | `/api/applications/:id/start-review` | registrar | `200` now `UNDER_REVIEW`; `400` unless `SUBMITTED` |
+| `POST` | `/api/applications/:id/review` | registrar | `200` decision applied (`approve`/`reject`/`return`); `400` for illegal transitions; reject/return require a comment |
 | `GET` | `/healthz` | none | `200 { service: "applications", status: "ok" }` |
 
 Errors use the shared contract: `{ error: { code, message, details? } }`.
@@ -56,6 +58,17 @@ invoke a `system` event.
   required, `phone` and `address` are optional, and strings are trimmed.
 - `submitted_at` is set from an injectable clock on the first submission; a
   returned application keeps its original timestamp when resubmitted.
+- The review workflow (Task 7): `startReview` moves `SUBMITTED -> UNDER_REVIEW`
+  (registrar only), and `review` with `decision` `approve | reject | return`
+  moves `UNDER_REVIEW -> APPROVED | REJECTED | RETURNED`. Every decision goes
+  through `canTransition`, so illegal moves return `400 ILLEGAL_TRANSITION`
+  and leave the status unchanged. `reject` and `return` require a comment and
+  store it in `review_comment`; `approve` may carry an optional comment.
+- A successful review publishes the `application.reviewed` event on the
+  Redis channel `application.reviewed` (payload per
+  `contracts/asyncapi/application.reviewed.yaml`). The payload is built
+  without I/O so tests can assert it; publishing happens through the
+  injectable `EventPublisher` (the real service uses the Redis publisher).
 - The in-memory repository in `tests/helpers/` lets the API tests run without
   PostgreSQL, mirroring the Auth service pattern.
 
@@ -66,6 +79,7 @@ invoke a `system` event.
 | `DATABASE_URL` | `postgres://postgres:postgres@localhost:5432/p7` | PostgreSQL |
 | `JWT_SECRET` | required in production | HS256 verification key (must match Auth) |
 | `PORT` | `3002` | internal listen port |
+| `REDIS_URL` | `redis://localhost:6379` | Redis for the `application.reviewed` event |
 
 ## Local demo
 
@@ -102,6 +116,26 @@ curl -s 'localhost:8080/api/applications?status=SUBMITTED' \
   -H "Authorization: Bearer <registrar-token>"
 ```
 
+Review workflow (Task 7):
+
+```bash
+# Registrar pulls the submitted application into review
+curl -s -X POST localhost:8080/api/applications/<id>/start-review \
+  -H "Authorization: Bearer <registrar-token>"
+
+# Record a return decision with a comment
+curl -s -X POST localhost:8080/api/applications/<id>/review \
+  -H "Authorization: Bearer <registrar-token>" \
+  -H 'Content-Type: application/json' \
+  -d '{"decision":"return","comment":"Please add the ID card"}'
+
+# A decision from SUBMITTED (or start-review from another status) is 400
+curl -s -o /dev/null -w '%{http_code}\n' -X POST localhost:8080/api/applications/<id>/review \
+  -H "Authorization: Bearer <registrar-token>" \
+  -H 'Content-Type: application/json' \
+  -d '{"decision":"approve"}'
+```
+
 If host port `8080` is already taken, publish the gateway elsewhere or test the
 service directly on `localhost:3002`.
 
@@ -118,4 +152,9 @@ npm test -w @p7/applications
   owner/registrar reads, `403` foreign application, `403` student on the
   registrar list, submit from `DRAFT`/`RETURNED`, Property 2 (illegal
   transitions leave the status unchanged), Property 6 (tenant isolation).
+- `tests/review.test.ts` — Supertest for the review workflow: `startReview`
+  only from `SUBMITTED`, decisions only from `UNDER_REVIEW`, comment
+  required for reject/return, illegal transitions leave the status
+  unchanged, the `application.reviewed` event is published on approve,
+  and Property 2 at the API layer for the review actions.
 - `tests/health.test.ts` — `/healthz`.
