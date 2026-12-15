@@ -1,92 +1,73 @@
 # P7: Student Registration and Approval System
 
 SWEG5107 Software Component Design group project. Students apply online,
-upload documents, a registrar reviews and approves/rejects/returns, approved
-students pay a (sandbox/mock) registration fee, and payment completes
-registration with a notification.
+upload documents, a registrar reviews/approves/rejects/returns, approved
+students pay a sandbox registration fee, and the verified `payment.completed`
+event completes registration and creates a notification.
 
-## Structure
+**All data is synthetic. No real money is processed.**
 
-- `apps/portal` — React 18 + Vite + React Router + **Tailwind CSS 4** student/registrar portal
-- `services/` — auth, applications, documents, payments, notifications, reports (Express + TypeScript)
-- `packages/design-system` — shared React UI components (Tailwind utility classes)
-- `packages/auth-middleware` — shared `@p7/auth-middleware` (token verification)
-- `contracts/` — OpenAPI (REST) and AsyncAPI (events) source of truth
-- `database/` — PostgreSQL schema init and seed
-- `gateway/` — Nginx reverse proxy config
-- `docs/` — diagrams and tool plan
-- `tests/integration/` — cross-service integration tests
+## 1. Prerequisites
 
-## Development
+| Requirement | Needed for | Notes |
+|---|---|---|
+| Docker Engine 24+ with Compose v2 (`docker compose`) | Full demo, integration tests | Docker Desktop on Windows/macOS; the daemon must be running. |
+| Git | Fresh clone | Repo URL below. |
+| Node.js 20+ and npm 10+ | `lint`, `test`, `build` on the host | Not required to run the container demo. |
+| Free host ports | Full stack | `8080` (gateway), `5173` (portal static), `8025` (MailHog UI), `9000/9001` (MinIO), `5432` (Postgres), `6379` (Redis), `3001–3006` (service debugging). |
 
-```bash
-npm install
-npm run lint
-npm test
-npm run build
-```
+Check the tools with `docker --version`, `docker compose version`, `node -v`
+and `npm -v`.
 
-Every deployable exposes `/healthz`. Infra (Postgres, Redis, MinIO, MailHog) is
-wired via `docker-compose.yml`. The Auth, Applications and Documents services
-run against the seeded database and object store; the remaining services are
-enabled as their tasks land.
+## 2. Fresh-clone setup
 
 ```bash
-docker compose up -d postgres minio auth applications documents gateway
+git clone https://github.com/kernemi/-Student_Registration_and_Approval_System.git
+cd student-registration
+cp .env.example .env          # edit secrets/ports if needed; never commit .env
+docker compose up -d --build --wait
 ```
 
-The `minio-seed` one-shot container uploads placeholder objects for the
-document rows in `database/seed.sql`, so seeded applications download cleanly.
-See `services/auth/README.md`, `services/applications/README.md` and
-`services/documents/README.md` for endpoint tables, demo curls and behaviour
-notes.
+Open **<http://localhost:8080>**. The gateway serves the built React portal at
+`/` and proxies every `/api/*` call to the relevant service. The portal
+container's default `VITE_API_BASE_URL` is empty, which means same-origin `/api`
+— use the gateway origin, not the direct `:5173` port, for the full demo. To use
+the direct portal port instead, set `VITE_API_BASE_URL=http://localhost:8080` in
+`.env` before `up --build`.
 
-## Registration event flow
+Other local endpoints:
 
-Approval and registration are joined by events rather than shared database
-writes:
+| URL | What it is |
+|---|---|
+| <http://localhost:8080/healthz> | Gateway self-check |
+| <http://localhost:8025> | MailHog inbox (payment email) |
+| <http://localhost:9001> | MinIO console (`minioadmin` / `minioadmin` by default) |
+| `http://localhost:3001–3006/healthz` | Direct service health checks (debug only) |
 
-1. A registrar approves an application. The Applications service calls the
-   Payments service's internal `POST /internal/fees` (shared
-   `INTERNAL_API_KEY`, one fee per `application_id`) and records
-   `APPROVED -> AWAITING_PAYMENT`.
-2. The student pays the pending fee in the sandbox. The Payments service
-   verifies the callback and publishes `payment.completed` on Redis.
-3. The Applications registration consumer validates the event and moves
-   `AWAITING_PAYMENT -> REGISTERED`. Any other current status is logged as a
-   mismatch and left unchanged.
-4. The Notifications consumer stores exactly one in-app notification and sends
-   one MailHog email for the same event.
+Stop and remove data with `docker compose down -v`. Omit `-v` to keep the
+Postgres/object-store volumes between runs.
 
-```bash
-docker compose up -d --build
-# portal on :5173, gateway on :8080, MailHog UI on :8025
-```
+### Environment
 
-The seeded data already contains an approved application, an
-`AWAITING_PAYMENT` application and pending fees, so the full flow can be shown
-without creating new records. `services/applications/README.md` and
-`services/payments/README.md` list the individual demo curls.
+`.env.example` documents every variable. The important groups are:
 
-## Frontend styling
+| Group | Variables | Purpose |
+|---|---|---|
+| Database | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Seed URL interpolation for every service. |
+| Security | `JWT_SECRET`, `JWT_EXPIRES_IN`, `RATE_LIMIT_MAX`, `INTERNAL_API_KEY`, `PAYMENT_SIGNING_SECRET` | JWT signing, demo login guard (5/15 min), internal approval hook, callback HMAC. Demo defaults are explicitly `dev-only-insecure-*`; change them outside the lab. |
+| Payment | `PAYMENT_PROVIDER`, `CHAPA_SECRET`, `PAYMENT_CALLBACK_URL`, `REGISTRATION_FEE_AMOUNT`, `REGISTRATION_FEE_DESCRIPTION` | Mock by default; Chapa stub selected by env only. |
+| Storage / mail | `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`, `MINIO_BUCKET`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, `NOTIFICATION_EMAILS` | Document objects and the MailHog demo. |
+| Ports | `GATEWAY_PORT`, `PORTAL_PORT`, `AUTH_PORT`, `APPLICATIONS_PORT`, `DOCUMENTS_PORT`, `PAYMENTS_PORT`, `NOTIFICATIONS_PORT`, `REPORTS_PORT` | Published host ports. |
+| Portal build | `VITE_API_BASE_URL`, `VITE_PROXY_TARGET` | Empty = same-origin through the gateway; the second value only affects the local Vite dev proxy. |
 
-The portal owns the single Tailwind entry point at
-`apps/portal/src/styles.css` (`@import 'tailwindcss'`). Tailwind CSS 4 is wired
-through the official `@tailwindcss/vite` plugin. Because
-`@p7/design-system` lives outside the Vite project root, the stylesheet uses
-`@source '../../../packages/design-system/src'` so the utility classes used by
-the shared components are included in the portal bundle.
+If host port `8080` is occupied by another project, set `GATEWAY_PORT=8088` in
+`.env` and open `http://localhost:8088`.
 
-There is no hand-written component CSS: every shared component and page uses
-Tailwind utility classes, and the design system therefore has no stylesheet of
-its own to import. See `apps/portal/README.md` and
-`packages/design-system/README.md` for details.
+## 3. Seeded accounts
 
-## Demo accounts
-
-After `docker compose up -d postgres auth applications` (or the seeded
-database), the portal accepts the synthetic accounts below. The password for
-all of them is `password123`.
+The database init mounts `database/init.sql`, `seed.sql` and the MinIO seed
+one-shot container, so a fresh stack already has two students, one registrar,
+nine applications, documents, pending fees and notifications.
 
 | Email | Role |
 |---|---|
@@ -94,46 +75,100 @@ all of them is `password123`.
 | `student2@example.com` | student |
 | `registrar@example.com` | registrar |
 
-## 15-minute demo script
+Password for all three: **`password123`**.
 
-Use only the synthetic seeded accounts above (password `password123`). Start the
-stack with `docker compose up -d --build`, run the portal with
-`npm run dev -w @p7/portal`, and open `http://localhost:5173`. If the gateway is
-published on another port, set `VITE_PROXY_TARGET` (for example
-`http://localhost:8088`) before starting Vite.
+## 4. Fifteen-minute demo script
 
 1. **Intro — 2 min.** Walk through the happy path: student applies and uploads
-   documents, registrar reviews, approval creates a fee, payment completes
-   registration and emits a notification, registrar exports a report. Stress
-   that all data is synthetic and the checkout is a sandbox (no real money).
-2. **Architecture — 3 min.** Show the browser → portal → gateway → six services
-   flow in `docs/diagrams/`, the OpenAPI/AsyncAPI sources in `contracts/`, the
-   state machine in `services/applications/src/stateMachine.ts`, and the event
-   join in `services/applications/src/services/registrationConsumer.ts`.
+   documents → registrar reviews → approval creates a fee → sandbox payment
+   publishes `payment.completed` → status becomes `REGISTERED` and one
+   notification/email arrives → registrar exports a report. Stress that all
+   data is synthetic and no real money moves.
+2. **Architecture — 3 min.** Show
+   [`docs/diagrams/component-diagram.md`](docs/diagrams/component-diagram.md),
+   the state machine in
+   [`docs/diagrams/state-machine.md`](docs/diagrams/state-machine.md), the
+   OpenAPI/AsyncAPI sources in `contracts/`, and the event join in
+   `services/applications/src/services/registrationConsumer.ts`.
 3. **Live demo — 7 min.**
    1. Sign in as `registrar@example.com`. The dashboard shows status counts and
-      a SUBMITTED queue; filter by status and open an applicant to see documents
-      and review history. Start a review and approve: the Applications service
-      calls the Payments internal fee hook, so a new pending fee appears for the
-      student and the application becomes `AWAITING_PAYMENT`.
-   2. From the dashboard's **Open reports** link, filter by status/department,
-      download a PDF, switch to XLSX and download again.
-   3. Sign in as `student1@example.com`. The student overview shows the stage,
-      document checklist counts, pending fee and unread notifications. Edit the
-      RETURNED application, attach a transcript, submit it, then open **My
-      fees** and follow checkout to `/checkout/mock`. Click **Pay**; the header
-      bell gains the payment notification and the application reaches
-      `REGISTERED` after the `payment.completed` event is consumed.
-   4. Demonstrate degradation: `docker compose stop notifications`, reload the
-      student dashboard and show the global "temporarily unavailable" banner
-      while the rest of the page stays mounted and usable. Restart the service
-      to clear the banner. An illegal submit shows the 400 message inline; a
-      401 clears the session and redirects to `/login`.
-4. **Testing and conclusion — 3 min.** Run `npm run lint`,
-   `npx vitest run --testTimeout=20000` (use the longer timeout for the bcrypt
-   property test) and `npm run build`. Recap the contracts, loose coupling via
-   Redis events, tenant isolation and the shared design system.
+      a SUBMITTED queue; filter by status, open an applicant, see documents and
+      review history. Start a review and approve: the Applications service
+      calls the Payments internal fee hook, a pending fee appears for the
+      student, and the status becomes `AWAITING_PAYMENT`.
+   2. From **Open reports**, filter by status/department, download a PDF,
+      switch to XLSX and download again.
+   3. Sign in as `student1@example.com`. Edit the RETURNED application, attach
+      a transcript, submit, open **My fees**, follow checkout to
+      `/checkout/mock` and click **Pay**. The bell gains one payment
+      notification, the MailHog inbox shows the email, and the application
+      reaches `REGISTERED` after the `payment.completed` event is consumed.
+   4. Show degradation: `docker compose stop notifications`, reload the
+      student dashboard and point at the global "temporarily unavailable"
+      banner while the rest of the page stays mounted. Restart with
+      `docker compose start notifications` to clear it. An illegal submit shows
+      the shared-contract `400` inline; a `401` clears the session and
+      redirects to `/login`.
+4. **Testing and conclusion — 3 min.** Show the CI jobs and recap contracts,
+   Redis loose coupling, tenant isolation and the shared design system.
 
-If repeated demo logins return 429, the auth rate limit is 5 attempts per 15
-minutes per IP; restart the auth container (`docker compose restart auth`) to
-reset it for the next run.
+If repeated logins return `429`, the demo guard is 5 attempts per 15 minutes per
+IP; `docker compose restart auth` resets it for the next run.
+
+## 5. Registration event flow
+
+1. A registrar approves. Applications calls Payments `POST /internal/fees`
+   (shared `INTERNAL_API_KEY`, unique `application_id`), records `APPROVED` and
+   dispatches the system event `feeCreated → AWAITING_PAYMENT`.
+2. The student pays. Payments verifies the callback signature and the
+   server-side amount, marks the fee paid and publishes `payment.completed` on
+   Redis (AsyncAPI payload validated on the publisher side).
+3. The Applications consumer validates the event and transitions
+   `AWAITING_PAYMENT → REGISTERED`; any other status is logged as a mismatch.
+4. The Notifications consumer stores exactly one in-app row (unique `event_id`)
+   and sends one MailHog email. Replays are no-ops.
+
+## 6. Tests and CI
+
+From the repository root, with dependencies installed once via `npm ci`:
+
+```bash
+npm run lint                            # ESLint over all workspaces
+npx vitest run --testTimeout=20000      # unit, property, API, portal and contract tests
+npm run build                           # tsc / Vite builds for every workspace
+npm run verify:compose                  # compose config + 12 required services
+```
+
+The longer Vitest timeout is needed for the bcrypt property test on slower
+machines. Integration tests need the live stack:
+
+```bash
+docker compose up -d --build --wait
+npm run test:integration                # payment → REGISTERED + one notification,
+                                        # approval → fee, upload → stream, review
+                                        # → notification, service up check
+bash scripts/integration.sh             # also stops notifications and asserts 502
+docker compose down -v
+```
+
+`.github/workflows/ci.yml` runs three jobs on every push/PR: a per-workspace
+`verify` matrix (lint/test/build), a PostgreSQL `database` schema+seed smoke
+test, and the `integration` job that executes `scripts/integration.sh` on a
+Docker-capable runner with `RATE_LIMIT_MAX=100`.
+
+## 7. Repository map and documentation
+
+- `apps/portal` — React 18 + Vite + React Router + Tailwind CSS 4 portal
+- `services/` — auth, applications, documents, payments, notifications, reports
+- `packages/design-system`, `packages/auth-middleware` — shared libraries
+- `contracts/` — OpenAPI 3.1 REST and AsyncAPI event contracts
+- `database/` — PostgreSQL schema, seed and MinIO seed script
+- `gateway/nginx.conf` — mediated prefix routing and JSON 502 fallback
+- `tests/contract/`, `tests/integration/` — contract and compose-stack evidence
+- `docs/` — [`documentation index`](docs/README.md): tool plan, Mermaid
+  component/state/deployment diagrams, interface tables and reuse evaluation
+
+The portal owns the single Tailwind entry point
+(`apps/portal/src/styles.css`), which uses `@source` to scan the design-system
+package. See `apps/portal/README.md` and each `services/*/README.md` for
+endpoint tables, environment variables and focused demo commands.

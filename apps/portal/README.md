@@ -55,22 +55,29 @@ Vite project by default and the shared design system lives at the repo root.
 All page/layout styles are utility classes in TSX; there is no separate
 component CSS to maintain.
 
-## Local development
+## Run modes
+
+The packaged demo needs no local Node process: `docker compose up -d --build
+--wait` from the repository root serves the Vite build from an `nginx:alpine`
+container behind the gateway at <http://localhost:8080>. The container's
+`VITE_API_BASE_URL` defaults to empty (same-origin `/api`), so use the gateway
+origin for the full app; `PORTAL_PORT` (default `5173`) is mainly for static
+inspection and health checks. Set `VITE_API_BASE_URL=http://localhost:8080` in
+`.env` before `up --build` if you also want the direct portal origin to work.
+
+For hot reload, stop the Compose portal first so port `5173` is free:
 
 ```bash
+docker compose stop portal
 # from the repo root
 npm run dev -w @p7/portal
 ```
 
-Vite serves the portal on `http://localhost:5173` and proxies `/api` to the
-nginx gateway on `http://localhost:8080` (so run
-`docker compose up -d postgres minio auth applications documents gateway`
-first). Students can then create, edit and submit applications and attach
-documents, and registrars see the submitted queue and can download an
-applicant's documents. If the gateway is published on another host/port, set
-`VITE_PROXY_TARGET` for the dev server (for example
-`VITE_PROXY_TARGET=http://localhost:8088`) or `VITE_API_BASE_URL` to call an
-absolute API origin instead of the proxy.
+Vite then proxies `/api` to the gateway on `http://localhost:8080`. Start the
+rest of the stack with `docker compose up -d --build --wait` (or omit `portal`
+from the service list). If the gateway is published elsewhere, set
+`VITE_PROXY_TARGET` (for example `VITE_PROXY_TARGET=http://localhost:8088`) or
+`VITE_API_BASE_URL` for an absolute API origin.
 
 ## Tests
 
