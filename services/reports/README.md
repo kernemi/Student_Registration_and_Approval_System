@@ -1,4 +1,4 @@
-# @p7/reports
+# @uniflow/reports
 
 Registrar-only read reports over applications and payments (Requirements 8.1-8.5).
 
@@ -30,7 +30,7 @@ read-only `report_reader` role inside a `READ ONLY` transaction (see
 
 | Variable | Default (dev) | Purpose |
 |---|---|---|
-| `DATABASE_URL` | `postgres://postgres:postgres@localhost:5432/p7` | PostgreSQL |
+| `DATABASE_URL` | `postgres://postgres:postgres@localhost:5432/uniflow` | PostgreSQL |
 | `JWT_SECRET` | required in production | HS256 verification key |
 | `PORT` | `3006` | internal listen port |
 | `REPORT_DB_ROLE` | `report_reader` | read-only role assumed per report query |
@@ -62,5 +62,6 @@ curl -s -o /dev/null -w '%{http_code}\n' \
 ## Tests
 
 ```bash
-npm test -w @p7/reports
+npm test -w @uniflow/reports
 ```
+

@@ -30,7 +30,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
 
   return {
     databaseUrl:
-      env.DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5432/p7',
+      env.DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5432/uniflow',
     jwtSecret,
     jwtExpiresIn: env.JWT_EXPIRES_IN?.trim() || '8h',
     rateLimitMax: positiveInt(env.RATE_LIMIT_MAX, 5, 'RATE_LIMIT_MAX'),
@@ -38,3 +38,4 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     port: positiveInt(env.PORT, 3001, 'PORT'),
   };
 }
+

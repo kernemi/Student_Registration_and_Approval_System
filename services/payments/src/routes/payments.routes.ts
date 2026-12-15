@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth, requireRole } from '@p7/auth-middleware';
+import { requireAuth, requireRole } from '@uniflow/auth-middleware';
 import type { PaymentsController } from '../controllers/payments.controller.js';
 import { asyncHandler } from '../lib/asyncHandler.js';
 
@@ -37,3 +37,4 @@ export function createPaymentsRouter(options: PaymentsRouterOptions): Router {
 
   return router;
 }
+

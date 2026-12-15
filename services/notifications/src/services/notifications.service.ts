@@ -1,6 +1,6 @@
 // Notification list/mark-read rules (Requirements 6.3, 6.4, 9.11).
 import { z } from 'zod';
-import type { AuthenticatedUser } from '@p7/auth-middleware';
+import type { AuthenticatedUser } from '@uniflow/auth-middleware';
 import { forbidden, notFound } from '../lib/httpError.js';
 import type {
   NotificationRecord,
@@ -58,3 +58,4 @@ export class NotificationsService {
     return toNotificationView(updated);
   }
 }
+

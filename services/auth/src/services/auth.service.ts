@@ -2,7 +2,7 @@
 // resolution and logout (Requirements 1.1, 1.2, 1.5, 1.7).
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
-import { signToken, type AuthenticatedUser } from '@p7/auth-middleware';
+import { signToken, type AuthenticatedUser } from '@uniflow/auth-middleware';
 import { HttpError, unauthorized } from '../lib/httpError.js';
 import type { UserRecord, UsersRepository } from '../repositories/users.repository.js';
 
@@ -85,3 +85,4 @@ export class AuthService {
     return { id: user.id, role: user.role, name: user.name };
   }
 }
+

@@ -1,8 +1,8 @@
 {
-  "name": "p7-student-registration",
+  "name": "uniflow",
   "version": "0.1.0",
   "private": true,
-  "description": "P7: Student Registration and Approval System (SWEG5107)",
+  "description": "UniFlow",
   "type": "module",
   "workspaces": [
     "apps/portal",
@@ -14,11 +14,11 @@
   },
   "scripts": {
     "lint": "eslint .",
-    "pretest": "npm run build -w @p7/auth-middleware",
+    "pretest": "npm run build -w @uniflow/auth-middleware",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts --testTimeout=30000",
     "verify:compose": "docker compose config --quiet && node -e \"const YAML=require('yaml');const fs=require('fs');const c=YAML.parse(fs.readFileSync('docker-compose.yml','utf8'));const required=['postgres','redis','minio','mailhog','gateway','auth','applications','documents','payments','notifications','reports','portal'];const missing=required.filter(n=>!c.services[n]);if(missing.length)throw new Error('Missing compose services: '+missing.join(', '));console.log('compose ok: '+required.length+' services')\"",
-    "prebuild": "npm run build -w @p7/auth-middleware",
+    "prebuild": "npm run build -w @uniflow/auth-middleware",
     "build": "npm run build --workspaces --if-present",
     "format": "prettier --write \"**/*.{ts,tsx,json,md,yml,yaml}\""
   },
@@ -35,3 +35,5 @@
     "vitest": "^2.1.3"
   }
 }
+
+

@@ -8,7 +8,7 @@ export function LoadingScreen({ label = 'Loading…' }: { label?: string }) {
       role="status"
     >
       <span
-        className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-blue-700"
+        className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-[#0D9488]"
         aria-hidden="true"
       />
       <span>{label}</span>
@@ -21,3 +21,4 @@ export type FullPageProps = { children: ReactNode };
 export function CenteredPage({ children }: FullPageProps) {
   return <div className="flex min-h-screen items-center justify-center p-6">{children}</div>;
 }
+

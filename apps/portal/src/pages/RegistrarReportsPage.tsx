@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Card, Input } from '@p7/design-system';
+import { Button, Card, Input } from '@uniflow/design-system';
 import { ApiError } from '../lib/api.js';
 import { downloadApplicationsReport, type ReportFormat } from '../lib/reports.js';
 
@@ -52,7 +52,7 @@ export function RegistrarReportsPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Reports</h1>
+        <h1 className="text-2xl font-bold text-[#1F2937]">Reports</h1>
         <p className="mt-1 text-sm text-slate-500">
           Filter applications and payments, then export a PDF or Excel file.
         </p>
@@ -78,7 +78,7 @@ export function RegistrarReportsPage() {
             Status
             <select
               aria-label="Status filter"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-[#1F2937] shadow-sm focus:border-[#0D9488] focus:outline-none focus:ring-2 focus:ring-teal-100"
               value={status}
               onChange={(event) => setStatus(event.target.value)}
             >
@@ -107,7 +107,7 @@ export function RegistrarReportsPage() {
             <input
               aria-label="From date"
               type="date"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-[#1F2937] shadow-sm focus:border-[#0D9488] focus:outline-none focus:ring-2 focus:ring-teal-100"
               value={from}
               onChange={(event) => setFrom(event.target.value)}
             />
@@ -118,7 +118,7 @@ export function RegistrarReportsPage() {
             <input
               aria-label="To date"
               type="date"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-[#1F2937] shadow-sm focus:border-[#0D9488] focus:outline-none focus:ring-2 focus:ring-teal-100"
               value={to}
               onChange={(event) => setTo(event.target.value)}
             />
@@ -128,7 +128,7 @@ export function RegistrarReportsPage() {
             Format
             <select
               aria-label="Export format"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-[#1F2937] shadow-sm focus:border-[#0D9488] focus:outline-none focus:ring-2 focus:ring-teal-100"
               value={format}
               onChange={(event) => setFormat(event.target.value as ReportFormat)}
             >
@@ -150,3 +150,5 @@ export function RegistrarReportsPage() {
     </div>
   );
 }
+
+

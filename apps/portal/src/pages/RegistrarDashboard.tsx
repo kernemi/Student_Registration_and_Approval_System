@@ -7,7 +7,7 @@ import {
   Table,
   statusLabel,
   type TableColumn,
-} from '@p7/design-system';
+} from '@uniflow/design-system';
 import { useAuth } from '../state/AuthContext.js';
 import {
   applicantName,
@@ -98,7 +98,7 @@ export function RegistrarDashboard() {
       render: (row) => (
         <Link
           to={`/registrar/applications/${row.id}`}
-          className="font-semibold text-blue-700 underline-offset-2 hover:underline"
+          className="font-semibold text-[#134E4A] underline-offset-2 hover:underline"
         >
           {applicantName(row)}
         </Link>
@@ -127,7 +127,7 @@ export function RegistrarDashboard() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to={`/registrar/applications/${row.id}`}
-            className="text-sm font-semibold text-blue-700 underline-offset-2 hover:underline"
+            className="text-sm font-semibold text-[#134E4A] underline-offset-2 hover:underline"
             aria-label={`Open ${applicantName(row)} application`}
           >
             Open
@@ -154,14 +154,14 @@ export function RegistrarDashboard() {
         actions={
           <Link
             to="/registrar/reports"
-            className="rounded-md bg-blue-700 px-3 py-2 text-sm font-semibold text-white no-underline hover:bg-blue-800"
+            className="rounded-md bg-[#134E4A] px-3 py-2 text-sm font-semibold text-white no-underline hover:bg-[#0f3f3c]"
           >
             Open reports
           </Link>
         }
       >
         <div className="flex flex-wrap gap-2" aria-label="Queue status counts">
-          <span className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-900">
+          <span className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-sm text-[#134E4A]">
             <strong>{submittedCount}</strong> submitted
           </span>
           {counts
@@ -169,7 +169,7 @@ export function RegistrarDashboard() {
             .map((row) => (
               <span
                 key={row.status}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
+                className="rounded-lg border border-teal-100/80 bg-[#F0FDFA] px-3 py-2 text-sm text-slate-700"
               >
                 <strong>{row.count}</strong> {statusLabel(row.status).toLowerCase()}
               </span>
@@ -185,7 +185,7 @@ export function RegistrarDashboard() {
           <label className="flex flex-col gap-1.5 text-sm font-semibold text-slate-700">
             Filter by status
             <select
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-[#1F2937] shadow-sm focus:border-[#0D9488] focus:outline-none focus:ring-2 focus:ring-teal-100"
               value={statusFilter}
               onChange={(event) =>
                 setStatusFilter(event.target.value as ApplicationStatus | 'ALL')
@@ -230,3 +230,5 @@ export function RegistrarDashboard() {
     </div>
   );
 }
+
+

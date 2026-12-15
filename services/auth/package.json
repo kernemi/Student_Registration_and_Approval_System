@@ -1,5 +1,5 @@
 {
-  "name": "@p7/auth",
+  "name": "@uniflow/auth",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@p7/auth-middleware": "*",
+    "@uniflow/auth-middleware": "*",
     "bcryptjs": "^3.0.2",
     "express": "^4.21.1",
     "jsonwebtoken": "^9.0.2",
@@ -28,3 +28,4 @@
     "supertest": "^7.0.0"
   }
 }
+

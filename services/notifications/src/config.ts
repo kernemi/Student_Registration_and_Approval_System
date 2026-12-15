@@ -53,14 +53,16 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
 
   return {
     databaseUrl:
-      env.DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5432/p7',
+      env.DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5432/uniflow',
     jwtSecret,
     port: positiveInt(env.PORT, 3005, 'PORT'),
     redisUrl: env.REDIS_URL?.trim() || 'redis://localhost:6379',
     smtpHost: env.SMTP_HOST?.trim() || 'localhost',
     smtpPort: positiveInt(env.SMTP_PORT, 1025, 'SMTP_PORT'),
-    emailFrom: env.SMTP_FROM?.trim() || 'no-reply@p7.local',
+    emailFrom: env.SMTP_FROM?.trim() || 'no-reply@uniflow.local',
     emailDirectory: parseEmailDirectory(env.NOTIFICATION_EMAILS),
-    emailFallbackDomain: env.NOTIFICATION_EMAIL_DOMAIN?.trim() || 'students.p7.local',
+    emailFallbackDomain: env.NOTIFICATION_EMAIL_DOMAIN?.trim() || 'students.uniflow.local',
   };
 }
+
+

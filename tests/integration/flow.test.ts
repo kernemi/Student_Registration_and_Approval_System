@@ -184,7 +184,7 @@ describe('compose stack integration', () => {
     expect(uploaded.body.application_id).toBe(created.body.id);
     expect(uploaded.body.size_bytes).toBe(bytes.length);
 
-    const download = await fetch(`${process.env.P7_BASE_URL ?? 'http://localhost:8080'}/api/documents/${uploaded.body.id}`, {
+    const download = await fetch(`${process.env.UNIFLOW_BASE_URL ?? 'http://localhost:8080'}/api/documents/${uploaded.body.id}`, {
       headers: { Authorization: `Bearer ${student.token}` },
     });
     expect(download.status).toBe(200);
@@ -195,7 +195,7 @@ describe('compose stack integration', () => {
     // `scripts/integration.sh` stops `notifications`, runs this test with the
     // flag, then restarts the service. Without the flag the test only asserts
     // that the service is healthy, so the suite is usable on a full stack.
-    const stopped = process.env.P7_STOPPED_SERVICE === 'notifications';
+    const stopped = process.env.UNIFLOW_STOPPED_SERVICE === 'notifications';
     const result = await api<{ error?: { code?: string } } | { status: string }>(
       '/api/notifications',
       { token: student.token },
@@ -210,3 +210,4 @@ describe('compose stack integration', () => {
     }
   });
 });
+

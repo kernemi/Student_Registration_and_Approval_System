@@ -74,7 +74,7 @@ describe('payment.completed consumer', () => {
     expect(email.messages).toHaveLength(1);
     expect(email.messages[0]).toMatchObject({
       to: 'student1@example.com',
-      subject: 'Payment received - P7 registration',
+      subject: 'Payment received - UniFlow registration',
     });
     expect(email.messages[0]?.text).toContain('ETB 1500.00');
     expect(email.messages[0]?.text).toContain('MOCK-2026-0001');
@@ -160,3 +160,4 @@ describe('malformed events', () => {
     expect(logger.discarded).toBe(4);
   });
 });
+

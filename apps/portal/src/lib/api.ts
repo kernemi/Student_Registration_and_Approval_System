@@ -2,7 +2,7 @@
 // downstream-unavailable (502/503) and session-expiry (401) to the app shell so
 // the portal can degrade instead of crashing (Requirements 9.8, 1.3).
 
-export const TOKEN_KEY = 'p7.token';
+export const TOKEN_KEY = 'uniflow.token';
 
 const API_BASE = (import.meta.env?.VITE_API_BASE_URL as string | undefined) ?? '';
 
@@ -216,3 +216,4 @@ export const api = {
   delete: <T>(path: string, options?: Omit<ApiRequestOptions, 'method' | 'body'>) =>
     apiRequest<T>(path, { ...options, method: 'DELETE' }),
 };
+

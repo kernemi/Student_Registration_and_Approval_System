@@ -26,9 +26,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   }
 
   return {
-    databaseUrl: env.DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5432/p7',
+    databaseUrl: env.DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5432/uniflow',
     jwtSecret,
     port: positiveInt(env.PORT, 3006, 'PORT'),
     reportRole: env.REPORT_DB_ROLE?.trim() || 'report_reader',
   };
 }
+

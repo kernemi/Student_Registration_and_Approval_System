@@ -1,5 +1,5 @@
 import { Router, type RequestHandler } from 'express';
-import { requireAuth, requireRole } from '@p7/auth-middleware';
+import { requireAuth, requireRole } from '@uniflow/auth-middleware';
 import type { AuthController } from '../controllers/auth.controller.js';
 import { asyncHandler } from '../lib/asyncHandler.js';
 
@@ -24,3 +24,4 @@ export function createAuthRouter(options: AuthRouterOptions): Router {
 
   return router;
 }
+

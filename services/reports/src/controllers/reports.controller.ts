@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import type { AuthenticatedUser } from '@p7/auth-middleware';
+import type { AuthenticatedUser } from '@uniflow/auth-middleware';
 import type { ReportsService } from '../services/reports.service.js';
 
 export function createReportsController(service: ReportsService) {
@@ -17,3 +17,4 @@ export function createReportsController(service: ReportsService) {
     },
   };
 }
+

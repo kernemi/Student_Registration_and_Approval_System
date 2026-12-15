@@ -27,14 +27,14 @@ const LABELS: Record<string, string> = {
 };
 
 const TONES: Record<string, string> = {
-  DRAFT: 'bg-slate-200 text-slate-700',
-  SUBMITTED: 'bg-blue-100 text-blue-800',
-  UNDER_REVIEW: 'bg-violet-100 text-violet-800',
-  REJECTED: 'bg-red-100 text-red-800',
-  RETURNED: 'bg-orange-100 text-orange-800',
-  APPROVED: 'bg-green-100 text-green-800',
-  AWAITING_PAYMENT: 'bg-amber-100 text-amber-800',
-  REGISTERED: 'bg-cyan-100 text-cyan-800',
+  DRAFT: 'bg-slate-100 text-slate-700',
+  SUBMITTED: 'bg-teal-50 text-[#134E4A] ring-1 ring-inset ring-teal-200',
+  UNDER_REVIEW: 'bg-violet-50 text-violet-700 ring-1 ring-inset ring-violet-200',
+  REJECTED: 'bg-red-50 text-red-700 ring-1 ring-inset ring-red-200',
+  RETURNED: 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200',
+  APPROVED: 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200',
+  AWAITING_PAYMENT: 'bg-orange-50 text-orange-700 ring-1 ring-inset ring-orange-200',
+  REGISTERED: 'bg-[#134E4A] text-white',
 };
 
 export function statusLabel(status: string): string {
@@ -42,11 +42,11 @@ export function statusLabel(status: string): string {
 }
 
 export function StatusBadge({ status }: StatusBadgeProps) {
-  const tone = TONES[status] ?? 'bg-slate-200 text-slate-700';
+  const tone = TONES[status] ?? 'bg-slate-100 text-slate-700';
 
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-bold ${tone}`}
+      className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${tone}`}
       data-status={status}
     >
       {statusLabel(status)}

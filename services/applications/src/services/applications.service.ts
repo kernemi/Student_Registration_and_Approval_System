@@ -2,7 +2,7 @@
 // 2.1–2.7, 4.1, 4.7). The state machine decides legality; this service reads
 // the current record, asks the machine, and persists the result.
 import { z } from 'zod';
-import type { AuthenticatedUser } from '@p7/auth-middleware';
+import type { AuthenticatedUser } from '@uniflow/auth-middleware';
 import {
   canEdit,
   canTransition,
@@ -354,3 +354,4 @@ export class ApplicationsService {
     }
   }
 }
+

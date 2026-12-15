@@ -1,15 +1,14 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Button, Card } from '@p7/design-system';
+import { Button, Card } from '@uniflow/design-system';
 import { ApiError } from '../lib/api.js';
 import { formatMoney, submitPaymentCallback } from '../lib/payments.js';
 
 type CheckoutState = 'idle' | 'paying' | 'success' | 'failed';
 
 /**
- * Portal-local sandbox page returned by the MockProvider checkoutUrl. It posts
- * the server-generated signature back to /api/payments/callback; the "failure"
- * button deliberately tampers the signature so the demo can show a 400.
+ * Sandbox checkout page used by the mock payment provider.
+ * The failure action sends a tampered signature so the server rejects it.
  */
 export function MockCheckoutPage() {
   const [params] = useSearchParams();
@@ -62,12 +61,12 @@ export function MockCheckoutPage() {
               Your payment for <strong>{description}</strong> ({formatMoney(amount)}) was
               verified. The registration will be completed by the payment event.
             </p>
-            <p className="rounded-md bg-slate-50 px-3 py-2 font-mono text-xs text-slate-600">
+            <p className="rounded-md bg-[#F0FDFA] px-3 py-2 font-mono text-xs text-slate-600">
               Reference: {reference}
             </p>
             <Link
               to="/student/fees"
-              className="inline-block font-semibold text-blue-700 hover:underline"
+              className="inline-block font-semibold text-[#134E4A] hover:underline"
             >
               Back to my fees
             </Link>
@@ -83,7 +82,7 @@ export function MockCheckoutPage() {
         <div className="space-y-4">
           <dl className="grid grid-cols-2 gap-2 text-sm">
             <dt className="text-slate-500">Amount</dt>
-            <dd className="font-semibold text-slate-900">{formatMoney(amount)}</dd>
+            <dd className="font-semibold text-[#1F2937]">{formatMoney(amount)}</dd>
             <dt className="text-slate-500">Reference</dt>
             <dd className="break-all font-mono text-xs text-slate-700">{reference || '—'}</dd>
           </dl>
@@ -129,3 +128,6 @@ export function MockCheckoutPage() {
     </div>
   );
 }
+
+
+

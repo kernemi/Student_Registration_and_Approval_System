@@ -1,4 +1,4 @@
-// @p7/notifications — service entrypoint (design.md §3.2).
+// @uniflow/notifications — service entrypoint (design.md §3.2).
 import { Pool } from 'pg';
 import { createApp } from './app.js';
 import { loadConfig } from './config.js';
@@ -42,11 +42,11 @@ if (process.env.NODE_ENV !== 'test') {
     try {
       await subscriber.connect();
       const server = app.listen(config.port, () => {
-        console.log(`@p7/notifications listening on ${config.port}`);
+        console.log(`@uniflow/notifications listening on ${config.port}`);
       });
 
       const shutdown = (signal: string) => {
-        console.log(`@p7/notifications received ${signal}, shutting down`);
+        console.log(`@uniflow/notifications received ${signal}, shutting down`);
         server.close(() => {
           void subscriber
             .disconnect()
@@ -62,3 +62,4 @@ if (process.env.NODE_ENV !== 'test') {
     }
   })();
 }
+

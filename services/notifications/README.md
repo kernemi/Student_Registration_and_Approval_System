@@ -1,4 +1,4 @@
-# @p7/notifications
+# @uniflow/notifications
 
 In-app and email notifications. Subscribes to the Redis Pub/Sub channels
 `payment.completed` and `application.reviewed`, validates every message against
@@ -53,14 +53,14 @@ Unknown ids fall back to a deterministic
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `DATABASE_URL` | `postgres://postgres:postgres@localhost:5432/p7` | PostgreSQL |
+| `DATABASE_URL` | `postgres://postgres:postgres@localhost:5432/uniflow` | PostgreSQL |
 | `JWT_SECRET` | dev fallback | Verifies portal tokens |
 | `PORT` | `3005` | HTTP port |
 | `REDIS_URL` | `redis://localhost:6379` | Pub/Sub broker |
 | `SMTP_HOST` / `SMTP_PORT` | `localhost` / `1025` | MailHog SMTP |
-| `SMTP_FROM` | `no-reply@p7.local` | Envelope sender |
+| `SMTP_FROM` | `no-reply@uniflow.local` | Envelope sender |
 | `NOTIFICATION_EMAILS` | `{}` | studentId → email JSON map |
-| `NOTIFICATION_EMAIL_DOMAIN` | `students.p7.local` | Fallback domain |
+| `NOTIFICATION_EMAIL_DOMAIN` | `students.uniflow.local` | Fallback domain |
 
 ## Tests
 
@@ -74,3 +74,5 @@ npx vitest run services/notifications --testTimeout=20000
 - `properties.test.ts` — Property 11 (redelivery) and Property 12 (ordering),
   plus AsyncAPI contract sync.
 - `health.test.ts` — health probe.
+
+

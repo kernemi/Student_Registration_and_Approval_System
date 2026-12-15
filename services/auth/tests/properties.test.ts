@@ -1,5 +1,5 @@
 // Property-based tests for the auth primitives (design.md §8).
-// Feature: p7-student-registration
+// Feature: uniflow
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import bcrypt from 'bcryptjs';
@@ -9,7 +9,7 @@ import {
   TokenError,
   type Role,
   type AuthenticatedUser,
-} from '@p7/auth-middleware';
+} from '@uniflow/auth-middleware';
 
 const roleArb: fc.Arbitrary<Role> = fc.constantFrom('student', 'registrar');
 
@@ -69,3 +69,5 @@ describe('Property 5: bcrypt separates passwords', () => {
     );
   });
 });
+
+

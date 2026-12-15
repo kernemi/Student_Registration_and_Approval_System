@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { AuthenticatedUser } from '@p7/auth-middleware';
+import type { AuthenticatedUser } from '@uniflow/auth-middleware';
 import { forbidden } from '../lib/httpError.js';
 import {
   REPORT_STATUSES,
@@ -57,3 +57,4 @@ export class ReportsService {
     return { ...exported, rowCount: rows.length, filters, format: parsed.format };
   }
 }
+

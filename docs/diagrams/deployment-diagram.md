@@ -1,7 +1,7 @@
 # Deployment diagram
 
 Mermaid source for the Compose topology. One `docker compose up --build` from a
-clean checkout starts every box below on the `p7net` bridge network. All values
+clean checkout starts every box below on the `uniflownet` bridge network. All values
 marked `${...}` come from `.env` (template: `.env.example`).
 
 ```mermaid
@@ -15,7 +15,7 @@ flowchart TB
     DebugPorts["Per-service debug ports :3001–:3006"]
   end
 
-  subgraph Compose["docker compose · p7net"]
+  subgraph Compose["docker compose · uniflownet"]
     Gateway["gateway · nginx:alpine · :8080"]
 
     subgraph Apps["Multi-stage builds"]
@@ -105,3 +105,4 @@ npm run test:integration               # flow suite against :8080
 bash scripts/integration.sh            # includes stopped-service 502 pass
 docker compose down -v                 # remove stack and named volumes
 ```
+

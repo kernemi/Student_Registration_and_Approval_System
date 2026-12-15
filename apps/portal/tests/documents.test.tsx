@@ -175,7 +175,7 @@ describe('application document checklist', () => {
 
 describe('registrar applicant detail', () => {
   it('shows the applicant data and document download links', async () => {
-    localStorage.setItem('p7.token', 'registrar-token');
+    localStorage.setItem('uniflow.token', 'registrar-token');
     stubApi({
       'GET /api/auth/me': REGISTRAR,
       'GET /api/applications/a1': SUBMITTED,
@@ -197,7 +197,7 @@ describe('registrar applicant detail', () => {
 
   it('opens the detail page from the queue', async () => {
     const user = userEvent.setup();
-    localStorage.setItem('p7.token', 'registrar-token');
+    localStorage.setItem('uniflow.token', 'registrar-token');
     stubApi({
       'GET /api/auth/me': REGISTRAR,
       'GET /api/applications': [SUBMITTED],
@@ -215,3 +215,4 @@ describe('registrar applicant detail', () => {
     );
   });
 });
+

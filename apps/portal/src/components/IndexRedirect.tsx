@@ -1,15 +1,18 @@
 import { Navigate } from 'react-router-dom';
 import { homePathForRole, useAuth } from '../state/AuthContext.js';
 import { LoadingScreen } from './Loading.js';
+import { LandingPage } from '../pages/LandingPage.js';
 
-/** `/` sends signed-in users to their role home and everyone else to /login. */
 export function IndexRedirect() {
   const { status, user } = useAuth();
 
   if (status === 'loading') {
-    return <LoadingScreen label="Restoring your session…" />;
+    return <LoadingScreen label="Loading..." />;
   }
 
-  const target = status === 'authenticated' && user ? homePathForRole(user.role) : '/login';
-  return <Navigate to={target} replace />;
+  if (status === 'authenticated' && user) {
+    return <Navigate to={homePathForRole(user.role)} replace />;
+  }
+
+  return <LandingPage />;
 }

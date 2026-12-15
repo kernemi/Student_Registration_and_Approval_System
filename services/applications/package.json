@@ -1,5 +1,5 @@
 {
-  "name": "@p7/applications",
+  "name": "@uniflow/applications",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@p7/auth-middleware": "*",
+    "@uniflow/auth-middleware": "*",
     "express": "^4.21.1",
     "pg": "^8.13.1",
     "redis": "^6.4.0",
@@ -26,3 +26,4 @@
     "supertest": "^7.0.0"
   }
 }
+

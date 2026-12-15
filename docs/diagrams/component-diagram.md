@@ -1,7 +1,7 @@
 # Component diagram — ball and socket
 
 Source for the report's UML component diagram. The rendered image retained for
-the slides is `P7_UML_Component_Diagram.png`; this Mermaid file is the
+the slides is `UniFlow_UML_Component_Diagram.png`; this Mermaid file is the
 version-controlled source and the tables in [`interfaces.md`](./interfaces.md)
 give the exact signatures.
 
@@ -13,9 +13,9 @@ its ball or socket.
 ```mermaid
 flowchart LR
   subgraph Edge["Edge / composition root"]
-    Portal["«component» P7 Portal"]
+    Portal["«component» UniFlow Portal"]
     Gateway["«component» Nginx Gateway"]
-    DS["«component» @p7/design-system"]
+    DS["«component» @uniflow/design-system"]
   end
 
   subgraph Services["Deployable services"]
@@ -28,7 +28,7 @@ flowchart LR
   end
 
   subgraph Shared["Shared libraries"]
-    MW["«component» @p7/auth-middleware"]
+    MW["«component» @uniflow/auth-middleware"]
   end
 
   subgraph Infra["Infrastructure / reused components"]
@@ -182,3 +182,6 @@ flowchart LR
 See [`interfaces.md`](./interfaces.md) for the route-level provided/required
 table and [`deployment-diagram.md`](./deployment-diagram.md) for the runtime
 topology.
+
+
+

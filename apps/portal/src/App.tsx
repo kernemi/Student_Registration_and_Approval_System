@@ -5,6 +5,7 @@ import { AppShell } from './components/AppShell.js';
 import { IndexRedirect } from './components/IndexRedirect.js';
 import { RequireRole } from './components/RequireRole.js';
 import { RequireAuth } from './components/RequireAuth.js';
+import { LandingPage } from './pages/LandingPage.js';
 import { LoginPage } from './pages/LoginPage.js';
 import { ApplicationFormPage } from './pages/ApplicationFormPage.js';
 import { MyFeesPage } from './pages/MyFeesPage.js';
@@ -16,16 +17,15 @@ import { RegistrarReportsPage } from './pages/RegistrarReportsPage.js';
 import { StudentDashboard } from './pages/StudentDashboard.js';
 import { NotFoundPage } from './pages/NotFoundPage.js';
 
-/** Route table, separate from the providers so tests can supply a router. */
 export function AppRoutes() {
   return (
     <>
       <ServiceUnavailableBanner />
       <Routes>
+        <Route path="/" element={<IndexRedirect />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/checkout/mock" element={<MockCheckoutPage />} />
         <Route element={<AppShell />}>
-          <Route path="/" element={<IndexRedirect />} />
           <Route
             path="/notifications"
             element={
@@ -92,6 +92,7 @@ export function AppRoutes() {
           />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
+        <Route path="/welcome" element={<LandingPage />} />
       </Routes>
     </>
   );

@@ -1,4 +1,4 @@
-# @p7/applications
+# @uniflow/applications
 
 Student application lifecycle: create and edit drafts, submit them for
 registrar review, and list the registrar queue. The service is the only writer
@@ -91,7 +91,7 @@ invoke a `system` event.
 
 | Variable | Default (dev) | Purpose |
 |---|---|---|
-| `DATABASE_URL` | `postgres://postgres:postgres@localhost:5432/p7` | PostgreSQL |
+| `DATABASE_URL` | `postgres://postgres:postgres@localhost:5432/uniflow` | PostgreSQL |
 | `JWT_SECRET` | required in production | HS256 verification key (must match Auth) |
 | `PORT` | `3002` | internal listen port |
 | `REDIS_URL` | `redis://localhost:6379` | Redis for the `application.reviewed` event and the `payment.completed` consumer |
@@ -176,7 +176,7 @@ service directly on `localhost:3002`.
 ## Tests
 
 ```bash
-npm test -w @p7/applications
+npm test -w @uniflow/applications
 ```
 
 - `tests/stateMachine.test.ts` — exact eight-row table, Property 1 (generated
@@ -199,3 +199,4 @@ npm test -w @p7/applications
   ignored, Property 10 over the full status matrix, and schema sync with
   `contracts/asyncapi/payment.completed.yaml`.
 - `tests/health.test.ts` — `/healthz`.
+

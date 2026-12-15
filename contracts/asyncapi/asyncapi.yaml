@@ -1,9 +1,9 @@
 asyncapi: 2.6.0
 info:
-  title: P7 Event Contracts
+  title: UniFlow Event Contracts
   version: 0.1.0
   description: >
-    Redis Pub/Sub event contract for the P7 student registration
+    Redis Pub/Sub event contract for the UniFlow student registration
     platform. The Payment service publishes payment.completed;
     the Application service publishes application.reviewed. The
     Notification service and the Application service's registration
@@ -128,3 +128,5 @@ components:
         studentId:
           type: string
           format: uuid
+
+

@@ -1,19 +1,20 @@
-# P7 documentation pack
+# UniFlow documentation pack
 
-These notes are the repository-native source material for the 8–12 page final
-report (`kiro.md` §12). Every diagram has a Mermaid source plus a readable
-table, so the artifacts remain reviewable in a diff rather than only as images.
+These notes are the repository-native source material for the final project
+report. Each diagram has a Mermaid source and a readable table so the artifacts
+remain reviewable in diffs.
 
-| Document | What it covers | Report section |
-|---|---|---|
-| [`tool-plan.md`](./tool-plan.md) | GitHub / Trello / Figma chosen, how they are used, and their outputs; supporting tools and AI-assistance disclosure | §2, §9 |
-| [`diagrams/component-diagram.md`](./diagrams/component-diagram.md) | Ball-and-socket component model, provided/required interface map, hierarchical + event-driven composition | §3, §5, §7 |
-| [`diagrams/interfaces.md`](./diagrams/interfaces.md) | Per-component provided/required interface tables with routes, events and contracts | §3 |
-| [`diagrams/state-machine.md`](./diagrams/state-machine.md) | Eight legal status transitions and the guard rules | §4, §5 |
-| [`diagrams/deployment-diagram.md`](./diagrams/deployment-diagram.md) | Compose topology, ports, volumes and per-deployable container build | §7, §8 |
-| [`reuse.md`](./reuse.md) | Chapter 5 evaluation of MinIO, MailHog, pdfkit, exceljs, bcrypt, jsonwebtoken and the `PaymentProvider` adapter | §6, §9 |
-| [`diagrams/P7_UML_Component_Diagram.png`](./diagrams/P7_UML_Component_Diagram.png) | Rendered UML ball-and-socket component diagram retained for slides/report | §5 |
+| Document | What it covers |
+|---|---|
+| [`tool-plan.md`](./tool-plan.md) | Tool choices, workflow, and supporting engineering tools |
+| [`diagrams/component-diagram.md`](./diagrams/component-diagram.md) | Component model, provided/required interfaces, and composition |
+| [`diagrams/interfaces.md`](./diagrams/interfaces.md) | Per-component interface tables with routes, events, and contracts |
+| [`diagrams/state-machine.md`](./diagrams/state-machine.md) | Application status transitions and guard rules |
+| [`diagrams/deployment-diagram.md`](./diagrams/deployment-diagram.md) | Compose topology, ports, volumes, and container build notes |
+| [`reuse.md`](./reuse.md) | Reused components and evaluation notes |
+| [`diagrams/UniFlow_UML_Component_Diagram.png`](./diagrams/UniFlow_UML_Component_Diagram.png) | Rendered UML component diagram |
 
-The executable evidence lives alongside these notes: `contracts/`,
-`tests/contract/`, `tests/integration/`, `.github/workflows/ci.yml` and the
-top-level `README.md`.
+Executable evidence lives alongside these notes: `contracts/`, `tests/contract/`,
+`tests/integration/`, `.github/workflows/ci.yml`, and the top-level `README.md`.
+
+

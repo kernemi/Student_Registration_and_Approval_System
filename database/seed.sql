@@ -1,5 +1,5 @@
 -- ===========================================================================
--- P7 Student Registration — synthetic seed data (Task 2.2)
+-- UniFlow - synthetic seed data
 --
 -- Runs once after init.sql via docker-entrypoint-initdb.d. All data is
 -- synthetic (Requirements 9.9). Passwords are bcrypt hashes generated here by
@@ -113,3 +113,6 @@ VALUES
    'Your application was returned for adjustment.', true, now() - interval '4 days');
 
 COMMIT;
+
+
+

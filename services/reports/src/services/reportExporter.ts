@@ -60,7 +60,7 @@ export async function exportPdf(rows: ApplicationReportRow[]): Promise<Buffer> {
     doc.on('error', reject);
   });
 
-  doc.fontSize(16).text('P7 Application Report', { continued: false });
+  doc.fontSize(16).text('UniFlow Application Report', { continued: false });
   doc.moveDown(0.2);
   doc.fontSize(9).fillColor('#555555').text(`Generated: ${new Date().toISOString()}`);
   doc.text(`Rows: ${rows.length}`);
@@ -116,7 +116,7 @@ export async function exportPdf(rows: ApplicationReportRow[]): Promise<Buffer> {
 
 export async function exportXlsx(rows: ApplicationReportRow[]): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'P7 Report Service';
+  workbook.creator = 'UniFlow Report Service';
   workbook.created = new Date();
 
   const sheet = workbook.addWorksheet('Applications');
@@ -175,3 +175,4 @@ export async function exportReport(
     filename: `applications-report-${date}.pdf`,
   };
 }
+

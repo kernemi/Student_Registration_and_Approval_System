@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { parse as parseYaml } from 'yaml';
 import request from 'supertest';
-import { signToken } from '@p7/auth-middleware';
+import { signToken } from '@uniflow/auth-middleware';
 import { createApp } from '../src/app.js';
 import {
   applicationReviewedSchema,
@@ -169,3 +169,4 @@ describe('Property 12: Notification ordering', () => {
     );
   });
 });
+

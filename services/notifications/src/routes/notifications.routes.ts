@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth } from '@p7/auth-middleware';
+import { requireAuth } from '@uniflow/auth-middleware';
 import type { NotificationsController } from '../controllers/notifications.controller.js';
 import { asyncHandler } from '../lib/asyncHandler.js';
 
@@ -19,3 +19,4 @@ export function createNotificationsRouter(options: NotificationsRouterOptions): 
 
   return router;
 }
+

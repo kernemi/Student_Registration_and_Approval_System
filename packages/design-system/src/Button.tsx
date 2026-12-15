@@ -4,17 +4,17 @@ export type ButtonVariant = 'primary' | 'secondary' | 'danger';
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
-  /** Shows a busy label and disables the button. */
   loading?: boolean;
 };
 
 const BASE_CLASSES =
-  'inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'bg-blue-700 text-white hover:bg-blue-800',
-  secondary: 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100',
-  danger: 'bg-red-700 text-white hover:bg-red-800',
+  primary: 'bg-[#134E4A] text-white shadow-sm hover:bg-[#0f3f3c] active:bg-[#0c3331]',
+  secondary:
+    'border border-teal-200 bg-white text-[#134E4A] hover:bg-teal-50 hover:border-teal-300',
+  danger: 'bg-red-600 text-white shadow-sm hover:bg-red-700',
 };
 
 export function Button({
@@ -41,3 +41,5 @@ export function Button({
     </button>
   );
 }
+
+

@@ -1,4 +1,4 @@
-# @p7/payments
+# @uniflow/payments
 
 Fees and sandbox payments. The registrar creates one pending fee per approved
 application; a student starts a checkout for their own pending fee; the
@@ -67,7 +67,7 @@ channel. The payload is validated against the schema before publishing.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `DATABASE_URL` | `postgres://postgres:postgres@localhost:5432/p7` | PostgreSQL |
+| `DATABASE_URL` | `postgres://postgres:postgres@localhost:5432/uniflow` | PostgreSQL |
 | `JWT_SECRET` | dev-only value; required when `NODE_ENV=production` | token verification |
 | `PORT` | `3004` | HTTP port |
 | `REDIS_URL` | `redis://localhost:6379` | event publishing |
@@ -83,7 +83,7 @@ channel. The payload is validated against the schema before publishing.
 ```bash
 # from the repo root
 docker compose up -d postgres redis
-npm run dev -w @p7/payments
+npm run dev -w @uniflow/payments
 ```
 
 ## Manual sandbox demo
@@ -96,3 +96,4 @@ npm run dev -w @p7/payments
    failure** to post a tampered signature (400 `INVALID_PAYMENT`).
 4. Replaying the valid callback returns `200 { ok: true }` and publishes no
    second event.
+

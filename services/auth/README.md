@@ -1,7 +1,7 @@
-# @p7/auth
+# @uniflow/auth
 
 Login, JWT issuance (8h), current-user resolution, logout/revocation, and the
-shared `@p7/auth-middleware` package used by every other service.
+shared `@uniflow/auth-middleware` package used by every other service.
 
 ## Endpoints
 
@@ -31,11 +31,11 @@ Errors use the shared contract: `{ error: { code, message, details? } }`.
 
 ## Shared middleware
 
-`@p7/auth-middleware` exports `signToken`, `verifyToken`, `requireAuth` and
+`@uniflow/auth-middleware` exports `signToken`, `verifyToken`, `requireAuth` and
 `requireRole`. Other services install it with:
 
 ```ts
-import { requireAuth, requireRole } from '@p7/auth-middleware';
+import { requireAuth, requireRole } from '@uniflow/auth-middleware';
 
 app.use('/api/applications', requireAuth({ secret: process.env.JWT_SECRET! }));
 app.get('/api/reports', requireRole('registrar'), handler);
@@ -48,7 +48,7 @@ checks; the Auth service passes one that reads `auth.users.revoked_at`.
 
 | Variable | Default (dev) | Purpose |
 |---|---|---|
-| `DATABASE_URL` | `postgres://postgres:postgres@localhost:5432/p7` | PostgreSQL |
+| `DATABASE_URL` | `postgres://postgres:postgres@localhost:5432/uniflow` | PostgreSQL |
 | `JWT_SECRET` | required in production | HS256 signing key |
 | `JWT_EXPIRES_IN` | `8h` | token lifetime |
 | `RATE_LIMIT_MAX` | `5` | login attempts per 15-minute window |
@@ -77,8 +77,8 @@ directly on `localhost:3001`.
 ## Tests
 
 ```bash
-npm test -w @p7/auth
-npm test -w @p7/auth-middleware
+npm test -w @uniflow/auth
+npm test -w @uniflow/auth-middleware
 ```
 
 - `services/auth/tests/auth.api.test.ts` — Supertest: login, me, 401/403/400/429,
@@ -86,3 +86,4 @@ npm test -w @p7/auth-middleware
 - `services/auth/tests/properties.test.ts` — fast-check, Properties 4 (JWT round
   trip, wrong secret/expiry rejected) and 5 (bcrypt separates passwords).
 - `packages/auth-middleware/tests/` — token primitives and middleware unit tests.
+

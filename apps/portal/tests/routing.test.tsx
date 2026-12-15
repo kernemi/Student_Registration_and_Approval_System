@@ -67,9 +67,10 @@ describe('role-based routing', () => {
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
   });
 
-  it('sends anonymous visitors from / to /login', async () => {
+  it('shows the landing page for anonymous visitors at /', async () => {
     renderAt('/');
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /your registration journey/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/login');
   });
 
   it('renders the student dashboard for a student session', async () => {
@@ -154,3 +155,4 @@ describe('role-based routing', () => {
     expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
   });
 });
+

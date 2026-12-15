@@ -1,6 +1,6 @@
-# Multi-stage build for @p7/auth.
+﻿# Multi-stage build for @uniflow/auth.
 # Build context is the repository root so the workspace package
-# @p7/auth-middleware is available (see docker-compose.yml).
+# @uniflow/auth-middleware is available (see docker-compose.yml).
 FROM node:20-alpine AS build
 WORKDIR /app
 
@@ -8,11 +8,11 @@ WORKDIR /app
 COPY package.json package-lock.json tsconfig.base.json ./
 COPY packages/auth-middleware/package.json packages/auth-middleware/
 COPY services/auth/package.json services/auth/
-RUN npm ci --workspace @p7/auth --workspace @p7/auth-middleware --include-workspace-root --no-audit --no-fund
+RUN npm ci --workspace @uniflow/auth --workspace @uniflow/auth-middleware --include-workspace-root --no-audit --no-fund
 
 COPY packages/auth-middleware packages/auth-middleware
 COPY services/auth services/auth
-RUN npm run build -w @p7/auth-middleware && npm run build -w @p7/auth
+RUN npm run build -w @uniflow/auth-middleware && npm run build -w @uniflow/auth
 
 FROM node:20-alpine AS runtime
 WORKDIR /app
@@ -28,3 +28,4 @@ USER node
 EXPOSE 3001
 HEALTHCHECK --interval=10s --timeout=5s --retries=5 CMD wget -qO- http://127.0.0.1:3001/healthz >/dev/null || exit 1
 CMD ["node", "dist/index.js"]
+

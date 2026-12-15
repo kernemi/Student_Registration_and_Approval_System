@@ -4,7 +4,7 @@
 // enforced by the unique payments.reference key plus an atomic completion.
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import type { AuthenticatedUser } from '@p7/auth-middleware';
+import type { AuthenticatedUser } from '@uniflow/auth-middleware';
 import { badRequest, conflict, forbidden, notFound } from '../lib/httpError.js';
 import type {
   FeeRecord,
@@ -263,3 +263,4 @@ export class PaymentsService {
     }
   }
 }
+

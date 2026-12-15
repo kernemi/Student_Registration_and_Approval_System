@@ -1,4 +1,4 @@
-// @p7/auth — service entrypoint (design.md §3.2).
+// @uniflow/auth — service entrypoint (design.md §3.2).
 import { Pool } from 'pg';
 import { createApp } from './app.js';
 import { loadConfig } from './config.js';
@@ -17,11 +17,11 @@ export const app = createApp({
 
 if (process.env.NODE_ENV !== 'test') {
   const server = app.listen(config.port, () => {
-    console.log(`@p7/auth listening on ${config.port}`);
+    console.log(`@uniflow/auth listening on ${config.port}`);
   });
 
   const shutdown = (signal: string) => {
-    console.log(`@p7/auth received ${signal}, shutting down`);
+    console.log(`@uniflow/auth received ${signal}, shutting down`);
     server.close(() => {
       void pool.end().finally(() => process.exit(0));
     });
@@ -29,3 +29,4 @@ if (process.env.NODE_ENV !== 'test') {
   process.on('SIGTERM', () => shutdown('SIGTERM'));
   process.on('SIGINT', () => shutdown('SIGINT'));
 }
+

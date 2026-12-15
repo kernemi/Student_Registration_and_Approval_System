@@ -1,6 +1,6 @@
 # Database
 
-PostgreSQL schema and synthetic seed data for the P7 Student Registration
+PostgreSQL schema and synthetic seed data for the UniFlow
 system. One schema per service (design.md §4), with a single documented
 exception: the Report service gets **read-only** access to the `applications`
 and `payments` schemas through the `report_reader` role.
@@ -37,17 +37,17 @@ Plaintext passwords are never stored.
 With Docker available, use a disposable Postgres container:
 
 ```bash
-docker run --rm -d --name p7-db-test \
-  -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=p7 -p 5433:5432 postgres:16-alpine
+docker run --rm -d --name uniflow-db-test \
+  -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=uniflow -p 5433:5432 postgres:16-alpine
 
 # wait for it to become ready
-docker exec p7-db-test pg_isready -U postgres
+docker exec uniflow-db-test pg_isready -U postgres
 
-docker exec -i p7-db-test psql -U postgres -d p7 -v ON_ERROR_STOP=1 < database/init.sql
-docker exec -i p7-db-test psql -U postgres -d p7 -v ON_ERROR_STOP=1 < database/seed.sql
-docker exec -i p7-db-test psql -U postgres -d p7 -v ON_ERROR_STOP=1 < database/tests/smoke-test.sql
+docker exec -i uniflow-db-test psql -U postgres -d uniflow -v ON_ERROR_STOP=1 < database/init.sql
+docker exec -i uniflow-db-test psql -U postgres -d uniflow -v ON_ERROR_STOP=1 < database/seed.sql
+docker exec -i uniflow-db-test psql -U postgres -d uniflow -v ON_ERROR_STOP=1 < database/tests/smoke-test.sql
 
-docker stop p7-db-test
+docker stop uniflow-db-test
 ```
 
 Or, if you have `psql` installed and a database already running:
@@ -81,3 +81,4 @@ docker compose up postgres
 - `fees.student_id` / `fees.application_id` and `notifications.user_id` carry
   no foreign key on purpose: each service owns its data and must not depend on
   another service's schema (loose coupling).
+

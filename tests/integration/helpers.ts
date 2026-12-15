@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 
-export const BASE_URL = process.env.P7_BASE_URL ?? 'http://localhost:8080';
+export const BASE_URL = process.env.UNIFLOW_BASE_URL ?? 'http://localhost:8080';
 export const PASSWORD = 'password123';
 export const STUDENT_EMAIL = 'student1@example.com';
 export const REGISTRAR_EMAIL = 'registrar@example.com';
@@ -136,3 +136,4 @@ export function signReference(reference: string, amount: number): string {
     .update(`${reference}|${amount.toFixed(2)}`)
     .digest('hex');
 }
+

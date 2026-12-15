@@ -1,5 +1,5 @@
 -- ===========================================================================
--- P7 Student Registration — database schema (Task 2.1)
+-- UniFlow - database schema
 --
 -- One PostgreSQL schema per service (design.md §4). Applied automatically on
 -- first boot of the postgres container via docker-entrypoint-initdb.d (see
@@ -135,3 +135,6 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA applications, payments
 -- No INSERT/UPDATE/DELETE grants are given to report_reader anywhere.
 
 COMMIT;
+
+
+

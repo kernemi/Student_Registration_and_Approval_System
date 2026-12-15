@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth, requireRole } from '@p7/auth-middleware';
+import { requireAuth, requireRole } from '@uniflow/auth-middleware';
 import type { ReportsService } from '../services/reports.service.js';
 import { createReportsController } from '../controllers/reports.controller.js';
 import { asyncHandler } from '../lib/asyncHandler.js';
@@ -21,3 +21,4 @@ export function createReportsRouter(options: ReportsRouterOptions): Router {
 
   return router;
 }
+

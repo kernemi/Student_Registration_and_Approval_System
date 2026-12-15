@@ -67,7 +67,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
 
   return {
     databaseUrl:
-      env.DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5432/p7',
+      env.DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5432/uniflow',
     jwtSecret,
     port: positiveInt(env.PORT, 3004, 'PORT'),
     redisUrl: env.REDIS_URL?.trim() || 'redis://localhost:6379',
@@ -79,3 +79,4 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     internalApiKey,
   };
 }
+

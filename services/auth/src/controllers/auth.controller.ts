@@ -25,10 +25,10 @@ export function createAuthController(service: AuthService): AuthController {
       res.status(204).end();
     },
 
-    // Small registrar-only stub used to demonstrate 403 role enforcement
-    // (Task 3 demo). Real registrar routes arrive with the Application service.
+    // Registrar-only endpoint used by role-guard checks.
     registrarPing(_req, res) {
       res.status(200).json({ ok: true, scope: 'registrar' });
     },
   };
 }
+

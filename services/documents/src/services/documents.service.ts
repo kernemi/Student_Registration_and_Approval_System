@@ -4,7 +4,7 @@
 import { createHash } from 'node:crypto';
 import type { Readable } from 'node:stream';
 import { z } from 'zod';
-import type { AuthenticatedUser } from '@p7/auth-middleware';
+import type { AuthenticatedUser } from '@uniflow/auth-middleware';
 import {
   DOC_TYPES,
   MIME_BY_TYPE,
@@ -190,3 +190,4 @@ export class DocumentsService {
     }
   }
 }
+

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import request from 'supertest';
-import { signToken, type Role } from '@p7/auth-middleware';
+import { signToken, type Role } from '@uniflow/auth-middleware';
 import { createApp } from '../src/app.js';
 import { MockProvider } from '../src/providers/mockProvider.js';
 import { signReference } from '../src/providers/signature.js';
@@ -443,3 +443,4 @@ describe('POST /api/payments/callback', () => {
     expect(repo.getFee(fee.id)?.status).toBe('pending');
   });
 });
+

@@ -83,7 +83,7 @@ export class NotificationProcessor {
 
     const to = recipientDirectory
       ? recipientDirectory.emailFor(event.payload.studentId)
-      : `${event.payload.studentId}@students.p7.local`;
+      : `${event.payload.studentId}@students.uniflow.local`;
 
     try {
       await emailSender.send({ to, ...content.email });
@@ -96,3 +96,4 @@ export class NotificationProcessor {
     }
   }
 }
+

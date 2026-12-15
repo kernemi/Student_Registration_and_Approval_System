@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, Table, type TableColumn } from '@p7/design-system';
+import { Button, Card, Table, type TableColumn } from '@uniflow/design-system';
 import { ApiError } from '../lib/api.js';
 import {
   formatMoney,
@@ -111,7 +111,7 @@ export function MyFeesPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">My fees</h1>
+        <h1 className="text-2xl font-bold text-[#1F2937]">My fees</h1>
         <p className="mt-1 text-sm text-slate-500">
           Pay your registration fee in the sandbox checkout. No real money is exchanged.
         </p>
@@ -150,3 +150,5 @@ export function MyFeesPage() {
     </div>
   );
 }
+
+

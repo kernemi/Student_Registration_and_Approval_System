@@ -7,7 +7,7 @@ import {
   type Notification,
 } from '../lib/notifications.js';
 import { ApiError } from '../lib/api.js';
-import { Button } from '@p7/design-system';
+import { Button } from '@uniflow/design-system';
 
 const eventLabels: Record<Notification['event_type'], string> = {
   'payment.completed': 'Payment',
@@ -64,7 +64,7 @@ export function NotificationsPage() {
     <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Notifications</h1>
+          <h1 className="text-2xl font-extrabold text-[#1F2937]">Notifications</h1>
           <p className="text-sm text-slate-600">
             {unread > 0
               ? `${unread} unread of ${notifications?.length ?? 0}`
@@ -98,8 +98,8 @@ export function NotificationsPage() {
               className={[
                 'flex flex-wrap items-start justify-between gap-3 rounded-xl border px-4 py-3',
                 notification.read
-                  ? 'border-slate-200 bg-white'
-                  : 'border-blue-200 bg-blue-50',
+                  ? 'border-teal-100/80 bg-white'
+                  : 'border-teal-200 bg-teal-50',
               ].join(' ')}
             >
               <div className="min-w-0">
@@ -113,7 +113,7 @@ export function NotificationsPage() {
                     </span>
                   )}
                 </div>
-                <p className="mt-1 font-medium text-slate-900">{notification.message}</p>
+                <p className="mt-1 font-medium text-[#1F2937]">{notification.message}</p>
                 <p className="mt-1 text-xs text-slate-500">
                   {formatNotificationTime(notification.created_at)}
                 </p>
@@ -135,3 +135,5 @@ export function NotificationsPage() {
     </section>
   );
 }
+
+

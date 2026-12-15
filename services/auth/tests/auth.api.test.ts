@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import request from 'supertest';
-import { signToken } from '@p7/auth-middleware';
+import { signToken } from '@uniflow/auth-middleware';
 import { createApp } from '../src/app.js';
 import { seededUsers, STUDENT_ID, REGISTRAR_ID } from './helpers/inMemoryUsers.js';
 
@@ -230,3 +230,4 @@ describe('service plumbing', () => {
     expect(res.body.error.code).toBe('NOT_FOUND');
   });
 });
+

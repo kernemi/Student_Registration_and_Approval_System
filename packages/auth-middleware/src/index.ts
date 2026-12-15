@@ -1,4 +1,4 @@
-// @p7/auth-middleware — shared JWT + role middleware (design.md §3.2).
+// @uniflow/auth-middleware — shared JWT + role middleware (design.md §3.2).
 export {
   signToken,
   verifyToken,
@@ -14,3 +14,4 @@ export {
   requireRole,
   type RequireAuthOptions,
 } from './middleware.js';
+

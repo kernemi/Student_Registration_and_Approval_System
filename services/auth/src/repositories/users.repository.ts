@@ -1,7 +1,7 @@
 // Data access for `auth.users`. The interface keeps the service layer free of
 // PostgreSQL so it can be unit-tested with an in-memory implementation.
 import type { Pool } from 'pg';
-import type { Role } from '@p7/auth-middleware';
+import type { Role } from '@uniflow/auth-middleware';
 
 export interface UserRecord {
   id: string;
@@ -74,3 +74,4 @@ export class PgUsersRepository implements UsersRepository {
     await this.pool.query('UPDATE auth.users SET revoked_at = now() WHERE id = $1', [id]);
   }
 }
+

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Button, Card, StatusBadge, Table, type TableColumn } from '@p7/design-system';
+import { Button, Card, StatusBadge, Table, type TableColumn } from '@uniflow/design-system';
 import { useAuth } from '../state/AuthContext.js';
 import {
   formatTimestamp,
@@ -167,7 +167,7 @@ export function StudentDashboard() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to={`/student/applications/${row.id}/edit`}
-            className="text-sm font-semibold text-blue-700 underline-offset-2 hover:underline"
+            className="text-sm font-semibold text-[#134E4A] underline-offset-2 hover:underline"
             aria-label={`Edit ${row.department} application`}
           >
             Edit
@@ -185,7 +185,7 @@ export function StudentDashboard() {
           {row.status === 'AWAITING_PAYMENT' && (
             <Link
               to="/student/fees"
-              className="text-sm font-semibold text-blue-700 underline-offset-2 hover:underline"
+              className="text-sm font-semibold text-[#134E4A] underline-offset-2 hover:underline"
               aria-label={`Pay fee for ${row.department}`}
             >
               Pay fee
@@ -204,33 +204,31 @@ export function StudentDashboard() {
       >
         <div className="mt-1 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div
-            className="rounded-lg border border-slate-200 bg-slate-50 p-3"
+            className="rounded-lg border border-teal-100/80 bg-[#F0FDFA] p-3"
             data-stage={overview.registrationStage}
           >
             <p className="m-0 text-xs font-bold uppercase tracking-wide text-slate-500">
               Registration
             </p>
-            <p className="mb-0 mt-1 text-base font-bold text-slate-900">
+            <p className="mb-0 mt-1 text-base font-bold text-[#1F2937]">
               {STAGE_LABELS[overview.registrationStage]}
             </p>
             <p className="mb-0 mt-1 text-xs text-slate-500">
               {STAGE_HINTS[overview.registrationStage]}
             </p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+          <div className="rounded-lg border border-teal-100/80 bg-[#F0FDFA] p-3">
             <p className="m-0 text-xs font-bold uppercase tracking-wide text-slate-500">
               Applications
             </p>
-            <p className="mb-0 mt-1 text-2xl font-bold text-slate-900">{overview.applications}</p>
+            <p className="mb-0 mt-1 text-2xl font-bold text-[#1F2937]">{overview.applications}</p>
             <p className="mb-0 mt-1 text-xs text-slate-500">
-              Checklist: {DOC_TYPE_LABELS.transcript} {overview.documentCounts.transcript} ·{' '}
-              {DOC_TYPE_LABELS.id_card} {overview.documentCounts.id_card} ·{' '}
-              {DOC_TYPE_LABELS.other} {overview.documentCounts.other}
+              Checklist: {DOC_TYPE_LABELS.transcript} {overview.documentCounts.transcript} · {DOC_TYPE_LABELS.id_card} {overview.documentCounts.id_card} · {DOC_TYPE_LABELS.other} {overview.documentCounts.other}
             </p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+          <div className="rounded-lg border border-teal-100/80 bg-[#F0FDFA] p-3">
             <p className="m-0 text-xs font-bold uppercase tracking-wide text-slate-500">Fees</p>
-            <p className="mb-0 mt-1 text-2xl font-bold text-slate-900">
+            <p className="mb-0 mt-1 text-2xl font-bold text-[#1F2937]">
               {overview.pendingFees} pending
             </p>
             <p className="mb-0 mt-1 text-xs text-slate-500">
@@ -238,21 +236,21 @@ export function StudentDashboard() {
             </p>
             <Link
               to="/student/fees"
-              className="text-xs font-semibold text-blue-700 underline-offset-2 hover:underline"
+              className="text-xs font-semibold text-[#134E4A] underline-offset-2 hover:underline"
             >
               Open my fees
             </Link>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+          <div className="rounded-lg border border-teal-100/80 bg-[#F0FDFA] p-3">
             <p className="m-0 text-xs font-bold uppercase tracking-wide text-slate-500">
               Notifications
             </p>
-            <p className="mb-0 mt-1 text-2xl font-bold text-slate-900">
+            <p className="mb-0 mt-1 text-2xl font-bold text-[#1F2937]">
               {overview.unreadNotifications} unread
             </p>
             <Link
               to="/notifications"
-              className="text-xs font-semibold text-blue-700 underline-offset-2 hover:underline"
+              className="text-xs font-semibold text-[#134E4A] underline-offset-2 hover:underline"
             >
               Open notification centre
             </Link>
@@ -301,3 +299,9 @@ export function StudentDashboard() {
     </div>
   );
 }
+
+
+
+
+
+

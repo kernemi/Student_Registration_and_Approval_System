@@ -92,14 +92,14 @@ export function buildNotificationContent(event: ConsumedEvent): NotificationCont
       eventId,
       message: buildMessage(event),
       email: {
-        subject: 'Payment received - P7 registration',
+        subject: 'Payment received - UniFlow registration',
         text: [
           'Hello,',
           '',
           `We received your payment of ETB ${amount.toFixed(2)} (reference ${reference}).`,
           'Your registration is now complete.',
           '',
-          'P7 Student Registration',
+          'UniFlow',
         ].join('\n'),
       },
     };
@@ -113,3 +113,4 @@ export function buildNotificationContent(event: ConsumedEvent): NotificationCont
     message: buildMessage(event),
   };
 }
+

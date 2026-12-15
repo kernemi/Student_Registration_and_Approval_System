@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import request from 'supertest';
 import ExcelJS from 'exceljs';
-import { signToken, type Role } from '@p7/auth-middleware';
+import { signToken, type Role } from '@uniflow/auth-middleware';
 import { createApp } from '../src/app.js';
 import { InMemoryReportsRepository } from './helpers/inMemoryReports.js';
 import type { ApplicationReportRow } from '../src/repositories/reports.repository.js';
@@ -211,3 +211,4 @@ describe('GET /api/reports/applications', () => {
     expect(sheet!.getRow(2).getCell(1).value).toBe('aaaaaaaa-0000-4000-8000-000000000001');
   });
 });
+

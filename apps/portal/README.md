@@ -1,4 +1,4 @@
-# @p7/portal
+# @uniflow/portal
 
 React 18 + Vite + React Router portal for students and registrars. Styling is
 Tailwind CSS 4, compiled by `@tailwindcss/vite`.
@@ -14,7 +14,7 @@ Tailwind CSS 4, compiled by `@tailwindcss/vite`.
 - `src/components/AppShell.tsx` — header, account menu, sign-out, degradation
   banner, page frame
 - `src/state/AuthContext.tsx` — login/logout, `/api/auth/me` session restore,
-  JWT in `localStorage` (`p7.token`)
+  JWT in `localStorage` (`uniflow.token`)
 - `src/lib/api.ts` — `fetch` wrapper: attaches the Bearer token, maps the
   shared `{ error: { code, message, details } }` contract to `ApiError`, maps
   502/503 and network failures to `ServiceUnavailableError` and raises the
@@ -70,7 +70,7 @@ For hot reload, stop the Compose portal first so port `5173` is free:
 ```bash
 docker compose stop portal
 # from the repo root
-npm run dev -w @p7/portal
+npm run dev -w @uniflow/portal
 ```
 
 Vite then proxies `/api` to the gateway on `http://localhost:8080`. Start the
@@ -82,7 +82,7 @@ from the service list). If the gateway is published elsewhere, set
 ## Tests
 
 ```bash
-npm test -w @p7/portal
+npm test -w @uniflow/portal
 ```
 
 - `tests/api.test.ts` — bearer header, shared error contract, 502/503 banner
@@ -105,3 +105,4 @@ npm test -w @p7/portal
   notification-centre behaviour
 
 The full 15-minute presentation script is in the repository root `README.md`.
+

@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
-  title: P7 Student Registration and Approval System API
+  title: UniFlow API
   version: 0.1.0
   description: >
-    REST API contract for the P7 student registration platform
+    REST API contract for the UniFlow student registration platform
     (SWEG5107). Covers Auth, Applications, Documents, Payments,
     Notifications, and Reports services. All endpoints are served
     behind the Nginx gateway under /api. Shared error contract:
@@ -806,3 +806,4 @@ components:
               type: array
               items:
                 type: object
+

@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import type { Role } from '@p7/auth-middleware';
+import type { Role } from '@uniflow/auth-middleware';
 import type { UserRecord, UsersRepository } from '../../src/repositories/users.repository.js';
 
 export interface SeedUserInput {
@@ -77,3 +77,4 @@ export function seededUsers(): InMemoryUsersRepository {
     },
   ]);
 }
+

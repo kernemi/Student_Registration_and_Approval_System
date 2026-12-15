@@ -1,5 +1,5 @@
 {
-  "name": "@p7/notifications",
+  "name": "@uniflow/notifications",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@p7/auth-middleware": "*",
+    "@uniflow/auth-middleware": "*",
     "express": "^4.21.1",
     "nodemailer": "^6.9.16",
     "pg": "^8.13.1",
@@ -29,3 +29,4 @@
     "yaml": "^2.5.1"
   }
 }
+

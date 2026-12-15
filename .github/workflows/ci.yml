@@ -20,15 +20,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { pkg: '@p7/auth',             dir: 'services/auth' }
-          - { pkg: '@p7/applications',     dir: 'services/applications' }
-          - { pkg: '@p7/documents',        dir: 'services/documents' }
-          - { pkg: '@p7/payments',         dir: 'services/payments' }
-          - { pkg: '@p7/notifications',    dir: 'services/notifications' }
-          - { pkg: '@p7/reports',          dir: 'services/reports' }
-          - { pkg: '@p7/portal',           dir: 'apps/portal' }
-          - { pkg: '@p7/design-system',    dir: 'packages/design-system' }
-          - { pkg: '@p7/auth-middleware',  dir: 'packages/auth-middleware' }
+          - { pkg: '@uniflow/auth',             dir: 'services/auth' }
+          - { pkg: '@uniflow/applications',     dir: 'services/applications' }
+          - { pkg: '@uniflow/documents',        dir: 'services/documents' }
+          - { pkg: '@uniflow/payments',         dir: 'services/payments' }
+          - { pkg: '@uniflow/notifications',    dir: 'services/notifications' }
+          - { pkg: '@uniflow/reports',          dir: 'services/reports' }
+          - { pkg: '@uniflow/portal',           dir: 'apps/portal' }
+          - { pkg: '@uniflow/design-system',    dir: 'packages/design-system' }
+          - { pkg: '@uniflow/auth-middleware',  dir: 'packages/auth-middleware' }
 
     steps:
       - name: Checkout
@@ -61,7 +61,7 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: p7
+          POSTGRES_DB: uniflow
         ports:
           - 5432:5432
         options: >-
@@ -79,13 +79,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
 
       - name: Apply schema (init.sql)
-        run: psql -h localhost -U postgres -d p7 -v ON_ERROR_STOP=1 -f database/init.sql
+        run: psql -h localhost -U postgres -d uniflow -v ON_ERROR_STOP=1 -f database/init.sql
 
       - name: Apply seed (seed.sql)
-        run: psql -h localhost -U postgres -d p7 -v ON_ERROR_STOP=1 -f database/seed.sql
+        run: psql -h localhost -U postgres -d uniflow -v ON_ERROR_STOP=1 -f database/seed.sql
 
       - name: Smoke test (counts + constraint rejections)
-        run: psql -h localhost -U postgres -d p7 -v ON_ERROR_STOP=1 -f database/tests/smoke-test.sql
+        run: psql -h localhost -U postgres -d uniflow -v ON_ERROR_STOP=1 -f database/tests/smoke-test.sql
 
   integration:
     name: docker compose integration

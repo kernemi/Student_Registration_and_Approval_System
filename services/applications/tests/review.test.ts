@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import request from 'supertest';
 import fc from 'fast-check';
-import { signToken, type Role } from '@p7/auth-middleware';
+import { signToken, type Role } from '@uniflow/auth-middleware';
 import { createApp } from '../src/app.js';
 import { STATUSES, type Status } from '../src/stateMachine.js';
 import {
@@ -334,3 +334,4 @@ describe('property: review actions match the transition table', () => {
     );
   });
 });
+

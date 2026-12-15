@@ -55,7 +55,7 @@ export interface RecipientDirectory {
 export class ConfiguredRecipientDirectory implements RecipientDirectory {
   constructor(
     private readonly byStudentId: Record<string, string>,
-    private readonly fallbackDomain = 'students.p7.local',
+    private readonly fallbackDomain = 'students.uniflow.local',
   ) {}
 
   emailFor(studentId: string): string {
@@ -64,3 +64,4 @@ export class ConfiguredRecipientDirectory implements RecipientDirectory {
     return `student-${studentId.replace(/-/g, '').slice(0, 8)}@${this.fallbackDomain}`;
   }
 }
+

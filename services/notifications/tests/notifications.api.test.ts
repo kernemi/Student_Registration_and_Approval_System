@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import request from 'supertest';
-import { signToken, type Role } from '@p7/auth-middleware';
+import { signToken, type Role } from '@uniflow/auth-middleware';
 import { createApp } from '../src/app.js';
 import { InMemoryNotificationsRepository } from './helpers/inMemoryNotifications.js';
 
@@ -143,3 +143,4 @@ describe('PATCH /api/notifications/:id', () => {
     expect(anonymous.status).toBe(401);
   });
 });
+

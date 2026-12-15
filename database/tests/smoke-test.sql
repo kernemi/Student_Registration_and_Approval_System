@@ -1,5 +1,5 @@
 -- ===========================================================================
--- P7 Student Registration — database smoke test (Task 2.2)
+-- UniFlow - database smoke test
 --
 -- Run AFTER init.sql and seed.sql against a disposable Postgres. Verifies:
 --   1. seed row counts and status coverage
@@ -216,3 +216,6 @@ END
 $$;
 
 \echo 'database smoke test passed'
+
+
+

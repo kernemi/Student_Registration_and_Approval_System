@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import multer from 'multer';
-import { requireAuth, requireRole } from '@p7/auth-middleware';
+import { requireAuth, requireRole } from '@uniflow/auth-middleware';
 import type { DocumentsController } from '../controllers/documents.controller.js';
 import { MAX_FILE_SIZE } from '../documentValidation.js';
 import { asyncHandler } from '../lib/asyncHandler.js';
@@ -36,3 +36,4 @@ export function createDocumentsRouter(options: DocumentsRouterOptions): Router {
 
   return router;
 }
+

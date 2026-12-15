@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth, requireRole } from '@p7/auth-middleware';
+import { requireAuth, requireRole } from '@uniflow/auth-middleware';
 import type { ApplicationsController } from '../controllers/applications.controller.js';
 import { asyncHandler } from '../lib/asyncHandler.js';
 
@@ -36,3 +36,4 @@ export function createApplicationsRouter(options: ApplicationsRouterOptions): Ro
 
   return router;
 }
+

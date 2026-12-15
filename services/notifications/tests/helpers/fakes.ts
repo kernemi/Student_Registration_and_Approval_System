@@ -19,7 +19,7 @@ export class FixedRecipientDirectory implements RecipientDirectory {
   constructor(private readonly emails: Record<string, string>) {}
 
   emailFor(studentId: string): string {
-    return this.emails[studentId] ?? `${studentId}@students.p7.local`;
+    return this.emails[studentId] ?? `${studentId}@students.uniflow.local`;
   }
 }
 
@@ -40,3 +40,4 @@ export class RecordingLogger implements IngestLogger {
       .length;
   }
 }
+

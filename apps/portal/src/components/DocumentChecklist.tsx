@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { Button, Card, Table, type TableColumn } from '@p7/design-system';
+import { Button, Card, Table, type TableColumn } from '@uniflow/design-system';
 import { formatTimestamp } from '../lib/applications.js';
 import {
   DOC_TYPE_LABELS,
@@ -191,12 +191,12 @@ export function DocumentChecklist({ applicationId, canEdit = false }: DocumentCh
       subtitle="PDF, JPG or PNG, up to 5 MB each. Only you and the registrar can open these files."
     >
       {canEdit && (
-        <div className="mb-5 flex flex-col gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
+        <div className="mb-5 flex flex-col gap-3 rounded-lg border border-teal-100/80 bg-[#F0FDFA] p-4">
           <div className="grid gap-3 sm:grid-cols-[minmax(0,10rem)_1fr_auto] sm:items-end">
             <label className="flex flex-col gap-1.5 text-sm font-semibold text-slate-700">
               Document type
               <select
-                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-[#1F2937] shadow-sm focus:border-[#0D9488] focus:outline-none focus:ring-2 focus:ring-teal-100"
                 value={docType}
                 onChange={(event) => setDocType(event.target.value as DocType)}
               >
@@ -211,7 +211,7 @@ export function DocumentChecklist({ applicationId, canEdit = false }: DocumentCh
               Choose file
               <input
                 ref={fileInput}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 shadow-sm file:mr-3 file:rounded-md file:border-0 file:bg-blue-700 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-white hover:file:bg-blue-800 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-[#1F2937] shadow-sm file:mr-3 file:rounded-md file:border-0 file:bg-[#134E4A] file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-white hover:file:bg-[#0f3f3c] focus:border-[#0D9488] focus:outline-none focus:ring-2 focus:ring-teal-100"
                 type="file"
                 accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
                 onChange={onFileChange}
@@ -266,3 +266,6 @@ export function DocumentChecklist({ applicationId, canEdit = false }: DocumentCh
     </Card>
   );
 }
+
+
+

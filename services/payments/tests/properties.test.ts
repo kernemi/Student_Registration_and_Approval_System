@@ -14,7 +14,7 @@ import {
 } from '../src/events/paymentCompletedEvent.js';
 import type { FeeRecord, PaymentRecord } from '../src/repositories/payments.repository.js';
 import { InMemoryPaymentsRepository } from './helpers/inMemoryPayments.js';
-import { signToken } from '@p7/auth-middleware';
+import { signToken } from '@uniflow/auth-middleware';
 
 const JWT_SECRET = 'property-secret';
 const SIGNING_SECRET = 'property-signing-secret';
@@ -160,3 +160,4 @@ describe('Property 9: payment.completed conforms to the AsyncAPI schema', () => 
     );
   });
 });
+

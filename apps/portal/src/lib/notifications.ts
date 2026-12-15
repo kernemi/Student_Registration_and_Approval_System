@@ -23,7 +23,7 @@ export function markNotificationRead(id: string, read = true): Promise<Notificat
 }
 
 /** Fired after a mark-read so the header bell refreshes without a reload. */
-export const NOTIFICATIONS_CHANGED = 'p7:notifications-changed';
+export const NOTIFICATIONS_CHANGED = 'uniflow:notifications-changed';
 
 export function notifyNotificationsChanged(): void {
   if (typeof window !== 'undefined') {

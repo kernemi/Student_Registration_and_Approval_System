@@ -1,4 +1,4 @@
-// @p7/documents — service entrypoint (design.md §3.2).
+// @uniflow/documents — service entrypoint (design.md §3.2).
 import { Pool } from 'pg';
 import { createApp } from './app.js';
 import { loadConfig } from './config.js';
@@ -21,11 +21,11 @@ if (process.env.NODE_ENV !== 'test') {
     await storage.ensureBucket();
 
     const server = app.listen(config.port, () => {
-      console.log(`@p7/documents listening on ${config.port}`);
+      console.log(`@uniflow/documents listening on ${config.port}`);
     });
 
     const shutdown = (signal: string) => {
-      console.log(`@p7/documents received ${signal}, shutting down`);
+      console.log(`@uniflow/documents received ${signal}, shutting down`);
       server.close(() => {
         void pool.end().finally(() => process.exit(0));
       });
@@ -37,3 +37,4 @@ if (process.env.NODE_ENV !== 'test') {
     process.exit(1);
   }
 }
+

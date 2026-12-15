@@ -1,4 +1,4 @@
-# @p7/design-system
+# @uniflow/design-system
 
 Shared React UI vocabulary for the portal. Components are styled exclusively
 with Tailwind CSS 4 utility classes; the package ships TypeScript source (and a
@@ -40,6 +40,7 @@ components render unstyled.
 ## Build and test
 
 ```bash
-npm run build -w @p7/design-system   # tsc --noEmit + vite library build
-npm test -w @p7/design-system        # jsdom component tests
+npm run build -w @uniflow/design-system   # tsc --noEmit + vite library build
+npm test -w @uniflow/design-system        # jsdom component tests
 ```
+

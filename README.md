@@ -1,4 +1,4 @@
-# P7: Student Registration and Approval System
+# UniFlow : Student Registration and Approval System
 
 SWEG5107 Software Component Design group project. Students apply online,
 upload documents, a registrar reviews/approves/rejects/returns, approved
@@ -172,3 +172,5 @@ The portal owns the single Tailwind entry point
 (`apps/portal/src/styles.css`), which uses `@source` to scan the design-system
 package. See `apps/portal/README.md` and each `services/*/README.md` for
 endpoint tables, environment variables and focused demo commands.
+
+

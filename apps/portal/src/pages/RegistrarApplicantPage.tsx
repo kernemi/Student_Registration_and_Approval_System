@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Button, Card, Input, Modal, StatusBadge, Timeline } from '@p7/design-system';
+import { Button, Card, Input, Modal, StatusBadge, Timeline } from '@uniflow/design-system';
 import { DocumentChecklist } from '../components/DocumentChecklist.js';
 import { applicationTimelineItems } from '../lib/timeline.js';
 import {
@@ -21,7 +21,7 @@ function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</dt>
-      <dd className="m-0 mt-1 text-sm text-slate-900">{value}</dd>
+      <dd className="m-0 mt-1 text-sm text-[#1F2937]">{value}</dd>
     </div>
   );
 }
@@ -88,7 +88,7 @@ export function RegistrarApplicantPage() {
         <p className="mb-0 mt-4">
           <Link
             to="/registrar"
-            className="text-sm font-semibold text-blue-700 underline-offset-2 hover:underline"
+            className="text-sm font-semibold text-[#134E4A] underline-offset-2 hover:underline"
           >
             Back to the registrar queue
           </Link>
@@ -149,7 +149,7 @@ export function RegistrarApplicantPage() {
         <p className="mt-0">
           <Link
             to="/registrar"
-            className="text-sm font-semibold text-blue-700 underline-offset-2 hover:underline"
+            className="text-sm font-semibold text-[#134E4A] underline-offset-2 hover:underline"
           >
             ← Back to the registrar queue
           </Link>
@@ -246,3 +246,5 @@ export function RegistrarApplicantPage() {
     </div>
   );
 }
+
+

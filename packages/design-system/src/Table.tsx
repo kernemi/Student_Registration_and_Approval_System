@@ -7,7 +7,6 @@ export type TableColumn<T> = {
   header: string;
   sortable?: boolean;
   render?: (row: T) => ReactNode;
-  /** Value used when sorting; defaults to the row's property at `key`. */
   sortValue?: (row: T) => string | number;
 };
 
@@ -63,7 +62,7 @@ export function Table<T>({
             sensitivity: 'base',
           });
         }
-        if (comparison === 0) return a.index - b.index; // stable
+        if (comparison === 0) return a.index - b.index;
         return sort.direction === 'asc' ? comparison : -comparison;
       })
       .map((entry) => entry.row);
@@ -73,19 +72,14 @@ export function Table<T>({
     if (!column.sortable) return;
     setSort((current) => {
       if (current?.key !== column.key) return { key: column.key, direction: 'asc' };
-      return {
-        key: column.key,
-        direction: current.direction === 'asc' ? 'desc' : 'asc',
-      };
+      return { key: column.key, direction: current.direction === 'asc' ? 'desc' : 'asc' };
     });
   };
 
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-sm">
-        {caption && (
-          <caption className="pb-2 text-left text-xs text-slate-500">{caption}</caption>
-        )}
+        {caption && <caption className="pb-2 text-left text-xs text-slate-500">{caption}</caption>}
         <thead>
           <tr>
             {columns.map((column) => {
@@ -96,18 +90,18 @@ export function Table<T>({
                   key={column.key}
                   scope="col"
                   aria-sort={column.sortable ? ariaSort : undefined}
-                  className="border-b border-slate-200 px-3 py-2.5 text-left text-xs uppercase tracking-wide text-slate-500"
+                  className="border-b border-teal-100 px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
                 >
                   {column.sortable ? (
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 font-bold text-inherit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+                      className="inline-flex items-center gap-1 font-semibold text-inherit hover:text-[#134E4A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
                       onClick={() => toggleSort(column)}
                       data-sorted={active ? sort.direction : undefined}
                     >
                       {column.header}
                       <span aria-hidden="true" className="text-[0.7rem] text-slate-400">
-                        {active ? (sort.direction === 'asc' ? '▲' : '▼') : '↕'}
+                        {active ? (sort.direction === 'asc' ? '↑' : '↓') : '↕'}
                       </span>
                     </button>
                   ) : (
@@ -121,18 +115,15 @@ export function Table<T>({
         <tbody>
           {sortedRows.length === 0 ? (
             <tr>
-              <td
-                className="px-3 py-6 text-center text-slate-500"
-                colSpan={columns.length}
-              >
+              <td className="px-3 py-8 text-center text-slate-500" colSpan={columns.length}>
                 {emptyMessage}
               </td>
             </tr>
           ) : (
             sortedRows.map((row) => (
-              <tr key={rowKey(row)}>
+              <tr key={rowKey(row)} className="hover:bg-teal-50/40">
                 {columns.map((column) => (
-                  <td key={column.key} className="border-b border-slate-200 px-3 py-2.5 align-top">
+                  <td key={column.key} className="border-b border-slate-100 px-3 py-3 align-top text-[#1F2937]">
                     {column.render ? column.render(row) : cellText(row, column)}
                   </td>
                 ))}

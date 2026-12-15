@@ -1,4 +1,4 @@
-# @p7/documents
+# @uniflow/documents
 
 Supporting-document storage for student applications. A student uploads a PDF,
 JPG or PNG; the service validates the declared type against the extension and
@@ -60,7 +60,7 @@ API tests never need a live MinIO.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `DATABASE_URL` | `postgres://postgres:postgres@localhost:5432/p7` | PostgreSQL |
+| `DATABASE_URL` | `postgres://postgres:postgres@localhost:5432/uniflow` | PostgreSQL |
 | `JWT_SECRET` | dev-only value; required when `NODE_ENV=production` | token verification |
 | `PORT` | `3003` | HTTP port |
 | `S3_ENDPOINT` | `http://localhost:9000` | MinIO endpoint (`host:port` also accepted) |
@@ -75,7 +75,7 @@ The service creates the bucket on startup if it does not exist.
 ```bash
 # from the repo root
 docker compose up -d postgres minio
-npm run dev -w @p7/documents
+npm run dev -w @uniflow/documents
 ```
 
 In the full stack the gateway routes `/api/documents` to this service:
@@ -84,7 +84,7 @@ In the full stack the gateway routes `/api/documents` to this service:
 docker compose up -d postgres minio documents gateway
 ```
 
-The `minio-seed` one-shot container (`database/seed-minio.sh`) uploads the
+The `minio-seed` one-shot container (`scripts/seed-minio.sh`) uploads the
 placeholder objects referenced by `database/seed.sql`, so the seeded
 applications have downloadable documents in a fresh stack.
 
@@ -118,7 +118,7 @@ curl -s -X DELETE "$BASE/api/documents/<document-id>" -H "Authorization: Bearer 
 ## Tests
 
 ```bash
-npm test -w @p7/documents
+npm test -w @uniflow/documents
 ```
 
 - `tests/documentValidation.test.ts` — unit cases for each rejection path and
@@ -130,3 +130,4 @@ npm test -w @p7/documents
   **Property 7** (random buffers with invalid signatures and unsupported
   declarations never create an object or a row).
 - `tests/health.test.ts` — health payload.
+
