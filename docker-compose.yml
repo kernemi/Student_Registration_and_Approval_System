@@ -1,7 +1,6 @@
-# P7 Student Registration — base stack (Task 1.4, extended per task).
-# Infra plus the Auth (Task 3), Applications (Task 5), Documents (Task 6) and
-# gateway services. Remaining services are stubbed and enabled in later tasks
-# (see notes below).
+# P7 Student Registration — complete stack (Task 13).
+# One Compose file for the four infrastructure components, six services, the
+# static portal and the Nginx gateway. Values come from .env (see .env.example).
 name: p7-student-registration
 
 services:
@@ -64,6 +63,11 @@ services:
     ports:
       - "1025:1025" # SMTP
       - "8025:8025" # Web UI
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8025"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - p7net
 
@@ -89,11 +93,20 @@ services:
     volumes:
       - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
     ports:
-      - "8080:8080"
+      - "${GATEWAY_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     depends_on:
       - auth
       - applications
       - documents
+      - payments
+      - notifications
+      - reports
+      - portal
     networks:
       - p7net
 
@@ -265,13 +278,22 @@ services:
     networks:
       - p7net
 
-  # ---- Service stubs (enabled in later tasks) --------------------------
-  # Each gets a multi-stage Dockerfile + healthcheck when its task lands.
-  #
-  # portal:   # enabled in Task 13
-  #   build: ./apps/portal
-  #   ports: ["5173:80"]
-  #   networks: [p7net]
+  # ---- Portal (Task 13) ------------------------------------------------
+  portal:
+    build:
+      context: .
+      dockerfile: apps/portal/Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
+    ports:
+      - "${PORTAL_PORT:-5173}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - p7net
 
 networks:
   p7net:

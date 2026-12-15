@@ -86,3 +86,34 @@ jobs:
 
       - name: Smoke test (counts + constraint rejections)
         run: psql -h localhost -U postgres -d p7 -v ON_ERROR_STOP=1 -f database/tests/smoke-test.sql
+
+  integration:
+    name: docker compose integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Validate compose config
+        run: npm run verify:compose
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Integration suite (up, payment flow, stopped service)
+        run: bash scripts/integration.sh
+
+      - name: Compose logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail=200
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v

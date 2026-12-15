@@ -1,8 +1,11 @@
-# Keep build contexts small; images install and compile from source.
+.git
+node_modules
 **/node_modules
 **/dist
-**/coverage
 **/.vite
-.git
+**/coverage
+**/*.log
 .env
-*.log
+.env.*
+!.env.example
+student-registration.zip

@@ -6,7 +6,14 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     include: ['**/*.test.{ts,tsx}'],
-    exclude: ['**/node_modules/**', '**/dist/**', '**/coverage/**'],
+    exclude: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/coverage/**',
+      // Integration tests need a running compose stack; use
+      // `npm run test:integration` with its own config.
+      '**/tests/integration/**',
+    ],
     environment: 'node',
   },
 });
