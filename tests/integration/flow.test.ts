@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import {
   api,
   approveApplication,
+  BASE_URL,
   createSubmittedApplication,
   login,
   poll,
@@ -136,10 +137,11 @@ describe('compose stack integration', () => {
       method: 'POST',
       token: registrar.token,
     });
+    const comment = `Synthetic integration return ${randomUUID()}`;
     const reviewed = await api<Application>(`/api/applications/${application.id}/review`, {
       method: 'POST',
       token: registrar.token,
-      body: { decision: 'return', comment: 'Synthetic integration return' },
+      body: { decision: 'return', comment },
     });
     expect(reviewed.status).toBe(200);
     expect(reviewed.body.status).toBe('RETURNED');
@@ -148,10 +150,10 @@ describe('compose stack integration', () => {
       async () => api<Notification[]>('/api/notifications', { token: student.token }),
       (result) =>
         result.status === 200 &&
-        result.body.some((row) => row.message.includes('Synthetic integration return')),
+        result.body.some((row) => row.message.includes(comment)),
     );
     expect(
-      notifications.body.filter((row) => row.message.includes('Synthetic integration return')),
+      notifications.body.filter((row) => row.message.includes(comment)),
     ).toHaveLength(1);
   });
 
@@ -184,7 +186,7 @@ describe('compose stack integration', () => {
     expect(uploaded.body.application_id).toBe(created.body.id);
     expect(uploaded.body.size_bytes).toBe(bytes.length);
 
-    const download = await fetch(`${process.env.UNIFLOW_BASE_URL ?? 'http://localhost:8080'}/api/documents/${uploaded.body.id}`, {
+    const download = await fetch(`${BASE_URL}/api/documents/${uploaded.body.id}`, {
       headers: { Authorization: `Bearer ${student.token}` },
     });
     expect(download.status).toBe(200);

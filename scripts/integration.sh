@@ -32,6 +32,7 @@ npm run test:integration
 
 echo "==> Stopping notifications to verify gateway 502 / portal degradation"
 docker compose stop notifications
+sleep 2
 UNIFLOW_STOPPED_SERVICE=notifications npm run test:integration -- -t 'gateway 502'
 docker compose start notifications
 
