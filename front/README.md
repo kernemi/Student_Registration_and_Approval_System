@@ -47,7 +47,7 @@ Tailwind CSS 4, compiled by `@tailwindcss/vite`.
 
 ```css
 @import 'tailwindcss';
-@source '../../../packages/design-system/src';
+@source '../../design-system/src';
 ```
 
 The `@source` line is required because Tailwind only detects files under this
