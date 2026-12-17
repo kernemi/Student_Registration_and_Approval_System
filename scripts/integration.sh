@@ -11,7 +11,21 @@ export RATE_LIMIT_MAX=100
 export UNIFLOW_BASE_URL="${UNIFLOW_BASE_URL:-http://localhost:${GATEWAY_PORT:-8080}}"
 
 echo "==> Starting the compose stack"
-docker compose up -d --build --wait
+docker compose up -d --build
+
+echo "==> Waiting for gateway healthcheck (${UNIFLOW_BASE_URL}/healthz)"
+for i in $(seq 1 60); do
+  if curl -fsS "${UNIFLOW_BASE_URL}/healthz" >/dev/null 2>&1; then
+    break
+  fi
+  if [ "$i" -eq 60 ]; then
+    echo "Timed out waiting for gateway" >&2
+    docker compose ps
+    docker compose logs --tail=50
+    exit 1
+  fi
+  sleep 2
+done
 
 echo "==> Running integration tests against the gateway"
 npm run test:integration
