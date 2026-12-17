@@ -19,7 +19,7 @@ The team uses three primary tools: GitHub, Trello, and Figma.
 | Purpose | Tool | Why chosen | Output in this repository |
 |---|---|---|---|
 | Interface contracts | OpenAPI 3.1 + AsyncAPI | Language-neutral source of truth for REST and Pub/Sub contracts. | `contracts/openapi/openapi.yaml`, `contracts/asyncapi/*.yaml`, and contract tests under `tests/contract/`. |
-| Architecture diagrams | Mermaid | Diagrams stay in Git and are reviewable in diffs. | `docs/diagrams/component-diagram.md`, `state-machine.md`, `deployment-diagram.md`, and `UniFlow_UML_Component_Diagram.png`. |
+| Architecture diagrams | Mermaid | Diagrams stay in Git and are reviewable in diffs. | `docs/diagrams/component-diagram.md`, `state-machine.md`, and `UniFlow_UML_Component_Diagram.png`. |
 | Packaging and runtime | Docker + Compose | Reproduces the full topology with one command. | Per-service Dockerfiles, `docker-compose.yml`, `.dockerignore`, `scripts/integration.sh`. |
 | Automated tests | Vitest + fast-check + Supertest | One runner for unit, property, and HTTP-level tests. | Test suites across `front/`, `backend/`, standalone `notification/`, and compose integration tests under `tests/integration/`. |
 | Infrastructure | Nginx, PostgreSQL, Redis, MinIO, MailHog | Gateway, persistence, event bus, object storage, and local SMTP capture. | `backend/gateway/nginx.conf`, `db/init.sql`/`seed.sql`, and Compose service definitions. |

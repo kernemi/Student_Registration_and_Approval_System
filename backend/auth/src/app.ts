@@ -12,7 +12,7 @@ export interface AppDependencies {
   users: UsersRepository;
   jwtSecret: string;
   jwtExpiresIn?: string | number;
-  /** Maximum login attempts per window (default 5, Requirement 1.6). */
+  /** Maximum login attempts per window (default 5). */
   rateLimitMax?: number;
   rateLimitWindowMs?: number;
   /** Injectable clock for deterministic rate-limit tests. */

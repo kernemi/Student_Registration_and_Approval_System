@@ -1,5 +1,5 @@
-// Property-based tests for the auth primitives (design.md §8).
-// Feature: uniflow
+// Property-based tests for the auth primitives.
+
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import bcrypt from 'bcryptjs';

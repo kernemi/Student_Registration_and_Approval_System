@@ -1,7 +1,3 @@
-// IFeeCreateAPI (uml-component-diagram-spec.md): the Application service calls
-// the Payment service's internal approval hook when a registrar approves. The
-// call carries the shared INTERNAL_API_KEY, never a user JWT, and the route is
-// not exposed by the gateway.
 export interface FeeCreateInput {
   studentId: string;
   applicationId: string;
@@ -33,7 +29,7 @@ export class HttpFeeCreateClient implements FeeCreateClient {
     private readonly baseUrl: string,
     private readonly internalApiKey: string,
     private readonly fetchImpl: typeof fetch = fetch,
-  ) {}
+  ) { }
 
   async createFee(input: FeeCreateInput): Promise<{ id: string }> {
     const url = `${this.baseUrl.replace(/\/+$/, '')}/internal/fees`;

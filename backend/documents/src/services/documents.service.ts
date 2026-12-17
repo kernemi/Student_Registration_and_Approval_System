@@ -1,6 +1,5 @@
 // Document upload/download orchestration: validate first, authorize against
-// the parent application, store in MinIO, then record metadata (Requirements
-// 3.1–3.5). Validation is pure and lives in documentValidation.ts.
+// the parent application, store in MinIO, then record metadata. Validation is pure and lives in documentValidation.ts.
 import { createHash } from 'node:crypto';
 import type { Readable } from 'node:stream';
 import { z } from 'zod';
@@ -110,7 +109,7 @@ export class DocumentsService {
     const fileType = validation.fileType;
     // Key derived from application + content hash: re-uploading the same bytes
     // to the same application produces the same key and is rejected as a
-    // duplicate (Requirements 3.3).
+    // duplicate.
     const hash = createHash('sha256').update(input.file.buffer).digest('hex');
     const key = `documents/${body.applicationId}/${hash}.${fileType}`;
 

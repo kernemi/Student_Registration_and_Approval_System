@@ -1,6 +1,6 @@
 // Event ingestion: validate -> dedup on event_id -> optional email. The
 // repository's unique event_id is the exactly-once gate, so this pipeline is
-// safe to run for duplicate Redis deliveries (Requirements 6.1, 7.3).
+// safe to run for duplicate Redis deliveries.
 import {
   buildNotificationContent,
   parseEvent,

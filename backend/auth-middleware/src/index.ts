@@ -1,4 +1,4 @@
-// @uniflow/auth-middleware — shared JWT + role middleware (design.md §3.2).
+// @uniflow/auth-middleware — shared JWT + role middleware.
 export {
   signToken,
   verifyToken,

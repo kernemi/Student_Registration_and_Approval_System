@@ -1,5 +1,3 @@
-// Express app factory. Dependencies are injected so API tests can run against
-// an in-memory repository without PostgreSQL.
 import express, { type Express } from 'express';
 import type { ApplicationsRepository } from './repositories/applications.repository.js';
 import { ApplicationsService } from './services/applications.service.js';

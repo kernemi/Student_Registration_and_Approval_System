@@ -1,7 +1,3 @@
-// Registration consumer (Requirements 7.1, 7.2): a valid payment.completed
-// event moves AWAITING_PAYMENT -> REGISTERED. Every other current status is a
-// logged mismatch that leaves the application untouched; the consumer keeps
-// running. Redelivery after success is therefore also a safe no-op.
 import { HttpError } from '../lib/httpError.js';
 import type { ApplicationsService } from './applications.service.js';
 import { parsePaymentCompleted } from '../events/paymentCompletedEvent.js';
@@ -17,7 +13,7 @@ export class RegistrationConsumer {
   constructor(
     private readonly service: ApplicationsService,
     private readonly logger: ConsumerLogger = console,
-  ) {}
+  ) { }
 
   /** Handle one raw Redis message. Never throws for bad input or a mismatch. */
   async ingest(channel: string, raw: string): Promise<RegistrationOutcome> {
@@ -40,7 +36,7 @@ export class RegistrationConsumer {
         const from = (error.details as { from?: string } | undefined)?.from;
         this.logger.warn(
           `[applications] payment.completed ignored for application ${event.applicationId}: ` +
-            `${describeStatus(from)} is not AWAITING_PAYMENT`,
+          `${describeStatus(from)} is not AWAITING_PAYMENT`,
         );
         return 'mismatch';
       }
@@ -52,7 +48,7 @@ export class RegistrationConsumer {
       }
       this.logger.warn(
         `[applications] payment.completed failed for application ${event.applicationId}: ` +
-          `${(error as Error).message}`,
+        `${(error as Error).message}`,
       );
       return 'mismatch';
     }

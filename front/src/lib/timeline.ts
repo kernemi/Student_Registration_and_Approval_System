@@ -1,5 +1,4 @@
-// The student-side status timeline (design.md §4: "Timeline - status
-// history for the application detail view"). The database records the
+// The student-side status timeline. The database records the
 // submitted_at timestamp and the review comment; the timeline is therefore
 // derived from the application record (DRAFT -> SUBMITTED -> current status).
 import { statusLabel, type TimelineItem } from '../design-system/index.js';

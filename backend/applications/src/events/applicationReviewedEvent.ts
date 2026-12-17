@@ -1,6 +1,3 @@
-// application.reviewed event (contracts/asyncapi/application.reviewed.yaml).
-// Pure payload construction: no I/O, so tests and the portal can assert the
-// exact contract without a broker.
 import { randomUUID } from 'node:crypto';
 import type { ApplicationRecord } from '../repositories/applications.repository.js';
 

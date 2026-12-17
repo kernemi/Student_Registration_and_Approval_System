@@ -15,12 +15,10 @@ export function createApplicationsRouter(options: ApplicationsRouterOptions): Ro
   const router = Router();
   router.use(authenticated);
 
-  // Student-only routes. `/me` is declared before `/:id` so it is never
-  // interpreted as an application id.
+
   router.post('/', requireRole('student'), asyncHandler(controller.create));
   router.get('/me', requireRole('student'), asyncHandler(controller.listMine));
 
-  // Registrar queue (Requirements 4.5).
   router.get('/', requireRole('registrar'), asyncHandler(controller.listForRegistrar));
 
   // Owner or registrar read; ownership is enforced in the service.

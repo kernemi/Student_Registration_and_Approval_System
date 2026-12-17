@@ -1,4 +1,4 @@
-// Notification list/mark-read rules (Requirements 6.3, 6.4, 9.11).
+// Notification list/mark-read rules.
 import { z } from 'zod';
 import type { AuthenticatedUser } from '../middleware/auth.js';
 import { forbidden, notFound } from '../lib/httpError.js';
@@ -35,13 +35,13 @@ export function toNotificationView(record: NotificationRecord): NotificationView
 export class NotificationsService {
   constructor(private readonly notifications: NotificationsRepository) {}
 
-  /** Own notifications, newest first (Requirements 6.3). */
+  /** Own notifications, newest first. */
   async list(principal: AuthenticatedUser): Promise<NotificationView[]> {
     const records = await this.notifications.listByUser(principal.id);
     return records.map(toNotificationView);
   }
 
-  /** Mark one of the caller's notifications read/unread (Requirements 6.4). */
+  /** Mark one of the caller's notifications read. */
   async markRead(
     principal: AuthenticatedUser,
     id: string,

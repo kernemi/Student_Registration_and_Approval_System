@@ -29,8 +29,7 @@ export interface DocumentChecklistProps {
 /**
  * The application form's document checklist: upload a PDF/JPG/PNG (≤ 5 MB),
  * list the attached files, download them through the authenticated API, and
- * delete a mistake. Registrar views pass `canEdit={false}` for download only
- * (Requirements 3.1–3.5).
+ * delete a mistake. Registrar views pass `canEdit={false}` for download only.
  */
 export function DocumentChecklist({ applicationId, canEdit = false }: DocumentChecklistProps) {
   const fileInput = useRef<HTMLInputElement>(null);

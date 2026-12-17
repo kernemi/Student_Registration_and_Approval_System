@@ -16,7 +16,7 @@ const eventLabels: Record<Notification['event_type'], string> = {
 
 /**
  * Full notification list for both roles: newest first, with an unread filter
- * and per-row mark-read (Requirements 6.3, 6.4, 6.5).
+ * and per-row mark-read.
  */
 export function NotificationsPage() {
   const [notifications, setNotifications] = useState<Notification[] | null>(null);

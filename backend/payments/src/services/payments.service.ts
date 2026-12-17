@@ -1,4 +1,4 @@
-// Fee and payment orchestration (Requirements 5.1–5.7). Verification happens
+// Fee and payment orchestration. Verification happens
 // through the configured PaymentProvider; the signature and the server-side fee
 // amount are both required before a payment is accepted. Idempotency is
 // enforced by the unique payments.reference key plus an atomic completion.
@@ -114,7 +114,7 @@ export class PaymentsService {
   /**
    * Approval hook (called by the Application service, never by a browser).
    * Idempotent on `application_id`: a retried approval returns the existing
-   * fee instead of a 409 (Requirements 5.1, 7.3).
+   * fee instead of a 409.
    */
   async createFeeForApproval(input: unknown): Promise<FeeView> {
     const body = createFeeSchema.parse(input);
@@ -139,7 +139,7 @@ export class PaymentsService {
     }
   }
 
-  /** Students see only their own pending and paid fees (Requirements 5.2). */
+  /** Students see only their own pending and paid fees. */
   async listMyFees(principal: AuthenticatedUser): Promise<FeeView[]> {
     this.assertStudent(principal);
     const fees = await this.payments.listFeesByStudent(principal.id);
@@ -148,7 +148,7 @@ export class PaymentsService {
 
   /**
    * Start checkout for one of the caller's pending fees. The amount is taken
-   * from the fee row, never from the request (Requirements 5.2, 5.3).
+   * from the fee row, never from the request.
    */
   async checkout(principal: AuthenticatedUser, input: unknown): Promise<CheckoutResult> {
     this.assertStudent(principal);
@@ -182,8 +182,7 @@ export class PaymentsService {
   /**
    * Provider-facing callback. A payment is accepted only when the signature is
    * valid AND the payload amount equals the server-side fee amount. Replaying a
-   * verified reference returns the original result without side effects
-   * (Requirements 5.3, 5.4).
+   * verified reference returns the original result without side effects.
    */
   async callback(input: unknown): Promise<PaymentResult> {
     const body = callbackSchema.parse(input);

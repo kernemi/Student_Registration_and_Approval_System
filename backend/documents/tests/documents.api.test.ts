@@ -63,7 +63,7 @@ function upload(
 }
 
 describe('POST /api/documents', () => {
-  it('stores a valid PDF in MinIO and returns 201 metadata (Req 3.1)', async () => {
+  it('stores a valid PDF in MinIO and returns 201 metadata', async () => {
     const { app, docs, storage, applicationId } = makeApp();
 
     const res = await upload(app, { authorization: studentA(), applicationId });
@@ -111,7 +111,7 @@ describe('POST /api/documents', () => {
     expect(png.body).toMatchObject({ type: 'png', doc_type: 'other' });
   });
 
-  it('rejects an unsupported extension/MIME with 400 and stores nothing (Req 3.1, 3.2)', async () => {
+  it('rejects an unsupported extension/MIME with 400 and stores nothing', async () => {
     const { app, docs, storage, applicationId } = makeApp();
 
     const res = await upload(app, {
@@ -145,7 +145,7 @@ describe('POST /api/documents', () => {
     expect(storage.objects.size).toBe(0);
   });
 
-  it('rejects files over 5 MB with 400 and stores nothing (Req 3.2)', async () => {
+  it('rejects files over 5 MB with 400 and stores nothing', async () => {
     const { app, docs, storage, applicationId } = makeApp();
 
     const oversized = Buffer.concat([PDF_BYTES, Buffer.alloc(MAX_FILE_SIZE)]);
@@ -163,7 +163,7 @@ describe('POST /api/documents', () => {
     expect(storage.objects.size).toBe(0);
   });
 
-  it('rejects a duplicate upload of the same bytes with 409 (Req 3.3)', async () => {
+  it('rejects a duplicate upload of the same bytes with 409', async () => {
     const { app, docs, storage, applicationId } = makeApp();
 
     const first = await upload(app, { authorization: studentA(), applicationId });
@@ -201,7 +201,7 @@ describe('POST /api/documents', () => {
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
   });
 
-  it('rejects uploads to another student application with 403 (Req 3.5, 9.11)', async () => {
+  it('rejects uploads to another student application with 403', async () => {
     const { app, docs, storage, applicationId } = makeApp();
 
     const res = await upload(app, { authorization: studentB(), applicationId });
@@ -230,7 +230,7 @@ describe('POST /api/documents', () => {
 });
 
 describe('GET /api/documents', () => {
-  it('streams the file to its owner with download headers (Req 3.4)', async () => {
+  it('streams the file to its owner with download headers', async () => {
     const { app, applicationId } = makeApp();
     const uploaded = await upload(app, { authorization: studentA(), applicationId });
 
@@ -250,7 +250,7 @@ describe('GET /api/documents', () => {
     expect(res.body.equals(PDF_BYTES)).toBe(true);
   });
 
-  it('lets a registrar stream any document (Req 3.4)', async () => {
+  it('lets a registrar stream any document', async () => {
     const { app, applicationId } = makeApp();
     const uploaded = await upload(app, { authorization: studentA(), applicationId });
 
@@ -262,7 +262,7 @@ describe('GET /api/documents', () => {
     expect(res.headers['content-type']).toContain('application/pdf');
   });
 
-  it('returns 403 to another student and 404 for unknown ids (Req 9.11)', async () => {
+  it('returns 403 to another student and 404 for unknown ids', async () => {
     const { app, applicationId } = makeApp();
     const uploaded = await upload(app, { authorization: studentA(), applicationId });
 

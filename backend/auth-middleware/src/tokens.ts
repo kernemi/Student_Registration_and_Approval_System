@@ -1,6 +1,6 @@
 // JWT primitives shared by the Auth service (issuer) and every service that
 // verifies tokens. Keeping sign/verify in one place means the claim shape and
-// the verification rules can never drift apart (Requirements 1.3, 1.7).
+// the verification rules can never drift apart.
 import jwt from 'jsonwebtoken';
 
 export type Role = 'student' | 'registrar';
@@ -21,7 +21,7 @@ export interface AuthenticatedUser {
 
 export interface SignTokenOptions {
   secret: string;
-  /** Defaults to 8h (design.md §3.2). */
+  /** Defaults to 8h. */
   expiresIn?: string | number;
 }
 

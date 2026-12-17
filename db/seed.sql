@@ -2,7 +2,7 @@
 -- UniFlow - synthetic seed data
 --
 -- Runs once after init.sql via docker-entrypoint-initdb.d. All data is
--- synthetic (Requirements 9.9). Passwords are bcrypt hashes generated here by
+-- synthetic. Passwords are bcrypt hashes generated here by
 -- pgcrypto's crypt(..., gen_salt('bf', 10)) — never stored in plaintext.
 --
 -- Demo credentials (password is the same for every seeded account):

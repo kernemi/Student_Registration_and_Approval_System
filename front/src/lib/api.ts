@@ -1,6 +1,6 @@
 // Thin fetch wrapper: attaches the Bearer token, normalises errors, and reports
 // downstream-unavailable (502/503) and session-expiry (401) to the app shell so
-// the portal can degrade instead of crashing (Requirements 9.8, 1.3).
+// the portal can degrade instead of crashing.
 
 export const TOKEN_KEY = 'uniflow.token';
 

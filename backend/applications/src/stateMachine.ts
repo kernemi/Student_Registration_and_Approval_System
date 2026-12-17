@@ -1,6 +1,5 @@
-// The application status state machine (design.md §2.2). This module is pure:
-// it has no database, network, clock or environment access. It is the only
-// authority on whether a transition is legal (Requirement 4.7); controllers
+// The application status state machine. This module is pure:
+// it has no database, network, clock or environment access. Controllers
 // consult it and persist the result.
 
 export const STATUSES = [
@@ -42,7 +41,7 @@ export type Decision =
   | { allowed: true; from: Status; event: Event; role: MachineRole; to: Status }
   | { allowed: false; from: Status; event: Event; role: MachineRole; reason: string };
 
-/** Exactly the eight rows of the design.md §2.2 transition table. */
+/** All legal application lifecycle transitions. */
 export const TRANSITION_TABLE: readonly TransitionRow[] = [
   { from: 'DRAFT', event: 'submit', role: 'student', to: 'SUBMITTED' },
   { from: 'RETURNED', event: 'submit', role: 'student', to: 'SUBMITTED' },
@@ -115,9 +114,9 @@ export function transition(from: Status, event: Event): Status {
 }
 
 /**
- * Students may edit only DRAFT or RETURNED applications (Requirements 2.2,
- * 2.3). Editing is not a status transition, so it has its own predicate here
- * to keep all lifecycle rules in one pure module.
+ * Students may edit only DRAFT or RETURNED applications. Editing is not a
+ * status transition, so it has its own predicate here to keep all lifecycle
+ * rules in one pure module.
  */
 export function canEdit(status: Status): boolean {
   return status === 'DRAFT' || status === 'RETURNED';

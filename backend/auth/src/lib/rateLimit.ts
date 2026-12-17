@@ -1,4 +1,3 @@
-// Fixed-window, in-memory rate limiter for login attempts (Requirement 1.6).
 // Keyed by client IP; the clock is injectable so tests are deterministic.
 import type { Request, RequestHandler } from 'express';
 

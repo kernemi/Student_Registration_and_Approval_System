@@ -1,5 +1,5 @@
 // Environment configuration for the Payment service. Secrets come from the
-// environment only (Requirements 9.7); production refuses to start without a
+// environment only; production refuses to start without a
 // JWT secret or a payment signing secret.
 import type { ProviderName } from './providers/types.js';
 

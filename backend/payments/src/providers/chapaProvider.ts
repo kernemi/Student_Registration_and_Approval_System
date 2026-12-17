@@ -1,4 +1,4 @@
-// Chapa adapter stub (design.md §6). It uses the same interface as the mock
+// Chapa adapter stub. It uses the same interface as the mock
 // provider, so PAYMENT_PROVIDER=chapa swaps the adapter without touching the
 // service code. A production adapter would call Chapa's transaction/initialize
 // endpoint and validate Chapa's callback signature; this stub keeps the

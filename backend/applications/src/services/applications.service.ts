@@ -1,6 +1,3 @@
-// Application lifecycle rules and persistence orchestration (Requirements
-// 2.1–2.7, 4.1, 4.7). The state machine decides legality; this service reads
-// the current record, asks the machine, and persists the result.
 import { z } from 'zod';
 import type { AuthenticatedUser } from '@uniflow/auth-middleware';
 import {
@@ -190,7 +187,7 @@ export class ApplicationsService {
   /**
    * Registrar action: pull a SUBMITTED application into review
    * (SUBMITTED -> UNDER_REVIEW). Any other status is rejected with 400 and
-   * the status is left unchanged (Requirements 4.1, 4.3).
+   * the status is left unchanged.
    */
   async startReview(
     principal: AuthenticatedUser,
@@ -212,11 +209,11 @@ export class ApplicationsService {
   /**
    * Registrar review decision: approve | reject | return. The decision is
    * dispatched through the state machine; reject/return require a comment
-   * and store it on the application (Requirements 4.2, 4.4). A successful
+   * and store it on the application. A successful
    * decision also publishes the application.reviewed event. On approval the
    * service first creates the pending fee through IFeeCreateAPI, then records
    * APPROVED and completes the system transition APPROVED -> AWAITING_PAYMENT
-   * via feeCreated (Requirements 4.1 transition 7, 5.1).
+   * via feeCreated.
    */
   async review(
     principal: AuthenticatedUser,
@@ -309,8 +306,8 @@ export class ApplicationsService {
 
   /**
    * Dispatch an internal/system event (used by the fee-created hook and the
-   * payment.completed consumer in later tasks). No HTTP route may call this
-   * with a system role (Requirement 4.7).
+   * payment.completed consumer). No HTTP route may call this
+   * with a system role.
    */
   async transitionAsSystem(id: string, event: Event): Promise<ApplicationView> {
     const record = await this.applications.findById(id);
@@ -324,7 +321,7 @@ export class ApplicationsService {
     return toApplicationView(updated);
   }
 
-  /** Owner or registrar may read (Requirements 2.5, 2.6, 4.5). */
+  /** Owner or registrar may read. */
   private async findAccessible(
     principal: AuthenticatedUser,
     id: string,
@@ -347,7 +344,7 @@ export class ApplicationsService {
     return record;
   }
 
-  /** Review actions are registrar-only (Requirement 1.4). */
+  /** Review actions are registrar-only. */
   private assertRegistrar(principal: AuthenticatedUser): void {
     if (principal.role !== 'registrar') {
       throw forbidden('Only the registrar can perform review actions');

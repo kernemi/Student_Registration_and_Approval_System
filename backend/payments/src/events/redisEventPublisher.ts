@@ -1,5 +1,5 @@
 // Redis Pub/Sub publisher for payment.completed. The channel name is shared
-// with the Notification and Application consumers (design.md §5.2).
+// with the Notification and Application consumers.
 import { createClient } from 'redis';
 import type {
   PaymentCompletedEvent,

@@ -1,6 +1,3 @@
-// Pure document validation (Property 7). No filesystem, database or MinIO
-// access: the service calls this before storing anything, so a rejected file
-// never reaches object storage or PostgreSQL.
 import { extname } from 'node:path';
 
 export const MAX_FILE_SIZE = 5 * 1024 * 1024;

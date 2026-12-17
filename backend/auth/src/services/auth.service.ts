@@ -1,5 +1,5 @@
 // Auth domain logic: credential verification, JWT issuance, current-user
-// resolution and logout (Requirements 1.1, 1.2, 1.5, 1.7).
+// resolution and logout.
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { signToken, type AuthenticatedUser } from '@uniflow/auth-middleware';

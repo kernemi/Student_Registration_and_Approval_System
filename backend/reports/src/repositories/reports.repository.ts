@@ -1,6 +1,6 @@
-// Read-only access to application+payment data (Requirement 8.1). The production
+// Read-only access to application+payment data. The production
 // repository runs the query as the `report_reader` role, which has SELECT only on
-// the applications and payments schemas (database/init.sql, design.md §2.1).
+// the applications and payments schemas (db/init.sql).
 import type { Pool } from 'pg';
 
 export const REPORT_STATUSES = [
@@ -138,7 +138,7 @@ export class PgReportsRepository implements ReportsRepository {
     try {
       await client.query('BEGIN READ ONLY');
       // The role is a validated SQL identifier and NOLOGIN; SET LOCAL limits it
-      // to this read transaction (documented cross-schema read, design.md §2.1).
+      // to this read transaction.
       await client.query(`SET LOCAL ROLE ${this.reportRole}`);
       const { rows } = await client.query<ReportDbRow>(sql, values);
       await client.query('COMMIT');

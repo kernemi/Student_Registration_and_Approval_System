@@ -103,7 +103,7 @@ describe('PATCH /api/notifications/:id', () => {
     expect(repo.all[0]?.read).toBe(true);
   });
 
-  it('rejects another user notification with 403 (Requirements 9.11)', async () => {
+  it('rejects another user notification with 403', async () => {
     const { app, repo } = makeApp();
     const notification = repo.seed({ userId: STUDENT_A, eventId: 'evt-1' });
 

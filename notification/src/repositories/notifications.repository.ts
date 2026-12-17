@@ -1,6 +1,6 @@
 // Data access for the Notification service. `event_id` is UNIQUE, so an
 // INSERT ... ON CONFLICT DO NOTHING is the exactly-once gate for redelivered
-// events (Requirements 6.1, 7.3).
+// events.
 import type { Pool } from 'pg';
 
 export type EventType = 'payment.completed' | 'application.reviewed';

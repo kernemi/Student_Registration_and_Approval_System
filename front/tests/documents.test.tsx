@@ -190,7 +190,7 @@ describe('registrar applicant detail', () => {
     expect(
       await screen.findByRole('button', { name: 'Download Transcript' }),
     ).toBeInTheDocument();
-    // Registrars download but never upload or delete (Req 3.4).
+    // Registrars download but never upload or delete.
     expect(screen.queryByRole('button', { name: 'Upload' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete Transcript' })).not.toBeInTheDocument();
   });

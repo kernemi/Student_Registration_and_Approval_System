@@ -1,6 +1,5 @@
 // Consumer-side payment.completed payload (contracts/asyncapi/payment.completed.yaml).
 // The contract test reads the YAML and asserts the keys stay in sync; a payload
-// that fails validation is logged and discarded (Requirement 6.5).
 import { z } from 'zod';
 
 export const paymentCompletedSchema = z

@@ -1,4 +1,3 @@
-// @uniflow/applications — service entrypoint (design.md §3.2).
 import { Pool } from 'pg';
 import { createApp } from './app.js';
 import { loadConfig } from './config.js';

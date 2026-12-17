@@ -29,8 +29,7 @@ function Detail({ label, value }: { label: string; value: string }) {
 /**
  * Registrar applicant detail: the full application data, the document
  * checklist with download links, the status timeline, and the review
- * workflow (start review for SUBMITTED, review modal from UNDER_REVIEW)
- * (Requirements 3.4, 4.1-4.5).
+ * workflow (start review for SUBMITTED, review modal from UNDER_REVIEW).
  */
 export function RegistrarApplicantPage() {
   const { applicationId } = useParams<{ applicationId: string }>();
@@ -199,7 +198,7 @@ export function RegistrarApplicantPage() {
         )}
       </Card>
 
-      <Card title="Status timeline" subtitle="The application's status history (Requirement 4.5)">
+      <Card title="Status timeline" subtitle="The application's status history">
         <Timeline items={applicationTimelineItems(application)} emptyMessage="No history yet." />
       </Card>
 

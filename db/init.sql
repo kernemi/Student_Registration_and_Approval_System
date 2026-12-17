@@ -1,20 +1,20 @@
 -- ===========================================================================
 -- UniFlow - database schema
 --
--- One PostgreSQL schema per service (design.md §4). Applied automatically on
+-- One PostgreSQL schema per service. Applied automatically on
 -- first boot of the postgres container via docker-entrypoint-initdb.d (see
 -- docker-compose.yml). Files run in alphabetical order: init.sql, seed.sql.
 --
 -- Cross-schema reads are forbidden except the Report service, which is granted
 -- read-only access to the applications + payments schemas through the
--- dedicated `report_reader` role below (documented exception, design.md §2.1).
+-- dedicated `report_reader` role below.
 -- ===========================================================================
 
 BEGIN;
 
 -- --- Extensions ------------------------------------------------------------
 -- pgcrypto: crypt()/gen_salt('bf') to generate bcrypt hashes in seed.sql.
--- citext:   case-insensitive email column (design.md §4).
+-- citext:   case-insensitive email column.
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE EXTENSION IF NOT EXISTS citext;
 
@@ -60,7 +60,7 @@ CREATE TABLE applications.applications (
   personal_data  jsonb        NOT NULL,                -- zod-validated form payload
   submitted_at   timestamptz,
   updated_at     timestamptz  NOT NULL DEFAULT now(),
-  review_comment text                                  -- stored on reject/return (Req 4.4)
+  review_comment text                                  -- stored on reject/return
 );
 
 CREATE INDEX idx_applications_student_id ON applications.applications (student_id);
@@ -72,7 +72,7 @@ CREATE TABLE applications.documents (
   id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   application_id uuid         NOT NULL REFERENCES applications.applications(id) ON DELETE CASCADE,
   doc_type       varchar(30)  NOT NULL CHECK (doc_type IN ('transcript', 'id_card', 'other')),
-  minio_key      varchar(300) NOT NULL UNIQUE,         -- duplicate detection (Req 3.3)
+  minio_key      varchar(300) NOT NULL UNIQUE,         -- duplicate detection
   type           varchar(10)  NOT NULL CHECK (type IN ('pdf', 'jpg', 'png')),
   size_bytes     integer      NOT NULL CHECK (size_bytes > 0 AND size_bytes <= 5242880),
   uploaded_at    timestamptz  NOT NULL DEFAULT now()
@@ -83,7 +83,7 @@ CREATE INDEX idx_documents_application_id ON applications.documents (application
 -- --- payments.fees ---------------------------------------------------------
 -- student_id / application_id carry no FK on purpose: the payments schema owns
 -- its data and must not depend on the applications/auth schemas (loose
--- coupling, design.md §2.1). One fee per application is enforced by UNIQUE.
+-- coupling). One fee per application is enforced by UNIQUE.
 CREATE TABLE payments.fees (
   id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id     uuid         NOT NULL,
@@ -101,7 +101,7 @@ CREATE INDEX idx_fees_status     ON payments.fees (status);
 CREATE TABLE payments.payments (
   id        uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   fee_id    uuid          NOT NULL REFERENCES payments.fees(id) ON DELETE CASCADE,
-  reference varchar(64)   NOT NULL UNIQUE,             -- idempotency key (Req 5.4)
+  reference varchar(64)   NOT NULL UNIQUE,             -- idempotency key
   status    varchar(15)   NOT NULL DEFAULT 'initiated'
               CHECK (status IN ('initiated', 'verified', 'rejected')),
   amount    numeric(10,2) NOT NULL CHECK (amount > 0), -- server-side copy
@@ -116,7 +116,7 @@ CREATE INDEX idx_payments_fee_id ON payments.payments (fee_id);
 CREATE TABLE notifications.notifications (
   id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id    uuid         NOT NULL,
-  event_id   varchar(64)  NOT NULL UNIQUE,             -- exactly-once dedup (Req 7.3)
+  event_id   varchar(64)  NOT NULL UNIQUE,             -- exactly-once dedup
   event_type varchar(30)  NOT NULL
                CHECK (event_type IN ('payment.completed', 'application.reviewed')),
   message    text         NOT NULL,

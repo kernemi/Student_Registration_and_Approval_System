@@ -1,4 +1,4 @@
-// @uniflow/payments — service entrypoint (design.md §3.2).
+// @uniflow/payments — service entrypoint.
 import { Pool } from 'pg';
 import { createApp } from './app.js';
 import { loadConfig } from './config.js';

@@ -1,5 +1,5 @@
 // Environment configuration. The report service reads cross-schema data via the
-// read-only report_reader role (documented exception, design.md §2.1).
+// read-only report_reader role.
 export interface AppConfig {
   databaseUrl: string;
   jwtSecret: string;

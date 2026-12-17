@@ -1,4 +1,4 @@
-// @uniflow/notifications — service entrypoint (design.md §3.2).
+// Standalone notification service entrypoint.
 import { Pool } from 'pg';
 import { createApp } from './app.js';
 import { loadConfig } from './config.js';

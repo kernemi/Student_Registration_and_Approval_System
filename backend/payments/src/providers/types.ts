@@ -1,7 +1,6 @@
-// PaymentProvider adapter (design.md §6). The Payment service depends only on
+// PaymentProvider adapter. The Payment service depends only on
 // this interface; swapping MockProvider for ChapaProvider is an environment
-// configuration change (PAYMENT_PROVIDER), never a service-code change
-// (Requirements 5.6, 5.7).
+// configuration change (PAYMENT_PROVIDER), never a service-code change.
 export type ProviderName = 'mock' | 'chapa';
 
 export interface CheckoutInput {

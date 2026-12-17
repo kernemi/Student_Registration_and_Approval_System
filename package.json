@@ -20,11 +20,15 @@
     "lint": "eslint . && npm --prefix notification run lint",
     "pretest": "npm run build -w @uniflow/auth-middleware",
     "test": "vitest run",
+    "test:front": "vitest run front",
+    "test:backend": "npm run build -w @uniflow/auth-middleware && vitest run backend",
     "test:notification": "npm --prefix notification test",
     "test:integration": "vitest run --config vitest.integration.config.ts --testTimeout=30000",
     "verify:compose": "docker compose config --quiet && node -e \"const YAML=require('yaml');const fs=require('fs');const c=YAML.parse(fs.readFileSync('docker-compose.yml','utf8'));const required=['postgres','redis','minio','mailhog','gateway','auth','applications','documents','payments','notifications','reports','portal'];const missing=required.filter(n=>!c.services[n]);if(missing.length)throw new Error('Missing compose services: '+missing.join(', '));console.log('compose ok: '+required.length+' services')\"",
     "prebuild": "npm run build -w @uniflow/auth-middleware",
     "build": "npm run build --workspaces --if-present && npm --prefix notification run build",
+    "build:front": "npm run build -w @uniflow/front",
+    "build:backend": "npm run build -w @uniflow/auth-middleware && npm run build -w @uniflow/auth && npm run build -w @uniflow/applications && npm run build -w @uniflow/documents && npm run build -w @uniflow/payments && npm run build -w @uniflow/reports",
     "format": "prettier --write \"**/*.{ts,tsx,json,md,yml,yaml}\""
   },
   "devDependencies": {

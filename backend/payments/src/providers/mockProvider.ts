@@ -49,7 +49,7 @@ export class MockProvider implements PaymentProvider {
     }
 
     // The callback amount must equal the server-side fee amount. The payload
-    // amount is never trusted as the source of truth (Requirements 5.3).
+    // amount is never trusted as the source of truth.
     if (canonicalAmount(input.amount) !== canonicalAmount(input.feeAmount)) {
       return { ok: false, reason: 'Payment amount does not match the fee' };
     }

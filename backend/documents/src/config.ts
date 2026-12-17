@@ -1,5 +1,5 @@
-// Environment configuration. Secrets come from the environment only
-// (Requirements 9.7); production refuses to start without a JWT secret.
+// Environment configuration. Secrets come from the environment only;
+// production refuses to start without a JWT secret.
 export interface MinioConfig {
   endPoint: string;
   port: number;

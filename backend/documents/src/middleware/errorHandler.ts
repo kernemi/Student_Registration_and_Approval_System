@@ -5,7 +5,7 @@ import { HttpError } from '../lib/httpError.js';
 
 /**
  * Central error handler: known errors map to the shared contract, unexpected
- * errors become an opaque 500 and never leak a stack trace (design.md §9).
+ * errors become an opaque 500 and never leak a stack trace.
  */
 export function errorHandler(
   error: unknown,

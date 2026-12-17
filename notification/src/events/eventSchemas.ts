@@ -1,6 +1,6 @@
 // Consumer-side event schemas. They mirror contracts/asyncapi/*.yaml exactly;
 // the contract test reads the YAML and asserts the keys stay in sync. A payload
-// that fails validation is logged and discarded (Requirements 6.5, 7.3).
+// that fails validation is logged and discarded.
 import { z } from 'zod';
 import type { EventType } from '../repositories/notifications.repository.js';
 

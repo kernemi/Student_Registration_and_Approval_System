@@ -1,4 +1,4 @@
-// @uniflow/documents — service entrypoint (design.md §3.2).
+// @uniflow/documents — service entrypoint.
 import { Pool } from 'pg';
 import { createApp } from './app.js';
 import { loadConfig } from './config.js';
@@ -17,7 +17,7 @@ export const app = createApp({
 
 if (process.env.NODE_ENV !== 'test') {
   try {
-    // The bucket is created once on startup (design.md §11 infra table).
+    // The bucket is created once on startup.
     await storage.ensureBucket();
 
     const server = app.listen(config.port, () => {

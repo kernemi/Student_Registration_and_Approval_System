@@ -37,7 +37,7 @@ const filtersSchema = z
 export class ReportsService {
   constructor(private readonly reports: ReportsRepository) {}
 
-  /** Registrar-only filtered report (Requirements 8.1-8.5). */
+  /** Registrar-only filtered report. */
   async generateApplicationReport(
     principal: AuthenticatedUser,
     input: unknown,

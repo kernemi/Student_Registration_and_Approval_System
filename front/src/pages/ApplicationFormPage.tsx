@@ -254,7 +254,7 @@ export function ApplicationFormPage() {
       {applicationId && (
         <Card
           title="Status timeline"
-          subtitle="The application's status history (Requirement 4.5)"
+          subtitle="The application's status history"
         >
           <Timeline items={timeline} emptyMessage="No timeline yet." />
         </Card>

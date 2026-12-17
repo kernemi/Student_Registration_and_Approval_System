@@ -13,9 +13,8 @@ its ball or socket.
 ```mermaid
 flowchart LR
   subgraph Edge["Edge / composition root"]
-    Portal["«component» UniFlow Portal"]
+    Portal["«component» UniFlow Frontend (front/, incl. src/design-system)"]
     Gateway["«component» Nginx Gateway"]
-    DS["«component» front/src/design-system"]
   end
 
   subgraph Services["Deployable services"]
@@ -48,7 +47,6 @@ flowchart LR
     IPayRest(("○ Fees + payment REST"))
     INotifyRest(("○ Notification REST"))
     IReportRest(("○ Report REST"))
-    IDS(("○ UI components"))
     IMW(("○ requireAuth / requireRole"))
     ICompleted(("○ payment.completed"))
     IReviewed(("○ application.reviewed"))
@@ -65,7 +63,6 @@ flowchart LR
     SPayRest{{"⊂ Fees + payment REST"}}
     SNotifyRest{{"⊂ Notification REST"}}
     SReportRest{{"⊂ Report REST"}}
-    SDS{{"⊂ UI components"}}
     SMWApps{{"⊂ token verification"}}
     SMWDocs{{"⊂ token verification"}}
     SMWPay{{"⊂ token verification"}}
@@ -105,11 +102,6 @@ flowchart LR
   Reports --- IReportRest
   IReportRest -.-> SReportRest
   SReportRest --- Gateway
-
-  %% Hierarchical UI composition
-  DS --- IDS
-  IDS -.-> SDS
-  SDS --- Portal
 
   %% Shared security library
   Auth --- IMW
@@ -158,16 +150,17 @@ flowchart LR
 
   classDef ball fill:#dff,stroke:#036,stroke-width:2px;
   classDef socket fill:#fff4d6,stroke:#a60,stroke-width:2px;
-  class IProxy,IAuthRest,IAppsRest,IDocsRest,IPayRest,INotifyRest,IReportRest,IDS,IMW,ICompleted,IReviewed,IS3,ISMTP,ISchema ball;
-  class SProxy,SAuthRest,SAppsRest,SDocsRest,SPayRest,SNotifyRest,SReportRest,SDS,SMWApps,SMWDocs,SMWPay,SMWReports,SCompletedApps,SCompletedNotify,SReviewed,SS3,SSMTP,SPGAuth,SPGApps,SPGDocs,SPGPay,SPGNotify,SPGReports socket;
+  class IProxy,IAuthRest,IAppsRest,IDocsRest,IPayRest,INotifyRest,IReportRest,IMW,ICompleted,IReviewed,IS3,ISMTP,ISchema ball;
+  class SProxy,SAuthRest,SAppsRest,SDocsRest,SPayRest,SNotifyRest,SReportRest,SMWApps,SMWDocs,SMWPay,SMWReports,SCompletedApps,SCompletedNotify,SReviewed,SS3,SSMTP,SPGAuth,SPGApps,SPGDocs,SPGPay,SPGNotify,SPGReports socket;
 ```
 
 ## What the diagram shows
 
-- **Hierarchical composition** — the portal is the UI composition root: it
-  requires the gateway's same-origin REST surface and the design-system
-  components; each service composes persistence, security and infrastructure
-  below it.
+- **Hierarchical composition** — `front/` is the UI composition root (with
+  its integrated `src/design-system/` UI components) requiring the gateway's
+  same-origin REST surface; each backend service composes persistence, security
+  and infrastructure below it, while `notification/` runs standalone with its own
+  embedded JWT check.
 - **Event-driven composition** — Payments provides `payment.completed` and
   Applications provides `application.reviewed`; Redis carries both events to
   their subscribers. Publisher and consumers know only the AsyncAPI payload,
@@ -179,8 +172,8 @@ flowchart LR
   degradation banner instead of crashing.
 
 See [`interfaces.md`](./interfaces.md) for the route-level provided/required
-table and [`deployment-diagram.md`](./deployment-diagram.md) for the runtime
-topology.
+table and [`state-machine.md`](./state-machine.md) for the lifecycle
+transition rules.
 
 
 
