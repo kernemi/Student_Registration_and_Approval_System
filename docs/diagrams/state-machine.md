@@ -1,7 +1,7 @@
 # Application status state machine
 
 This is the Mermaid source for the state diagram in the report. The executable
-model is `services/applications/src/stateMachine.ts` — a pure function of
+model is `backend/applications/src/stateMachine.ts` — a pure function of
 `(from, event, role)` with no I/O, clock or database access. It is the only
 authority for legal transitions (Requirements 4.1–4.7, Property 1).
 

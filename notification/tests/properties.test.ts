@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { parse as parseYaml } from 'yaml';
 import request from 'supertest';
-import { signToken } from '@uniflow/auth-middleware';
+import { signToken } from '../src/middleware/auth.js';
 import { createApp } from '../src/app.js';
 import {
   applicationReviewedSchema,
@@ -26,7 +26,7 @@ const APPLICATION = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 
 function contract(file: string) {
   return parseYaml(
-    readFileSync(new URL(`../../../contracts/asyncapi/${file}`, import.meta.url), 'utf8'),
+    readFileSync(new URL(`../../contracts/asyncapi/${file}`, import.meta.url), 'utf8'),
   ) as {
     title: string;
     type: string;

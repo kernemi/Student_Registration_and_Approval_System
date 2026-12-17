@@ -5,9 +5,9 @@
   "type": "module",
   "main": "dist/index.js",
   "scripts": {
-    "prebuild": "tsc -p ../../packages/auth-middleware/tsconfig.json",
+    "prebuild": "tsc -p ../auth-middleware/tsconfig.json",
     "build": "tsc -p tsconfig.json",
-    "pretest": "tsc -p ../../packages/auth-middleware/tsconfig.json",
+    "pretest": "tsc -p ../auth-middleware/tsconfig.json",
     "start": "node dist/index.js",
     "test": "vitest run"
   },

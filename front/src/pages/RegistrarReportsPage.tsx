@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Card, Input } from '@uniflow/design-system';
+import { Button, Card, Input } from '../design-system/index.js';
 import { ApiError } from '../lib/api.js';
 import { downloadApplicationsReport, type ReportFormat } from '../lib/reports.js';
 

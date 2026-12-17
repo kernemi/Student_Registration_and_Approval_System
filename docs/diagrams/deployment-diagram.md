@@ -68,15 +68,15 @@ flowchart TB
 | `redis` | `redis:7-alpine` | 6379 | 6379 | `redis-cli ping` | — |
 | `minio` | pinned Elestio repack of the same MinIO release (with `mc`) | 9000, 9001 | 9000, 9001 | `mc ready local` | — |
 | `mailhog` | `mailhog/mailhog:latest` | 1025, 8025 | 1025, 8025 | HTTP GET `:8025` | — |
-| `minio-seed` | same MinIO image, `/seed-minio.sh` | — | — | one-shot, `restart: "no"` | healthy MinIO |
-| `gateway` | `nginx:alpine` + mounted `gateway/nginx.conf` | 8080 | `${GATEWAY_PORT:-8080}` | `GET /healthz` | all services and portal |
-| `auth` | root context → `services/auth/Dockerfile` | 3001 | `${AUTH_PORT:-3001}` | `GET /healthz` | healthy Postgres |
-| `applications` | root context → `services/applications/Dockerfile` | 3002 | `${APPLICATIONS_PORT:-3002}` | `GET /healthz` | healthy Postgres, Redis |
-| `documents` | root context → `services/documents/Dockerfile` | 3003 | `${DOCUMENTS_PORT:-3003}` | `GET /healthz` | healthy Postgres, MinIO |
-| `payments` | root context → `services/payments/Dockerfile` | 3004 | `${PAYMENTS_PORT:-3004}` | `GET /healthz` | healthy Postgres, Redis |
-| `notifications` | root context → `services/notifications/Dockerfile` | 3005 | `${NOTIFICATIONS_PORT:-3005}` | `GET /healthz` | healthy Postgres, Redis; started MailHog |
-| `reports` | root context → `services/reports/Dockerfile` | 3006 | `${REPORTS_PORT:-3006}` | `GET /healthz` | healthy Postgres |
-| `portal` | root context → `apps/portal/Dockerfile` (Vite → `nginx:alpine`) | 80 | `${PORTAL_PORT:-5173}` | `GET /healthz` | — |
+| `minio-seed` | same MinIO image, `scripts/seed-minio.sh` | — | — | one-shot, `restart: "no"` | healthy MinIO |
+| `gateway` | `nginx:alpine` + mounted `backend/gateway/nginx.conf` | 8080 | `${GATEWAY_PORT:-8080}` | `GET /healthz` | all services and portal |
+| `auth` | root context → `backend/auth/Dockerfile` | 3001 | `${AUTH_PORT:-3001}` | `GET /healthz` | healthy Postgres |
+| `applications` | root context → `backend/applications/Dockerfile` | 3002 | `${APPLICATIONS_PORT:-3002}` | `GET /healthz` | healthy Postgres, Redis |
+| `documents` | root context → `backend/documents/Dockerfile` | 3003 | `${DOCUMENTS_PORT:-3003}` | `GET /healthz` | healthy Postgres, MinIO |
+| `payments` | root context → `backend/payments/Dockerfile` | 3004 | `${PAYMENTS_PORT:-3004}` | `GET /healthz` | healthy Postgres, Redis |
+| `notifications` | standalone `./notification` context → `notification/Dockerfile` | 3005 | `${NOTIFICATIONS_PORT:-3005}` | `GET /healthz` | healthy Postgres, Redis; started MailHog |
+| `reports` | root context → `backend/reports/Dockerfile` | 3006 | `${REPORTS_PORT:-3006}` | `GET /healthz` | healthy Postgres |
+| `portal` | root context → `front/Dockerfile` (Vite → `nginx:alpine`) | 80 | `${PORTAL_PORT:-5173}` | `GET /healthz` | — |
 
 ## Container build contract
 
@@ -88,9 +88,7 @@ flowchart TB
 - **Portal:** build stage runs the design-system and Vite builds; the runtime
   stage copies `dist` into `nginx:alpine`, adds an SPA fallback and `/healthz`,
   and serves static assets with long-lived cache headers.
-- **Context:** every build uses the repository root so shared workspaces are
-  available; `.dockerignore` excludes Git data, `node_modules`, `dist`, logs and
-  `.env`.
+- **Context:** `backend/*` and `front/` builds use the repository root so shared workspaces and lockfile are available, while standalone `notification/` uses `./notification` as its own isolated build context; `.dockerignore` excludes Git data, `node_modules`, `dist`, logs and `.env`.
 - **Configuration:** no secret is baked into an image. Compose injects
   `DATABASE_URL`, `JWT_SECRET`, S3, SMTP, Redis and internal-key values at
   runtime from `.env`; `VITE_API_BASE_URL` is the only build arg and defaults to

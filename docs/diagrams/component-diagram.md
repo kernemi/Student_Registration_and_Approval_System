@@ -15,7 +15,7 @@ flowchart LR
   subgraph Edge["Edge / composition root"]
     Portal["«component» UniFlow Portal"]
     Gateway["«component» Nginx Gateway"]
-    DS["«component» @uniflow/design-system"]
+    DS["«component» front/src/design-system"]
   end
 
   subgraph Services["Deployable services"]
@@ -23,7 +23,9 @@ flowchart LR
     Apps["«component» Applications"]
     Docs["«component» Documents"]
     Pay["«component» Payments"]
-    Notify["«component» Notifications"]
+  subgraph Standalone["Standalone microservice (notification/)"]
+    Notify["«component» Notifications (standalone)"]
+  end
     Reports["«component» Reports"]
   end
 
@@ -67,7 +69,6 @@ flowchart LR
     SMWApps{{"⊂ token verification"}}
     SMWDocs{{"⊂ token verification"}}
     SMWPay{{"⊂ token verification"}}
-    SMWNotify{{"⊂ token verification"}}
     SMWReports{{"⊂ token verification"}}
     SCompletedApps{{"⊂ payment.completed"}}
     SCompletedNotify{{"⊂ payment.completed"}}
@@ -116,12 +117,10 @@ flowchart LR
   IMW -.-> SMWApps
   IMW -.-> SMWDocs
   IMW -.-> SMWPay
-  IMW -.-> SMWNotify
   IMW -.-> SMWReports
   SMWApps --- Apps
   SMWDocs --- Docs
   SMWPay --- Pay
-  SMWNotify --- Notify
   SMWReports --- Reports
 
   %% Event-driven composition
@@ -160,7 +159,7 @@ flowchart LR
   classDef ball fill:#dff,stroke:#036,stroke-width:2px;
   classDef socket fill:#fff4d6,stroke:#a60,stroke-width:2px;
   class IProxy,IAuthRest,IAppsRest,IDocsRest,IPayRest,INotifyRest,IReportRest,IDS,IMW,ICompleted,IReviewed,IS3,ISMTP,ISchema ball;
-  class SProxy,SAuthRest,SAppsRest,SDocsRest,SPayRest,SNotifyRest,SReportRest,SDS,SMWApps,SMWDocs,SMWPay,SMWNotify,SMWReports,SCompletedApps,SCompletedNotify,SReviewed,SS3,SSMTP,SPGAuth,SPGApps,SPGDocs,SPGPay,SPGNotify,SPGReports socket;
+  class SProxy,SAuthRest,SAppsRest,SDocsRest,SPayRest,SNotifyRest,SReportRest,SDS,SMWApps,SMWDocs,SMWPay,SMWReports,SCompletedApps,SCompletedNotify,SReviewed,SS3,SSMTP,SPGAuth,SPGApps,SPGDocs,SPGPay,SPGNotify,SPGReports socket;
 ```
 
 ## What the diagram shows

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth } from '@uniflow/auth-middleware';
+import { requireAuth } from '../middleware/auth.js';
 import type { NotificationsController } from '../controllers/notifications.controller.js';
 import { asyncHandler } from '../lib/asyncHandler.js';
 

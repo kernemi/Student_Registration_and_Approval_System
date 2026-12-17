@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { Button, Card, Table, type TableColumn } from '@uniflow/design-system';
+import { Button, Card, Table, type TableColumn } from '../design-system/index.js';
 import { formatTimestamp } from '../lib/applications.js';
 import {
   DOC_TYPE_LABELS,

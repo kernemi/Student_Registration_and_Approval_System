@@ -7,7 +7,7 @@ import {
   type Notification,
 } from '../lib/notifications.js';
 import { ApiError } from '../lib/api.js';
-import { Button } from '@uniflow/design-system';
+import { Button } from '../design-system/index.js';
 
 const eventLabels: Record<Notification['event_type'], string> = {
   'payment.completed': 'Payment',

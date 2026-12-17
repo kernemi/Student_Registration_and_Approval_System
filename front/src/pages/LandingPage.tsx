@@ -1,5 +1,5 @@
 import { Link, Navigate } from 'react-router-dom';
-import { Button } from '@uniflow/design-system';
+import { Button } from '../design-system/index.js';
 import { homePathForRole, useAuth } from '../state/AuthContext.js';
 
 const features = [

@@ -13,7 +13,7 @@ import {
   Table,
   Timeline,
   statusLabel,
-} from '../src/index.js';
+} from '../src/design-system/index.js';
 
 afterEach(cleanup);
 

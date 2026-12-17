@@ -1,10 +1,10 @@
 #!/bin/sh
 # Creates the MinIO objects referenced by the synthetic document rows in
-# database/seed.sql. The database is seeded only once (empty Postgres volume),
+# db/seed.sql. The database is seeded only once (empty Postgres volume),
 # so this one-shot container is idempotent: it overwrites the same keys with
 # equally sized placeholder files on every start.
 #
-# Keys and sizes MUST stay in sync with database/seed.sql:
+# Keys and sizes MUST stay in sync with db/seed.sql:
 #   documents/a2/transcript.pdf  1024  pdf
 #   documents/a2/id-card.jpg     2048  jpg
 #   documents/a8/transcript.pdf  4096  pdf

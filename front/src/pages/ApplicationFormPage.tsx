@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Button, Card, Input, Timeline, statusLabel, type TimelineItem } from '@uniflow/design-system';
+import { Button, Card, Input, Timeline, statusLabel, type TimelineItem } from '../design-system/index.js';
 import { DocumentChecklist } from '../components/DocumentChecklist.js';
 import { applicationTimelineItems } from '../lib/timeline.js';
 import {

@@ -43,9 +43,9 @@ docker run --rm -d --name uniflow-db-test \
 # wait for it to become ready
 docker exec uniflow-db-test pg_isready -U postgres
 
-docker exec -i uniflow-db-test psql -U postgres -d uniflow -v ON_ERROR_STOP=1 < database/init.sql
-docker exec -i uniflow-db-test psql -U postgres -d uniflow -v ON_ERROR_STOP=1 < database/seed.sql
-docker exec -i uniflow-db-test psql -U postgres -d uniflow -v ON_ERROR_STOP=1 < database/tests/smoke-test.sql
+docker exec -i uniflow-db-test psql -U postgres -d uniflow -v ON_ERROR_STOP=1 < db/init.sql
+docker exec -i uniflow-db-test psql -U postgres -d uniflow -v ON_ERROR_STOP=1 < db/seed.sql
+docker exec -i uniflow-db-test psql -U postgres -d uniflow -v ON_ERROR_STOP=1 < db/tests/smoke-test.sql
 
 docker stop uniflow-db-test
 ```
@@ -53,9 +53,9 @@ docker stop uniflow-db-test
 Or, if you have `psql` installed and a database already running:
 
 ```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/init.sql
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/seed.sql
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/tests/smoke-test.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/init.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/seed.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/tests/smoke-test.sql
 ```
 
 The same three commands run in the `database` job of the CI workflow against a

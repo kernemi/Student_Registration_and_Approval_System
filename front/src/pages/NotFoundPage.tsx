@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Card } from '@uniflow/design-system';
+import { Card } from '../design-system/index.js';
 
 export function NotFoundPage() {
   return (

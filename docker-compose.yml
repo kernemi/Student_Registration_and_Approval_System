@@ -12,7 +12,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-uniflow}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./database:/docker-entrypoint-initdb.d:ro
+      - ./db:/docker-entrypoint-initdb.d:ro
     ports:
       - "5432:5432"
     healthcheck:
@@ -91,7 +91,7 @@ services:
   gateway:
     image: nginx:alpine
     volumes:
-      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./backend/gateway/nginx.conf:/etc/nginx/nginx.conf:ro
     ports:
       - "${GATEWAY_PORT:-8080}:8080"
     healthcheck:
@@ -110,11 +110,11 @@ services:
     networks:
       - uniflownet
 
-  # ---- Auth service (Task 3) -------------------------------------------
+  # ---- Auth service (backend/auth) -------------------------------------
   auth:
     build:
       context: .
-      dockerfile: services/auth/Dockerfile
+      dockerfile: backend/auth/Dockerfile
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-uniflow}
       JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-jwt-secret}
@@ -134,11 +134,11 @@ services:
     networks:
       - uniflownet
 
-  # ---- Documents service (Task 6) ---------------------------------------
+  # ---- Documents service (backend/documents) ---------------------------
   documents:
     build:
       context: .
-      dockerfile: services/documents/Dockerfile
+      dockerfile: backend/documents/Dockerfile
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-uniflow}
       JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-jwt-secret}
@@ -162,11 +162,11 @@ services:
     networks:
       - uniflownet
 
-  # ---- Applications service (Task 5) -----------------------------------
+  # ---- Applications service (backend/applications) ---------------------
   applications:
     build:
       context: .
-      dockerfile: services/applications/Dockerfile
+      dockerfile: backend/applications/Dockerfile
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-uniflow}
       JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-jwt-secret}
@@ -191,11 +191,11 @@ services:
     networks:
       - uniflownet
 
-  # ---- Payments service (Task 8) ---------------------------------------
+  # ---- Payments service (backend/payments) -----------------------------
   payments:
     build:
       context: .
-      dockerfile: services/payments/Dockerfile
+      dockerfile: backend/payments/Dockerfile
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-uniflow}
       JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-jwt-secret}
@@ -221,11 +221,11 @@ services:
     networks:
       - uniflownet
 
-  # ---- Notifications service (Task 9) ----------------------------------
+  # ---- Standalone Notification microservice (notification/) ------------
   notifications:
     build:
-      context: .
-      dockerfile: services/notifications/Dockerfile
+      context: ./notification
+      dockerfile: Dockerfile
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-uniflow}
       JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-jwt-secret}
@@ -255,11 +255,11 @@ services:
     networks:
       - uniflownet
 
-  # ---- Reports service (Task 11) ---------------------------------------
+  # ---- Reports service (backend/reports) -------------------------------
   reports:
     build:
       context: .
-      dockerfile: services/reports/Dockerfile
+      dockerfile: backend/reports/Dockerfile
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-uniflow}
       JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-jwt-secret}
@@ -278,11 +278,11 @@ services:
     networks:
       - uniflownet
 
-  # ---- Portal (Task 13) ------------------------------------------------
+  # ---- Portal (front/) -------------------------------------------------
   portal:
     build:
       context: .
-      dockerfile: apps/portal/Dockerfile
+      dockerfile: front/Dockerfile
       args:
         VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
     ports:

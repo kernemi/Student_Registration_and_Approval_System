@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Button, Card, StatusBadge, Table, type TableColumn } from '@uniflow/design-system';
+import { Button, Card, StatusBadge, Table, type TableColumn } from '../design-system/index.js';
 import { useAuth } from '../state/AuthContext.js';
 import {
   formatTimestamp,

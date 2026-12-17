@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Button, Card } from '@uniflow/design-system';
+import { Button, Card } from '../design-system/index.js';
 import { ApiError } from '../lib/api.js';
 import { formatMoney, submitPaymentCallback } from '../lib/payments.js';
 

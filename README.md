@@ -65,7 +65,7 @@ If host port `8080` is occupied by another project, set `GATEWAY_PORT=8088` in
 
 ## 3. Seeded accounts
 
-The database init mounts `database/init.sql`, `seed.sql` and the MinIO seed
+The database init mounts `db/init.sql`, `db/seed.sql` and the MinIO seed
 one-shot container, so a fresh stack already has two students, one registrar,
 nine applications, documents, pending fees and notifications.
 
@@ -89,7 +89,7 @@ Password for all three: **`password123`**.
    the state machine in
    [`docs/diagrams/state-machine.md`](docs/diagrams/state-machine.md), the
    OpenAPI/AsyncAPI sources in `contracts/`, and the event join in
-   `services/applications/src/services/registrationConsumer.ts`.
+   `backend/applications/src/services/registrationConsumer.ts`.
 3. **Live demo — 7 min.**
    1. Sign in as `registrar@example.com`. The dashboard shows status counts and
       a SUBMITTED queue; filter by status, open an applicant, see documents and
@@ -158,19 +158,17 @@ Docker-capable runner with `RATE_LIMIT_MAX=100`.
 
 ## 7. Repository map and documentation
 
-- `apps/portal` — React 18 + Vite + React Router + Tailwind CSS 4 portal
-- `services/` — auth, applications, documents, payments, notifications, reports
-- `packages/design-system`, `packages/auth-middleware` — shared libraries
+- `front/` — React 18 + Vite + React Router + Tailwind CSS 4 portal, with shared UI components integrated under `front/src/design-system/`
+- `db/` — PostgreSQL schema (`init.sql`), synthetic seed (`seed.sql`), and SQL smoke tests
+- `backend/` — Core Express + TypeScript microservices (`auth`, `applications`, `documents`, `payments`, `reports`), shared `auth-middleware`, and `gateway/nginx.conf`
+- `notification/` — **Standalone** notification microservice (own `package.json`, `Dockerfile`, JWT middleware, Redis subscriber, and tests)
 - `contracts/` — OpenAPI 3.1 REST and AsyncAPI event contracts
-- `database/` — PostgreSQL schema, seed and MinIO seed script
-- `gateway/nginx.conf` — mediated prefix routing and JSON 502 fallback
 - `tests/contract/`, `tests/integration/` — contract and compose-stack evidence
 - `docs/` — [`documentation index`](docs/README.md): tool plan, Mermaid
   component/state/deployment diagrams, interface tables and reuse evaluation
 
-The portal owns the single Tailwind entry point
-(`apps/portal/src/styles.css`), which uses `@source` to scan the design-system
-package. See `apps/portal/README.md` and each `services/*/README.md` for
+The frontend owns the single Tailwind entry point (`front/src/styles.css`). See
+`front/README.md`, `notification/README.md`, and each `backend/*/README.md` for
 endpoint tables, environment variables and focused demo commands.
 
 

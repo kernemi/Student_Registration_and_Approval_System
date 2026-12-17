@@ -1,7 +1,5 @@
 @import 'tailwindcss';
 
-@source '../../../packages/design-system/src';
-
 :root {
   --color-primary: #134e4a;
   --color-secondary: #0d9488;

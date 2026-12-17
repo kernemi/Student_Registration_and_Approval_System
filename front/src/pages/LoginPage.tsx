@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { Button, Input } from '@uniflow/design-system';
+import { Button, Input } from '../design-system/index.js';
 import { homePathForRole, useAuth } from '../state/AuthContext.js';
 import { ApiError } from '../lib/api.js';
 

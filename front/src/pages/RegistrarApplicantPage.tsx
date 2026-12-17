@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Button, Card, Input, Modal, StatusBadge, Timeline } from '@uniflow/design-system';
+import { Button, Card, Input, Modal, StatusBadge, Timeline } from '../design-system/index.js';
 import { DocumentChecklist } from '../components/DocumentChecklist.js';
 import { applicationTimelineItems } from '../lib/timeline.js';
 import {

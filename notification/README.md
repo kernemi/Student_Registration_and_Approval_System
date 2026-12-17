@@ -1,9 +1,9 @@
-# @uniflow/notifications
+# UniFlow Standalone Notification Microservice
 
-In-app and email notifications. Subscribes to the Redis Pub/Sub channels
-`payment.completed` and `application.reviewed`, validates every message against
-the shared AsyncAPI payload schemas, stores exactly one notification per
-`eventId`, and sends a MailHog email for verified payments.
+Independent, standalone microservice (`notification/`) for in-app and email
+notifications. It has its own `package.json`, `Dockerfile` (build context
+`./notification`), TypeScript config, ESLint config, and JWT verification
+middleware, with zero workspace dependency on `backend/` or `front/`.
 
 ## Endpoints
 
@@ -65,7 +65,11 @@ Unknown ids fall back to a deterministic
 ## Tests
 
 ```bash
-npx vitest run services/notifications --testTimeout=20000
+cd notification
+npm install
+npm run lint
+npm test
+npm run build
 ```
 
 - `notifications.api.test.ts` — list/own-only/mark-read/validation.

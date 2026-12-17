@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, Table, type TableColumn } from '@uniflow/design-system';
+import { Button, Card, Table, type TableColumn } from '../design-system/index.js';
 import { ApiError } from '../lib/api.js';
 import {
   formatMoney,

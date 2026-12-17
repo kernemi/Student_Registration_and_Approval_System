@@ -20,15 +20,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { pkg: '@uniflow/auth',             dir: 'services/auth' }
-          - { pkg: '@uniflow/applications',     dir: 'services/applications' }
-          - { pkg: '@uniflow/documents',        dir: 'services/documents' }
-          - { pkg: '@uniflow/payments',         dir: 'services/payments' }
-          - { pkg: '@uniflow/notifications',    dir: 'services/notifications' }
-          - { pkg: '@uniflow/reports',          dir: 'services/reports' }
-          - { pkg: '@uniflow/portal',           dir: 'apps/portal' }
-          - { pkg: '@uniflow/design-system',    dir: 'packages/design-system' }
-          - { pkg: '@uniflow/auth-middleware',  dir: 'packages/auth-middleware' }
+          - { pkg: '@uniflow/auth',             dir: 'backend/auth' }
+          - { pkg: '@uniflow/applications',     dir: 'backend/applications' }
+          - { pkg: '@uniflow/documents',        dir: 'backend/documents' }
+          - { pkg: '@uniflow/payments',         dir: 'backend/payments' }
+          - { pkg: '@uniflow/reports',          dir: 'backend/reports' }
+          - { pkg: '@uniflow/front',            dir: 'front' }
+          - { pkg: '@uniflow/auth-middleware',  dir: 'backend/auth-middleware' }
 
     steps:
       - name: Checkout
@@ -51,6 +49,33 @@ jobs:
 
       - name: Build (${{ matrix.pkg }})
         run: npm run build -w ${{ matrix.pkg }}
+
+  notification:
+    name: standalone notification microservice
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: notification
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install standalone dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Lint notification
+        run: npm run lint
+
+      - name: Test notification
+        run: npm test
+
+      - name: Build notification
+        run: npm run build
 
   database:
     name: database schema + seed
@@ -79,13 +104,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
 
       - name: Apply schema (init.sql)
-        run: psql -h localhost -U postgres -d uniflow -v ON_ERROR_STOP=1 -f database/init.sql
+        run: psql -h localhost -U postgres -d uniflow -v ON_ERROR_STOP=1 -f db/init.sql
 
       - name: Apply seed (seed.sql)
-        run: psql -h localhost -U postgres -d uniflow -v ON_ERROR_STOP=1 -f database/seed.sql
+        run: psql -h localhost -U postgres -d uniflow -v ON_ERROR_STOP=1 -f db/seed.sql
 
       - name: Smoke test (counts + constraint rejections)
-        run: psql -h localhost -U postgres -d uniflow -v ON_ERROR_STOP=1 -f database/tests/smoke-test.sql
+        run: psql -h localhost -U postgres -d uniflow -v ON_ERROR_STOP=1 -f db/tests/smoke-test.sql
 
   integration:
     name: docker compose integration

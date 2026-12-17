@@ -7,7 +7,7 @@ import {
   Table,
   statusLabel,
   type TableColumn,
-} from '@uniflow/design-system';
+} from '../design-system/index.js';
 import { useAuth } from '../state/AuthContext.js';
 import {
   applicantName,

@@ -2,7 +2,7 @@
 // history for the application detail view"). The database records the
 // submitted_at timestamp and the review comment; the timeline is therefore
 // derived from the application record (DRAFT -> SUBMITTED -> current status).
-import { statusLabel, type TimelineItem } from '@uniflow/design-system';
+import { statusLabel, type TimelineItem } from '../design-system/index.js';
 import type { Application } from './applications.js';
 
 export function applicationTimelineItems(application: Application): TimelineItem[] {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Button } from '@uniflow/design-system';
+import { Button } from '../design-system/index.js';
 import { homePathForRole, useAuth } from '../state/AuthContext.js';
 import { NotificationsBell } from './NotificationsBell.js';
 
