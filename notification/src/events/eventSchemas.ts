@@ -1,6 +1,3 @@
-// Consumer-side event schemas. They mirror contracts/asyncapi/*.yaml exactly;
-// the contract test reads the YAML and asserts the keys stay in sync. A payload
-// that fails validation is logged and discarded.
 import { z } from 'zod';
 import type { EventType } from '../repositories/notifications.repository.js';
 
@@ -34,10 +31,6 @@ export type ConsumedEvent =
   | { eventType: 'payment.completed'; payload: PaymentCompletedPayload }
   | { eventType: 'application.reviewed'; payload: ApplicationReviewedPayload };
 
-/**
- * Parse a raw message from `channel`. Returns null for an unknown channel or a
- * payload that does not match the contract; the caller logs and discards it.
- */
 export function parseEvent(channel: string, raw: string): ConsumedEvent | null {
   let parsed: unknown;
   try {
@@ -61,7 +54,6 @@ export function parseEvent(channel: string, raw: string): ConsumedEvent | null {
   return null;
 }
 
-/** Human-readable in-app message for each event. */
 export function buildMessage(event: ConsumedEvent): string {
   if (event.eventType === 'payment.completed') {
     return `Payment received (ETB ${event.payload.amount.toFixed(2)}) - your registration is complete.`;
@@ -82,7 +74,6 @@ export interface NotificationContent {
   email?: { subject: string; text: string };
 }
 
-/** Map a validated event to the notification row (and optional email). */
 export function buildNotificationContent(event: ConsumedEvent): NotificationContent {
   if (event.eventType === 'payment.completed') {
     const { eventId, studentId, amount, reference } = event.payload;

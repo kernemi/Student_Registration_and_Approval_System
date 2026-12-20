@@ -1,5 +1,5 @@
-// Standalone notification service entrypoint.
 import { Pool } from 'pg';
+import { resolvePgSsl } from './middleware/http.js';
 import { createApp } from './app.js';
 import { loadConfig } from './config.js';
 import { PgNotificationsRepository } from './repositories/notifications.repository.js';
@@ -11,13 +11,19 @@ import {
 import { RedisEventSubscriber } from './events/redisSubscriber.js';
 
 const config = loadConfig();
-const pool = new Pool({ connectionString: config.databaseUrl });
+const pool = new Pool({
+  connectionString: config.databaseUrl,
+  ssl: resolvePgSsl(config.databaseUrl),
+});
 const repository = new PgNotificationsRepository(pool);
 
 const processor = new NotificationProcessor(repository, {
   emailSender: new NodemailerEmailSender({
     host: config.smtpHost,
     port: config.smtpPort,
+    secure: config.smtpSecure,
+    ...(config.smtpUser ? { user: config.smtpUser } : {}),
+    ...(config.smtpPass ? { pass: config.smtpPass } : {}),
     from: config.emailFrom,
   }),
   recipientDirectory: new ConfiguredRecipientDirectory(

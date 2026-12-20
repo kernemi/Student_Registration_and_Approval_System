@@ -1,4 +1,3 @@
-// Keyed by client IP; the clock is injectable so tests are deterministic.
 import type { Request, RequestHandler } from 'express';
 
 export interface RateLimitOptions {
@@ -23,7 +22,6 @@ export function createRateLimiter(options: RateLimitOptions): RequestHandler {
   return (req, res, next) => {
     const nowMs = now();
 
-    // Opportunistic cleanup so a long-running process cannot leak memory.
     if (hits.size >= MAX_TRACKED_CLIENTS) {
       for (const [key, entry] of hits) {
         if (entry.resetAt <= nowMs) hits.delete(key);

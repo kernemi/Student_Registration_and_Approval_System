@@ -1,6 +1,5 @@
-// Express app factory. API tests inject an in-memory repository; the Redis
-// consumer lives beside the app (see index.ts and the processor tests).
 import express, { type Express } from 'express';
+import { createCorsMiddleware } from './middleware/http.js';
 import type { NotificationsRepository } from './repositories/notifications.repository.js';
 import { NotificationsService } from './services/notifications.service.js';
 import { createNotificationsController } from './controllers/notifications.controller.js';
@@ -18,6 +17,7 @@ export function createApp(deps: AppDependencies): Express {
 
   const app = express();
   app.disable('x-powered-by');
+  app.use(createCorsMiddleware());
   app.use(express.json({ limit: '100kb' }));
 
   app.get('/healthz', (_req, res) => {

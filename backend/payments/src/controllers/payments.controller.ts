@@ -1,12 +1,16 @@
 import type { Request, Response } from 'express';
 import type { PaymentsService } from '../services/payments.service.js';
 
+type RequestWithRawBody = Request & { rawBody?: Buffer };
+
 export interface PaymentsController {
   createFee(req: Request, res: Response): Promise<void>;
   createFeeInternal(req: Request, res: Response): Promise<void>;
   listMyFees(req: Request, res: Response): Promise<void>;
   checkout(req: Request, res: Response): Promise<void>;
   callback(req: Request, res: Response): Promise<void>;
+  chapaWebhook(req: Request, res: Response): Promise<void>;
+  chapaVerify(req: Request, res: Response): Promise<void>;
 }
 
 export function createPaymentsController(service: PaymentsService): PaymentsController {
@@ -31,6 +35,17 @@ export function createPaymentsController(service: PaymentsService): PaymentsCont
 
     async callback(req, res) {
       res.status(200).json(await service.callback(req.body));
+    },
+
+    async chapaWebhook(req, res) {
+      const rawBody = (req as RequestWithRawBody).rawBody;
+      const signature =
+        req.header('x-chapa-signature') ?? req.header('chapa-signature') ?? undefined;
+      res.status(200).json(await service.handleChapaWebhook(req.body, rawBody, signature));
+    },
+
+    async chapaVerify(req, res) {
+      res.status(200).json(await service.verifyChapaForStudent(req.auth!, req.query.tx_ref));
     },
   };
 }

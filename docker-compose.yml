@@ -1,6 +1,3 @@
-# UniFlow - complete stack.
-# One Compose file for the four infrastructure components, six services, the
-# static portal and the Nginx gateway. Values come from .env (see .env.example).
 name: uniflow
 
 services:
@@ -12,7 +9,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-uniflow}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./db:/docker-entrypoint-initdb.d:ro
+      - ./backend/db:/docker-entrypoint-initdb.d:ro
     ports:
       - "5432:5432"
     healthcheck:
@@ -71,8 +68,6 @@ services:
     networks:
       - uniflownet
 
-  # One-shot: uploads the placeholder objects referenced by the seeded
-  # applications.documents rows so seeded demo applications download cleanly.
   minio-seed:
     image: elestio/minio@sha256:25348a257f1ece1b192f25f6cd9854618fa86422ac87b494b5d4e629c556d4bd
     entrypoint: ["/bin/sh", "/seed-minio.sh"]
@@ -80,7 +75,7 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
     volumes:
-      - ./scripts/seed-minio.sh:/seed-minio.sh:ro
+      - ./backend/scripts/seed-minio.sh:/seed-minio.sh:ro
     depends_on:
       minio:
         condition: service_healthy
@@ -204,6 +199,7 @@ services:
       PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-mock}
       PAYMENT_SIGNING_SECRET: ${PAYMENT_SIGNING_SECRET:-dev-only-insecure-payment-secret}
       CHAPA_SECRET: ${CHAPA_SECRET:-}
+      PORTAL_BASE_URL: ${PORTAL_BASE_URL:-}
       PAYMENT_CALLBACK_URL: ${PAYMENT_CALLBACK_URL:-/api/payments/callback}
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-only-insecure-internal-key}
     ports:
@@ -227,16 +223,22 @@ services:
       context: ./notification
       dockerfile: Dockerfile
     environment:
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
       DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-uniflow}
       JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-jwt-secret}
       PORT: "3005"
       REDIS_URL: redis://redis:6379
-      SMTP_HOST: mailhog
-      SMTP_PORT: "1025"
+      SMTP_HOST: ${SMTP_HOST:-mailhog}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
       SMTP_FROM: ${SMTP_FROM:-no-reply@uniflow.local}
       NOTIFICATION_EMAILS: >-
         {"11111111-1111-4111-8111-111111111111":"student1@example.com",
-        "22222222-2222-4222-8222-222222222222":"student2@example.com"}
+        "22222222-2222-4222-8222-222222222222":"student2@example.com",
+        "44444444-4444-4444-8444-444444444444":"student3@example.com",
+        "55555555-5555-4555-8555-555555555555":"student4@example.com"}
       NOTIFICATION_EMAIL_DOMAIN: students.uniflow.local
     ports:
       - "${NOTIFICATIONS_PORT:-3005}:3005"
@@ -278,11 +280,10 @@ services:
     networks:
       - uniflownet
 
-  # ---- Portal (front/) -------------------------------------------------
   portal:
     build:
       context: .
-      dockerfile: front/Dockerfile
+      dockerfile: frontend/Dockerfile
       args:
         VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
     ports:

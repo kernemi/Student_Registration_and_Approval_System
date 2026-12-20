@@ -5,7 +5,7 @@
   "description": "UniFlow",
   "type": "module",
   "workspaces": [
-    "front",
+    "frontend",
     "backend/auth-middleware",
     "backend/auth",
     "backend/applications",
@@ -20,7 +20,7 @@
     "lint": "eslint . && npm --prefix notification run lint",
     "pretest": "npm run build -w @uniflow/auth-middleware",
     "test": "vitest run",
-    "test:front": "vitest run front",
+    "test:front": "vitest run frontend",
     "test:backend": "npm run build -w @uniflow/auth-middleware && vitest run backend",
     "test:notification": "npm --prefix notification test",
     "test:integration": "vitest run --config vitest.integration.config.ts --testTimeout=30000",

@@ -1,4 +1,3 @@
-// @uniflow/auth-middleware — shared JWT + role middleware.
 export {
   signToken,
   verifyToken,
@@ -14,4 +13,5 @@ export {
   requireRole,
   type RequireAuthOptions,
 } from './middleware.js';
+export { createCorsMiddleware, resolvePgSsl } from './http.js';
 

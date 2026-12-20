@@ -1,7 +1,5 @@
-// Express app factory. Dependencies are injected so API/property tests run
-// against an in-memory repository and a real MockProvider without PostgreSQL or
-// Redis.
 import express, { type Express } from 'express';
+import { createCorsMiddleware } from '@uniflow/auth-middleware';
 import type { PaymentsRepository } from './repositories/payments.repository.js';
 import type { PaymentProvider } from './providers/types.js';
 import { PaymentsService } from './services/payments.service.js';
@@ -15,11 +13,8 @@ export interface AppDependencies {
   payments: PaymentsRepository;
   provider: PaymentProvider;
   jwtSecret: string;
-  /** Shared secret for POST /internal/fees (approval hook). */
   internalApiKey?: string;
-  /** Injectable clock for deterministic paidAt assertions. */
   now?: () => Date;
-  /** Publishes payment.completed events (no-op when omitted). */
   eventPublisher?: PaymentEventPublisher;
   callbackUrl?: string;
 }
@@ -36,7 +31,15 @@ export function createApp(deps: AppDependencies): Express {
 
   const app = express();
   app.disable('x-powered-by');
-  app.use(express.json({ limit: '100kb' }));
+  app.use(createCorsMiddleware());
+  app.use(
+    express.json({
+      limit: '100kb',
+      verify: (req, _res, buf) => {
+        (req as { rawBody?: Buffer }).rawBody = Buffer.from(buf);
+      },
+    }),
+  );
 
   app.get('/healthz', (_req, res) => {
     res.status(200).json({ service: 'payments', status: 'ok' });
@@ -45,7 +48,6 @@ export function createApp(deps: AppDependencies): Express {
   app.use('/api/fees', createFeesRouter({ controller, jwtSecret: deps.jwtSecret }));
   app.use('/api/payments', createPaymentsRouter({ controller, jwtSecret: deps.jwtSecret }));
 
-  // Internal approval hook: no gateway route, shared secret, idempotent.
   if (deps.internalApiKey) {
     app.post(
       '/internal/fees',

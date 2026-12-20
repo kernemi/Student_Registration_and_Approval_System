@@ -1,5 +1,3 @@
-// Auth domain logic: credential verification, JWT issuance, current-user
-// resolution and logout.
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { signToken, type AuthenticatedUser } from '@uniflow/auth-middleware';
@@ -24,8 +22,6 @@ export interface LoginResult {
   user: PublicUser;
 }
 
-// A real bcrypt hash compared against when the email is unknown, so login
-// latency does not reveal whether an account exists.
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 10);
 
 function toPublicUser(user: UserRecord): PublicUser {
@@ -56,7 +52,6 @@ export class AuthService {
       throw new HttpError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect');
     }
 
-    // Clear any previous logout revocation: this login starts a new session.
     await this.users.clearRevocation(user.id);
 
     const token = signToken(
@@ -67,7 +62,6 @@ export class AuthService {
     return { token, user: toPublicUser(user) };
   }
 
-  /** Resolve the current user, rejecting deleted or revoked accounts. */
   async me(principal: AuthenticatedUser): Promise<PublicUser> {
     const user = await this.users.findById(principal.id);
     if (!user || user.revokedAt) throw unauthorized();
@@ -78,7 +72,6 @@ export class AuthService {
     await this.users.revoke(principal.id);
   }
 
-  /** Revocation-aware lookup injected into `requireAuth`. */
   async loadPrincipal(id: string): Promise<AuthenticatedUser | null> {
     const user = await this.users.findById(id);
     if (!user || user.revokedAt) return null;

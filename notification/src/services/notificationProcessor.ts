@@ -1,6 +1,3 @@
-// Event ingestion: validate -> dedup on event_id -> optional email. The
-// repository's unique event_id is the exactly-once gate, so this pipeline is
-// safe to run for duplicate Redis deliveries.
 import {
   buildNotificationContent,
   parseEvent,
@@ -38,7 +35,6 @@ export class NotificationProcessor {
     this.now = options.now ?? (() => new Date());
   }
 
-  /** Handle one raw Redis message. Never throws for bad/malformed input. */
   async ingest(channel: string, raw: string): Promise<IngestOutcome> {
     const event = parseEvent(channel, raw);
     if (!event) {
@@ -88,8 +84,6 @@ export class NotificationProcessor {
     try {
       await emailSender.send({ to, ...content.email });
     } catch (error) {
-      // The in-app notification is already durable; a mail outage must not
-      // roll it back or crash the consumer.
       this.logger.warn(
         `[notifications] email for event ${content.eventId} failed: ${(error as Error).message}`,
       );

@@ -1,5 +1,5 @@
-// @uniflow/payments — service entrypoint.
 import { Pool } from 'pg';
+import { resolvePgSsl } from '@uniflow/auth-middleware';
 import { createApp } from './app.js';
 import { loadConfig } from './config.js';
 import { PgPaymentsRepository } from './repositories/payments.repository.js';
@@ -7,7 +7,10 @@ import { createPaymentProvider } from './providers/index.js';
 import { RedisPaymentEventPublisher } from './events/redisEventPublisher.js';
 
 const config = loadConfig();
-const pool = new Pool({ connectionString: config.databaseUrl });
+const pool = new Pool({
+  connectionString: config.databaseUrl,
+  ssl: resolvePgSsl(config.databaseUrl),
+});
 const provider = createPaymentProvider(config);
 const eventPublisher = new RedisPaymentEventPublisher(config.redisUrl, 'payment.completed');
 

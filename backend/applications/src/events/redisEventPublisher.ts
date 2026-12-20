@@ -1,5 +1,3 @@
-// Redis Pub/Sub publisher for application.reviewed. Publishes JSON on the
-// channel named by the Application service configuration.
 import { createClient } from 'redis';
 import type { ApplicationReviewedEvent, EventPublisher } from './applicationReviewedEvent.js';
 

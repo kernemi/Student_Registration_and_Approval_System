@@ -28,7 +28,6 @@ export function createDocumentsRouter(options: DocumentsRouterOptions): Router {
     asyncHandler(controller.upload),
   );
 
-  // Owner or registrar may list/download; the service enforces ownership.
   router.get('/', asyncHandler(controller.list));
   router.get('/:id', asyncHandler(controller.download));
 

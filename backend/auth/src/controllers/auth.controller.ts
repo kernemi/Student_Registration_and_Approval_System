@@ -25,7 +25,6 @@ export function createAuthController(service: AuthService): AuthController {
       res.status(204).end();
     },
 
-    // Registrar-only endpoint used by role-guard checks.
     registrarPing(_req, res) {
       res.status(200).json({ ok: true, scope: 'registrar' });
     },

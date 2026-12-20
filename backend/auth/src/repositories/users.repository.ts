@@ -1,5 +1,3 @@
-// Data access for `auth.users`. The interface keeps the service layer free of
-// PostgreSQL so it can be unit-tested with an in-memory implementation.
 import type { Pool } from 'pg';
 import type { Role } from '@uniflow/auth-middleware';
 
@@ -15,9 +13,7 @@ export interface UserRecord {
 export interface UsersRepository {
   findByEmail(email: string): Promise<UserRecord | null>;
   findById(id: string): Promise<UserRecord | null>;
-  /** Called on successful login: a fresh session clears any previous revocation. */
   clearRevocation(id: string): Promise<void>;
-  /** Called on logout: invalidates every token issued for this user. */
   revoke(id: string): Promise<void>;
 }
 

@@ -1,6 +1,3 @@
-// Environment configuration for the Payment service. Secrets come from the
-// environment only; production refuses to start without a
-// JWT secret or a payment signing secret.
 import type { ProviderName } from './providers/types.js';
 
 export interface AppConfig {
@@ -11,11 +8,8 @@ export interface AppConfig {
   provider: ProviderName;
   signingSecret: string;
   chapaSecret: string;
-  /** Portal origin used to build the mock sandbox URL; empty = relative. */
   portalBaseUrl: string;
-  /** Provider-facing callback URL (informational for the mock adapter). */
   callbackUrl: string;
-  /** Shared secret for the Applications approval hook (internal API). */
   internalApiKey: string;
 }
 

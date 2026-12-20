@@ -1,9 +1,8 @@
-// Environment configuration. Secrets come from the environment only;
-// production refuses to start without a JWT secret.
 export interface MinioConfig {
   endPoint: string;
   port: number;
   useSSL: boolean;
+  region?: string;
   accessKey: string;
   secretKey: string;
   bucket: string;
@@ -25,7 +24,6 @@ function positiveInt(value: string | undefined, fallback: number, name: string):
   return parsed;
 }
 
-/** Accept `http://host:9000`, `https://host`, or a bare `host:9000`. */
 export function parseEndpoint(raw: string): { endPoint: string; port: number; useSSL: boolean } {
   const withScheme = /^[a-z]+:\/\//i.test(raw) ? raw : `http://${raw}`;
   const url = new URL(withScheme);
@@ -43,6 +41,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   }
 
   const endpoint = parseEndpoint(env.S3_ENDPOINT?.trim() || 'http://localhost:9000');
+  const region = env.S3_REGION?.trim() || (endpoint.useSSL ? 'auto' : undefined);
 
   return {
     databaseUrl:
@@ -51,6 +50,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     port: positiveInt(env.PORT, 3003, 'PORT'),
     minio: {
       ...endpoint,
+      ...(region ? { region } : {}),
       accessKey:
         env.S3_ACCESS_KEY?.trim() || env.MINIO_ROOT_USER?.trim() || 'minioadmin',
       secretKey:

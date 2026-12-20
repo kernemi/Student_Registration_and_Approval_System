@@ -1,6 +1,3 @@
-// Data access for the Payment service. The service owns the `payments` schema:
-// fees are created pending on approval and flipped to paid exactly once when a
-// callback verifies; `payments.reference` is the unique idempotency key.
 import type { Pool } from 'pg';
 import type { ProviderName } from '../providers/types.js';
 
@@ -43,7 +40,6 @@ export interface CreatePaymentData {
 export interface CompletePaymentResult {
   fee: FeeRecord;
   payment: PaymentRecord;
-  /** True when another callback already verified this reference. */
   alreadyCompleted: boolean;
 }
 
@@ -62,7 +58,6 @@ export interface PaymentsRepository {
   createPayment(data: CreatePaymentData): Promise<PaymentRecord>;
   findPaymentByReference(reference: string): Promise<PaymentRecord | null>;
   markPaymentRejected(reference: string): Promise<PaymentRecord | null>;
-  /** Atomically verify a payment and mark its fee paid. */
   completePayment(reference: string, paidAt: Date): Promise<CompletePaymentResult | null>;
 }
 
@@ -215,8 +210,6 @@ export class PgPaymentsRepository implements PaymentsRepository {
 
       const payment = toPayment(existing);
 
-      // Another callback already verified this reference: return the stored
-      // result without side effects.
       if (payment.status === 'verified') {
         const feeResult = await client.query<FeeRow>(
           `SELECT ${FEE_COLUMNS} FROM payments.fees WHERE id = $1`,

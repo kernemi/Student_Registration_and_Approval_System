@@ -1,18 +1,13 @@
-// JWT primitives shared by the Auth service (issuer) and every service that
-// verifies tokens. Keeping sign/verify in one place means the claim shape and
-// the verification rules can never drift apart.
 import jwt from 'jsonwebtoken';
 
 export type Role = 'student' | 'registrar';
 
-/** Claims carried inside the JWT. `sub` is the user's uuid. */
 export interface TokenClaims {
   sub: string;
   role: Role;
   name?: string;
 }
 
-/** The authenticated principal attached to a request by `requireAuth`. */
 export interface AuthenticatedUser {
   id: string;
   role: Role;
@@ -21,7 +16,6 @@ export interface AuthenticatedUser {
 
 export interface SignTokenOptions {
   secret: string;
-  /** Defaults to 8h. */
   expiresIn?: string | number;
 }
 
@@ -48,10 +42,6 @@ export function signToken(user: AuthenticatedUser, options: SignTokenOptions): s
   });
 }
 
-/**
- * Verify a token's signature, algorithm and expiry, then narrow the payload to
- * `TokenClaims`. Throws `TokenError` for anything that is not a valid token.
- */
 export function verifyToken(token: string, secret: string): TokenClaims {
   let decoded: string | jwt.JwtPayload;
   try {

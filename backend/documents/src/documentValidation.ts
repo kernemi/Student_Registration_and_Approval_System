@@ -32,7 +32,6 @@ export interface FileInput {
   buffer: Buffer;
   filename: string;
   mimeType: string;
-  /** Defaults to `buffer.length`; tests may pass a declared size explicitly. */
   size?: number;
 }
 
@@ -40,7 +39,6 @@ export type ValidationResult =
   | { ok: true; fileType: FileType }
   | { ok: false; code: string; reason: string };
 
-/** True when the buffer starts with one of the accepted magic signatures. */
 export function detectMagicType(buffer: Buffer): FileType | null {
   if (buffer.length >= 5 && buffer.subarray(0, 5).toString('latin1') === '%PDF-') {
     return 'pdf';
@@ -64,11 +62,6 @@ export function detectMagicType(buffer: Buffer): FileType | null {
   return null;
 }
 
-/**
- * Validate MIME type, extension, magic bytes and size. The declared MIME and
- * extension must both identify a supported type and must agree with each other
- * and with the bytes, so renaming an executable to `.pdf` is still rejected.
- */
 export function validateDocument(input: FileInput): ValidationResult {
   const size = input.size ?? input.buffer.length;
 

@@ -1,11 +1,14 @@
-// @uniflow/reports — service entrypoint.
 import { Pool } from 'pg';
+import { resolvePgSsl } from '@uniflow/auth-middleware';
 import { createApp } from './app.js';
 import { loadConfig } from './config.js';
 import { PgReportsRepository } from './repositories/reports.repository.js';
 
 const config = loadConfig();
-const pool = new Pool({ connectionString: config.databaseUrl });
+const pool = new Pool({
+  connectionString: config.databaseUrl,
+  ssl: resolvePgSsl(config.databaseUrl),
+});
 
 export const app = createApp({
   reports: new PgReportsRepository(pool, config.reportRole),

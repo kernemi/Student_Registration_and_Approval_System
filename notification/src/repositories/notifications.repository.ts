@@ -1,6 +1,3 @@
-// Data access for the Notification service. `event_id` is UNIQUE, so an
-// INSERT ... ON CONFLICT DO NOTHING is the exactly-once gate for redelivered
-// events.
 import type { Pool } from 'pg';
 
 export type EventType = 'payment.completed' | 'application.reviewed';
@@ -24,7 +21,6 @@ export interface CreateNotificationData {
 }
 
 export interface NotificationsRepository {
-  /** Returns null when `event_id` was already stored (dedup). */
   create(data: CreateNotificationData): Promise<NotificationRecord | null>;
   listByUser(userId: string): Promise<NotificationRecord[]>;
   findById(id: string): Promise<NotificationRecord | null>;

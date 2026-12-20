@@ -1,6 +1,3 @@
-// MinIO object storage behind a small interface so API tests can use an
-// in-memory implementation. Keys are derived from application id + content
-// hash by the service; this module only moves bytes.
 import { Client } from 'minio';
 import type { Readable } from 'node:stream';
 
@@ -27,6 +24,7 @@ export interface MinioOptions {
   endPoint: string;
   port: number;
   useSSL: boolean;
+  region?: string;
   accessKey: string;
   secretKey: string;
   bucket: string;
@@ -45,6 +43,7 @@ export class MinioDocumentStorage implements DocumentStorage {
       endPoint: options.endPoint,
       port: options.port,
       useSSL: options.useSSL,
+      ...(options.region ? { region: options.region } : {}),
       accessKey: options.accessKey,
       secretKey: options.secretKey,
     });

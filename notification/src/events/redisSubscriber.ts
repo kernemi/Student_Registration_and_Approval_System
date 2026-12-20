@@ -1,6 +1,3 @@
-// Redis subscriber for the two event channels. Each message is handed to the
-// processor, which validates and dedups it; subscriber errors are logged so a
-// transient broker issue cannot crash the HTTP service.
 import { createClient } from 'redis';
 
 type RedisClient = ReturnType<typeof createClient>;

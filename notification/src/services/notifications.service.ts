@@ -1,4 +1,3 @@
-// Notification list/mark-read rules.
 import { z } from 'zod';
 import type { AuthenticatedUser } from '../middleware/auth.js';
 import { forbidden, notFound } from '../lib/httpError.js';
@@ -9,7 +8,6 @@ import type {
 
 const markReadSchema = z.object({ read: z.literal(true) });
 
-/** Snake_case representation from contracts/openapi/openapi.yaml. */
 export interface NotificationView {
   id: string;
   user_id: string;
@@ -35,13 +33,11 @@ export function toNotificationView(record: NotificationRecord): NotificationView
 export class NotificationsService {
   constructor(private readonly notifications: NotificationsRepository) {}
 
-  /** Own notifications, newest first. */
   async list(principal: AuthenticatedUser): Promise<NotificationView[]> {
     const records = await this.notifications.listByUser(principal.id);
     return records.map(toNotificationView);
   }
 
-  /** Mark one of the caller's notifications read. */
   async markRead(
     principal: AuthenticatedUser,
     id: string,

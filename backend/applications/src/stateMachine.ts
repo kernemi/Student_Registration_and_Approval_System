@@ -1,6 +1,3 @@
-// The application status state machine. This module is pure:
-// it has no database, network, clock or environment access. Controllers
-// consult it and persist the result.
 
 export const STATUSES = [
   'DRAFT',
@@ -27,7 +24,6 @@ export const EVENTS = [
 
 export type Event = (typeof EVENTS)[number];
 
-/** The actor performing an event. `system` is internal code, never an HTTP user. */
 export type MachineRole = 'student' | 'registrar' | 'system';
 
 export interface TransitionRow {
@@ -41,7 +37,6 @@ export type Decision =
   | { allowed: true; from: Status; event: Event; role: MachineRole; to: Status }
   | { allowed: false; from: Status; event: Event; role: MachineRole; reason: string };
 
-/** All legal application lifecycle transitions. */
 export const TRANSITION_TABLE: readonly TransitionRow[] = [
   { from: 'DRAFT', event: 'submit', role: 'student', to: 'SUBMITTED' },
   { from: 'RETURNED', event: 'submit', role: 'student', to: 'SUBMITTED' },
@@ -61,11 +56,6 @@ function pairKey(from: Status, event: Event): string {
   return `${from}:${event}`;
 }
 
-/**
- * Decide whether `role` may perform `event` on an application in `from`.
- * Every pair outside the transition table is rejected with a reason, including
- * a correct pair attempted by the wrong role.
- */
 export function canTransition(from: Status, event: Event, role: MachineRole): Decision {
   const row = ROW_BY_PAIR.get(pairKey(from, event));
 
@@ -102,22 +92,12 @@ export class IllegalTransitionError extends Error {
   }
 }
 
-/**
- * Role-agnostic target lookup for the transition table. Use this only when the
- * role has already been established (for example an internal system event);
- * HTTP routes should call `canTransition`.
- */
 export function transition(from: Status, event: Event): Status {
   const row = ROW_BY_PAIR.get(pairKey(from, event));
   if (!row) throw new IllegalTransitionError(from, event);
   return row.to;
 }
 
-/**
- * Students may edit only DRAFT or RETURNED applications. Editing is not a
- * status transition, so it has its own predicate here to keep all lifecycle
- * rules in one pure module.
- */
 export function canEdit(status: Status): boolean {
   return status === 'DRAFT' || status === 'RETURNED';
 }

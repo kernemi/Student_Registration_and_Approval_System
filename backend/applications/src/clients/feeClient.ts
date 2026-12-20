@@ -6,7 +6,6 @@ export interface FeeCreateInput {
 }
 
 export interface FeeCreateClient {
-  /** Idempotent: an existing fee for the application is returned, not duplicated. */
   createFee(input: FeeCreateInput): Promise<{ id: string }>;
 }
 

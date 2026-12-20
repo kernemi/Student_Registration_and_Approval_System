@@ -1,5 +1,3 @@
-// Redis Pub/Sub subscriber for payment.completed. Errors are logged so a
-// transient broker or handler failure cannot crash the API service.
 import { createClient } from 'redis';
 
 type RedisClient = ReturnType<typeof createClient>;

@@ -1,4 +1,3 @@
-// Error type mapped to the shared error contract by the central error handler.
 export class HttpError extends Error {
   constructor(
     public readonly status: number,
