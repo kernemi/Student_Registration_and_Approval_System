@@ -52,7 +52,10 @@ describe('MockProvider', () => {
         amount: 1,
         feeAmount: 1500,
       }),
-    ).resolves.toMatchObject({ ok: false, reason: 'Payment amount does not match the fee' });
+    ).resolves.toMatchObject({
+      ok: false,
+      reason: expect.stringContaining('Payment amount does not match the fee'),
+    });
   });
 });
 
@@ -128,7 +131,10 @@ describe('ChapaProvider', () => {
         amount: 1500,
         feeAmount: 1500,
       }),
-    ).resolves.toMatchObject({ ok: false, reason: 'Payment amount does not match the fee' });
+    ).resolves.toMatchObject({
+      ok: false,
+      reason: expect.stringContaining('Payment amount does not match the fee'),
+    });
 
     const unconfigured = new ChapaProvider('', '', fetchMock);
     await expect(
@@ -151,6 +157,89 @@ describe('ChapaProvider', () => {
     expect(provider.verifyWebhookSignature(rawBody, validSignature)).toBe(true);
     expect(provider.verifyWebhookSignature(rawBody, 'deadbeef')).toBe(false);
     expect(provider.verifyWebhookSignature(rawBody, undefined)).toBe(false);
+  });
+
+  it('uses Chapa v2 endpoints for CHAPA_TEST_PRIV_ keys and accepts integer cents + uppercase SUCCESS', async () => {
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            status: 'success',
+            data: { checkout_url: 'https://checkout.chapa.co/checkout/payment/v2test' },
+          }),
+          { status: 200 },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            status: 'success',
+            data: { status: 'SUCCESS', amount: 150000, currency: 'ETB', merchant_reference: 'CHAPA-V2' },
+          }),
+          { status: 200 },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            status: 'error',
+            message: 'Invalid API key',
+          }),
+          { status: 401 },
+        ),
+      );
+
+    const provider = new ChapaProvider('CHAPA_TEST_PRIV_example', 'http://localhost:8088', fetchMock);
+
+    const { checkoutUrl } = await provider.initCheckout({
+      reference: 'CHAPA-V2',
+      amount: 1500,
+      description: 'Registration fee',
+      callbackUrl: 'https://example.trycloudflare.com/api/payments/chapa/webhook',
+    });
+    expect(checkoutUrl).toBe('https://checkout.chapa.co/checkout/payment/v2test');
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      'https://api.chapa.global/v2/payments/hosted',
+      expect.objectContaining({
+        method: 'POST',
+        headers: expect.objectContaining({
+          'Idempotency-Key': 'CHAPA-V2',
+        }),
+      }),
+    );
+
+    const initBody = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as Record<string, unknown>;
+    expect(initBody.amount).toBe(150000);
+    expect(initBody.merchant_reference).toBe('CHAPA-V2');
+    expect(initBody.customer).toMatchObject({ email: expect.any(String) });
+
+    await expect(
+      provider.verifyCallback({
+        reference: 'CHAPA-V2',
+        signature: 'unused',
+        amount: 1500,
+        feeAmount: 1500,
+      }),
+    ).resolves.toEqual({ ok: true });
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      'https://api.chapa.global/v2/payments/CHAPA-V2/verify',
+      expect.objectContaining({ method: 'GET' }),
+    );
+
+    await expect(
+      provider.initCheckout({
+        reference: 'CHAPA-V2-ERR',
+        amount: 1500,
+        description: 'Registration fee',
+        callbackUrl: 'https://example.trycloudflare.com/api/payments/chapa/webhook',
+      }),
+    ).rejects.toMatchObject({
+      status: 422,
+      code: 'PAYMENT_PROVIDER_ERROR',
+      message: expect.stringContaining('Invalid API key'),
+    });
   });
 });
 

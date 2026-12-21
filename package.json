@@ -28,8 +28,7 @@
     "prebuild": "npm run build -w @uniflow/auth-middleware",
     "build": "npm run build --workspaces --if-present && npm --prefix notification run build",
     "build:front": "npm run build -w @uniflow/front",
-    "build:backend": "npm run build -w @uniflow/auth-middleware && npm run build -w @uniflow/auth && npm run build -w @uniflow/applications && npm run build -w @uniflow/documents && npm run build -w @uniflow/payments && npm run build -w @uniflow/reports",
-    "format": "prettier --write \"**/*.{ts,tsx,json,md,yml,yaml}\""
+    "build:backend": "npm run build -w @uniflow/auth-middleware && npm run build -w @uniflow/auth && npm run build -w @uniflow/applications && npm run build -w @uniflow/documents && npm run build -w @uniflow/payments && npm run build -w @uniflow/reports"
   },
   "devDependencies": {
     "@eslint/js": "^9.14.0",

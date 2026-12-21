@@ -33,6 +33,12 @@ export function createPaymentsRouter(options: PaymentsRouterOptions): Router {
     asyncHandler(controller.chapaVerify),
   );
 
+  router.get(
+    '/fees/:feeId/receipt',
+    requireAuth({ secret: jwtSecret }),
+    asyncHandler(controller.getFeeReceipt),
+  );
+
   router.post(
     '/checkout',
     requireAuth({ secret: jwtSecret }),

@@ -11,6 +11,7 @@ export interface PaymentsController {
   callback(req: Request, res: Response): Promise<void>;
   chapaWebhook(req: Request, res: Response): Promise<void>;
   chapaVerify(req: Request, res: Response): Promise<void>;
+  getFeeReceipt(req: Request, res: Response): Promise<void>;
 }
 
 export function createPaymentsController(service: PaymentsService): PaymentsController {
@@ -46,6 +47,10 @@ export function createPaymentsController(service: PaymentsService): PaymentsCont
 
     async chapaVerify(req, res) {
       res.status(200).json(await service.verifyChapaForStudent(req.auth!, req.query.tx_ref));
+    },
+
+    async getFeeReceipt(req, res) {
+      res.status(200).json(await service.getFeeReceipt(req.auth!, req.params.feeId ?? ''));
     },
   };
 }

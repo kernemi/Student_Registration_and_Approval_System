@@ -20,6 +20,21 @@ export interface PaymentResult {
   ok: boolean;
   reference: string;
   reason?: string;
+  chapaReference?: string;
+}
+
+export interface FeeReceipt {
+  feeId: string;
+  applicationId: string;
+  description: string;
+  amount: number;
+  status: FeeStatus;
+  reference: string | null;
+  provider: string | null;
+  paidAt: string | null;
+  chapaReference?: string;
+  paymentMethod?: string;
+  processorReference?: string;
 }
 
 export function listMyFees(): Promise<Fee[]> {
@@ -42,6 +57,10 @@ export function verifyChapaPayment(txRef: string): Promise<PaymentResult> {
   return api.get<PaymentResult>(
     `/api/payments/chapa/verify?tx_ref=${encodeURIComponent(txRef)}`,
   );
+}
+
+export function getFeeReceipt(feeId: string): Promise<FeeReceipt> {
+  return api.get<FeeReceipt>(`/api/payments/fees/${encodeURIComponent(feeId)}/receipt`);
 }
 
 export function formatMoney(amount: number): string {

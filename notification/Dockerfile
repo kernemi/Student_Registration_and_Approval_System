@@ -1,5 +1,5 @@
 # Standalone multi-stage build for the Notification microservice.
-# Build context is `./notification` — zero dependency on `backend/` or `front/`.
+# Build context is `./notification` — zero dependency on `backend/` or `frontend/`.
 FROM node:20-alpine AS build
 WORKDIR /app
 

@@ -36,7 +36,11 @@ export function AppShell() {
       await logout();
     } finally {
       setSigningOut(false);
-      navigate('/login', { replace: true });
+      if (typeof window !== 'undefined' && import.meta.env.MODE !== 'test') {
+        window.location.replace('/login');
+      } else {
+        navigate('/login', { replace: true });
+      }
     }
   };
 

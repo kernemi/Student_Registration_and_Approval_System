@@ -57,6 +57,7 @@ export interface PaymentsRepository {
   listFeesByStudent(studentId: string): Promise<FeeRecord[]>;
   createPayment(data: CreatePaymentData): Promise<PaymentRecord>;
   findPaymentByReference(reference: string): Promise<PaymentRecord | null>;
+  findVerifiedPaymentByFeeId(feeId: string): Promise<PaymentRecord | null>;
   markPaymentRejected(reference: string): Promise<PaymentRecord | null>;
   completePayment(reference: string, paidAt: Date): Promise<CompletePaymentResult | null>;
 }
@@ -173,6 +174,17 @@ export class PgPaymentsRepository implements PaymentsRepository {
     const { rows } = await this.pool.query<PaymentRow>(
       `SELECT ${PAYMENT_COLUMNS} FROM payments.payments WHERE reference = $1`,
       [reference],
+    );
+    return rows[0] ? toPayment(rows[0]) : null;
+  }
+
+  async findVerifiedPaymentByFeeId(feeId: string): Promise<PaymentRecord | null> {
+    const { rows } = await this.pool.query<PaymentRow>(
+      `SELECT ${PAYMENT_COLUMNS} FROM payments.payments
+       WHERE fee_id = $1 AND status = 'verified'
+       ORDER BY paid_at DESC NULLS LAST
+       LIMIT 1`,
+      [feeId],
     );
     return rows[0] ? toPayment(rows[0]) : null;
   }

@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { AuthenticatedUser } from '@uniflow/auth-middleware';
 import { badRequest, conflict, forbidden, notFound } from '../lib/httpError.js';
@@ -61,6 +61,21 @@ export interface PaymentResult {
   ok: boolean;
   reference: string;
   reason?: string;
+  chapaReference?: string;
+}
+
+export interface FeeReceiptView {
+  feeId: string;
+  applicationId: string;
+  description: string;
+  amount: number;
+  status: FeeRecord['status'];
+  reference: string | null;
+  provider: string | null;
+  paidAt: string | null;
+  chapaReference?: string;
+  paymentMethod?: string;
+  processorReference?: string;
 }
 
 export function toFeeView(fee: FeeRecord): FeeView {
@@ -148,7 +163,10 @@ export class PaymentsService {
       throw conflict('FEE_ALREADY_PAID', 'This fee has already been paid');
     }
 
-    const reference = `${this.provider.name.toUpperCase()}-${randomUUID()}`;
+    const reference =
+      this.provider.name === 'chapa'
+        ? `CHAPA-${randomBytes(7).toString('hex').toUpperCase()}`
+        : `${this.provider.name.toUpperCase()}-${randomUUID()}`;
     const { checkoutUrl } = await this.provider.initCheckout({
       reference,
       amount: fee.amount,
@@ -245,6 +263,50 @@ export class PaymentsService {
     return this.verifyByReference(reference, 'chapa-verify');
   }
 
+  async getFeeReceipt(principal: AuthenticatedUser, feeId: string): Promise<FeeReceiptView> {
+    const parsedId = z.string().uuid().parse(feeId);
+    const fee = await this.payments.findFeeById(parsedId);
+    if (!fee) throw notFound('Fee not found');
+    if (principal.role !== 'registrar' && fee.studentId !== principal.id) {
+      throw forbidden();
+    }
+    if (fee.status !== 'paid') {
+      throw badRequest('FEE_NOT_PAID', 'Receipt is only available for paid fees');
+    }
+
+    const payment = await this.payments.findVerifiedPaymentByFeeId(fee.id);
+    const receipt: FeeReceiptView = {
+      feeId: fee.id,
+      applicationId: fee.applicationId,
+      description: fee.description,
+      amount: fee.amount,
+      status: fee.status,
+      reference: payment?.reference ?? null,
+      provider: payment?.provider ?? null,
+      paidAt: payment?.paidAt ? payment.paidAt.toISOString() : null,
+    };
+
+    if (payment?.provider === 'chapa' && this.provider instanceof ChapaProvider) {
+      try {
+        const verified = await this.provider.verifyCallback({
+          reference: payment.reference,
+          signature: 'chapa-receipt',
+          amount: fee.amount,
+          feeAmount: fee.amount,
+        });
+        if (verified.ok) {
+          if (verified.chapaReference) receipt.chapaReference = verified.chapaReference;
+          if (verified.paymentMethod) receipt.paymentMethod = verified.paymentMethod;
+          if (verified.processorReference) receipt.processorReference = verified.processorReference;
+        }
+      } catch {
+        // Return local receipt data even if Chapa verify API is temporarily unreachable.
+      }
+    }
+
+    return receipt;
+  }
+
   private async verifyByReference(reference: string, signature: string): Promise<PaymentResult> {
     const payment = await this.payments.findPaymentByReference(reference);
     if (!payment) {
@@ -255,16 +317,20 @@ export class PaymentsService {
       throw badRequest('UNKNOWN_REFERENCE', 'The fee for this payment no longer exists');
     }
 
-    if (payment.status === 'verified') {
-      return { ok: true, reference: payment.reference };
-    }
-
     const verification = await this.provider.verifyCallback({
       reference,
       signature,
       amount: fee.amount,
       feeAmount: fee.amount,
     });
+
+    if (payment.status === 'verified') {
+      return {
+        ok: true,
+        reference: payment.reference,
+        ...(verification.chapaReference ? { chapaReference: verification.chapaReference } : {}),
+      };
+    }
 
     if (!verification.ok) {
       throw badRequest(
@@ -273,7 +339,11 @@ export class PaymentsService {
       );
     }
 
-    return this.finalizeVerifiedPayment(payment, fee);
+    const result = await this.finalizeVerifiedPayment(payment, fee);
+    return {
+      ...result,
+      ...(verification.chapaReference ? { chapaReference: verification.chapaReference } : {}),
+    };
   }
 
   private async finalizeVerifiedPayment(

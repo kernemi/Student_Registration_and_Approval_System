@@ -17,6 +17,9 @@ export interface CallbackVerificationInput {
 export interface CallbackVerificationResult {
   ok: boolean;
   reason?: string;
+  chapaReference?: string;
+  paymentMethod?: string;
+  processorReference?: string;
 }
 
 export interface PaymentProvider {

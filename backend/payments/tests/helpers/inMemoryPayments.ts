@@ -124,6 +124,13 @@ export class InMemoryPaymentsRepository implements PaymentsRepository {
     return this.payments.get(reference) ?? null;
   }
 
+  async findVerifiedPaymentByFeeId(feeId: string): Promise<PaymentRecord | null> {
+    const verified = [...this.payments.values()]
+      .filter((payment) => payment.feeId === feeId && payment.status === 'verified')
+      .sort((a, b) => (b.paidAt?.getTime() ?? 0) - (a.paidAt?.getTime() ?? 0));
+    return verified[0] ?? null;
+  }
+
   async markPaymentRejected(reference: string): Promise<PaymentRecord | null> {
     const payment = this.payments.get(reference);
     if (!payment || payment.status !== 'initiated') return null;

@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  TOKEN_KEY,
   apiRequest,
   clearStoredToken,
   getStoredToken,
@@ -85,6 +86,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  useEffect(() => {
+    const clearIfLoggedOut = () => {
+      if (!getStoredToken()) {
+        setUser(null);
+        setStatus('anonymous');
+        if (window.location.pathname !== '/login' && window.location.pathname !== '/') {
+          window.location.replace('/login');
+        }
+      }
+    };
+
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) clearIfLoggedOut();
+    };
+
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === TOKEN_KEY && !event.newValue) {
+        clearIfLoggedOut();
+      }
+    };
+
+    window.addEventListener('pageshow', onPageShow);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
+
   const login = useCallback(async (email: string, password: string): Promise<AuthUser> => {
     const result = await apiRequest<LoginResponse>('/api/auth/login', {
       method: 'POST',
@@ -104,6 +134,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Clear the local session even if the Auth service is unavailable.
     } finally {
       clearStoredToken();
+      try {
+        window.sessionStorage.clear();
+      } catch {
+        // Ignore storage restrictions.
+      }
       setUser(null);
       setStatus('anonymous');
     }
