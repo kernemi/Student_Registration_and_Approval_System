@@ -73,15 +73,13 @@ services:
         value: "true"
       - key: JWT_SECRET
         sync: false
-      - key: S3_ENDPOINT
+      - key: STORAGE_PROVIDER
+        value: supabase
+      - key: SUPABASE_URL
         sync: false
-      - key: S3_REGION
-        value: auto
-      - key: S3_ACCESS_KEY
+      - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
-      - key: S3_SECRET
-        sync: false
-      - key: MINIO_BUCKET
+      - key: SUPABASE_STORAGE_BUCKET
         value: documents
       - key: CORS_ORIGIN
         sync: false
@@ -165,7 +163,7 @@ services:
       - key: REDIS_URL
         sync: false
       - key: SMTP_HOST
-        sync: false
+        value: smtp-relay.brevo.com
       - key: SMTP_PORT
         value: "587"
       - key: SMTP_SECURE

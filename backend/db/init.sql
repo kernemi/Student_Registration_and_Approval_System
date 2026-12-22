@@ -33,6 +33,7 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'report_reader') THEN
     CREATE ROLE report_reader NOLOGIN;
   END IF;
+  EXECUTE format('GRANT report_reader TO %I', current_user);
 END
 $$;
 
