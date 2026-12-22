@@ -11,7 +11,7 @@ export default defineConfig({
       '**/dist/**',
       '**/coverage/**',
       // Standalone microservice — run `cd notification && npm test`.
-      'notification/**',
+      'backend/notification/**',
       // Integration tests need a running compose stack; use
       // `npm run test:integration` with its own config.
       '**/tests/integration/**',

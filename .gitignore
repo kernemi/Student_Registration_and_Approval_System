@@ -6,5 +6,5 @@ coverage/
 *.log
 .DS_Store
 .vite/
-notification/package-lock.json
+backend/notification/package-lock.json
 .neon
