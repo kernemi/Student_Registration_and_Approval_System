@@ -152,7 +152,7 @@ describe('Contract: payment.completed consumer schema matches AsyncAPI', () => {
   it('has the same required fields and no extras', () => {
     const contract = parseYaml(
       readFileSync(
-        new URL('../../../contracts/asyncapi/payment.completed.yaml', import.meta.url),
+        new URL('../../contracts/asyncapi/payment.completed.yaml', import.meta.url),
         'utf8',
       ),
     ) as {

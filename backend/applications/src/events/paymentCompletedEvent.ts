@@ -1,5 +1,3 @@
-// Consumer-side payment.completed payload (contracts/asyncapi/payment.completed.yaml).
-// The contract test reads the YAML and asserts the keys stay in sync; a payload
 import { z } from 'zod';
 
 export const paymentCompletedSchema = z
@@ -16,10 +14,6 @@ export const paymentCompletedSchema = z
 
 export type PaymentCompletedPayload = z.infer<typeof paymentCompletedSchema>;
 
-/**
- * Parse a raw `payment.completed` message. Returns null for another channel or
- * an out-of-contract payload; the consumer logs and discards it.
- */
 export function parsePaymentCompleted(
   channel: string,
   raw: string,

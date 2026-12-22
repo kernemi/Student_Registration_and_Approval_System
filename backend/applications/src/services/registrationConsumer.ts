@@ -15,7 +15,6 @@ export class RegistrationConsumer {
     private readonly logger: ConsumerLogger = console,
   ) { }
 
-  /** Handle one raw Redis message. Never throws for bad input or a mismatch. */
   async ingest(channel: string, raw: string): Promise<RegistrationOutcome> {
     const event = parsePaymentCompleted(channel, raw);
     if (!event) {

@@ -1,5 +1,3 @@
-// Environment configuration for the Notification service. Every secret comes
-// from the environment; production refuses to start without a JWT secret.
 export interface AppConfig {
   databaseUrl: string;
   jwtSecret: string;
@@ -7,10 +5,11 @@ export interface AppConfig {
   redisUrl: string;
   smtpHost: string;
   smtpPort: number;
+  smtpSecure: boolean;
+  smtpUser?: string;
+  smtpPass?: string;
   emailFrom: string;
-  /** Synthetic studentId -> email mapping for the MailHog demo. */
   emailDirectory: Record<string, string>;
-  /** Domain used when an event's student is not in the mapping. */
   emailFallbackDomain: string;
 }
 
@@ -51,6 +50,17 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     throw new Error('JWT_SECRET must be set in production');
   }
 
+  const smtpPort = positiveInt(env.SMTP_PORT, 1025, 'SMTP_PORT');
+  const smtpSecureRaw = env.SMTP_SECURE?.trim().toLowerCase();
+  const smtpSecure =
+    smtpSecureRaw === 'true' || smtpSecureRaw === '1'
+      ? true
+      : smtpSecureRaw === 'false' || smtpSecureRaw === '0'
+        ? false
+        : smtpPort === 465;
+  const smtpUser = env.SMTP_USER?.trim() || undefined;
+  const smtpPass = env.SMTP_PASS?.trim() || undefined;
+
   return {
     databaseUrl:
       env.DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5432/uniflow',
@@ -58,7 +68,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     port: positiveInt(env.PORT, 3005, 'PORT'),
     redisUrl: env.REDIS_URL?.trim() || 'redis://localhost:6379',
     smtpHost: env.SMTP_HOST?.trim() || 'localhost',
-    smtpPort: positiveInt(env.SMTP_PORT, 1025, 'SMTP_PORT'),
+    smtpPort,
+    smtpSecure,
+    ...(smtpUser ? { smtpUser } : {}),
+    ...(smtpPass ? { smtpPass } : {}),
     emailFrom: env.SMTP_FROM?.trim() || 'no-reply@uniflow.local',
     emailDirectory: parseEmailDirectory(env.NOTIFICATION_EMAILS),
     emailFallbackDomain: env.NOTIFICATION_EMAIL_DOMAIN?.trim() || 'students.uniflow.local',

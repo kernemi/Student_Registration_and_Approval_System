@@ -1,6 +1,3 @@
-// Shared-secret guard for service-to-service endpoints. These routes are not
-// proxied by the gateway and never accept a user JWT; the Applications approval
-// hook sends INTERNAL_API_KEY in X-Internal-API-Key.
 import { timingSafeEqual } from 'node:crypto';
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
 

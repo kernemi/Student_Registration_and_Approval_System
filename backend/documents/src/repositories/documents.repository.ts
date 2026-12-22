@@ -1,7 +1,3 @@
-// Data access for the documents service. The document rows live in
-// `applications.documents`; the only read outside that table is the parent
-// application's `student_id`, needed to authorize uploads, downloads and
-// deletes. The service never writes outside its own documents table.
 import type { Pool } from 'pg';
 import type { DocType, FileType } from '../documentValidation.js';
 

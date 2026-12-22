@@ -1,4 +1,5 @@
 import express, { type Express } from 'express';
+import { createCorsMiddleware } from '@uniflow/auth-middleware';
 import type { ReportsRepository } from './repositories/reports.repository.js';
 import { ReportsService } from './services/reports.service.js';
 import { createReportsRouter } from './routes/reports.routes.js';
@@ -14,6 +15,7 @@ export function createApp(deps: AppDependencies): Express {
 
   const app = express();
   app.disable('x-powered-by');
+  app.use(createCorsMiddleware());
   app.use(express.json({ limit: '100kb' }));
 
   app.get('/healthz', (_req, res) => {

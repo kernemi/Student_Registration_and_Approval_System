@@ -1,6 +1,3 @@
-// Standalone JWT verification middleware for the Notification microservice.
-// Keeps `notification/` decoupled from `backend/auth-middleware` so it can be
-// built, tested, and deployed independently.
 import type { Request, RequestHandler, Response } from 'express';
 import jwt from 'jsonwebtoken';
 

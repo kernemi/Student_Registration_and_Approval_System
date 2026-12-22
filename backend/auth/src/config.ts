@@ -1,5 +1,3 @@
-// Environment configuration. Secrets come from the environment only;
-// production refuses to start without a JWT secret.
 export interface AppConfig {
   databaseUrl: string;
   jwtSecret: string;

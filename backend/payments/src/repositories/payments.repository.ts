@@ -1,6 +1,3 @@
-// Data access for the Payment service. The service owns the `payments` schema:
-// fees are created pending on approval and flipped to paid exactly once when a
-// callback verifies; `payments.reference` is the unique idempotency key.
 import type { Pool } from 'pg';
 import type { ProviderName } from '../providers/types.js';
 
@@ -43,7 +40,6 @@ export interface CreatePaymentData {
 export interface CompletePaymentResult {
   fee: FeeRecord;
   payment: PaymentRecord;
-  /** True when another callback already verified this reference. */
   alreadyCompleted: boolean;
 }
 
@@ -61,8 +57,8 @@ export interface PaymentsRepository {
   listFeesByStudent(studentId: string): Promise<FeeRecord[]>;
   createPayment(data: CreatePaymentData): Promise<PaymentRecord>;
   findPaymentByReference(reference: string): Promise<PaymentRecord | null>;
+  findVerifiedPaymentByFeeId(feeId: string): Promise<PaymentRecord | null>;
   markPaymentRejected(reference: string): Promise<PaymentRecord | null>;
-  /** Atomically verify a payment and mark its fee paid. */
   completePayment(reference: string, paidAt: Date): Promise<CompletePaymentResult | null>;
 }
 
@@ -182,6 +178,17 @@ export class PgPaymentsRepository implements PaymentsRepository {
     return rows[0] ? toPayment(rows[0]) : null;
   }
 
+  async findVerifiedPaymentByFeeId(feeId: string): Promise<PaymentRecord | null> {
+    const { rows } = await this.pool.query<PaymentRow>(
+      `SELECT ${PAYMENT_COLUMNS} FROM payments.payments
+       WHERE fee_id = $1 AND status = 'verified'
+       ORDER BY paid_at DESC NULLS LAST
+       LIMIT 1`,
+      [feeId],
+    );
+    return rows[0] ? toPayment(rows[0]) : null;
+  }
+
   async markPaymentRejected(reference: string): Promise<PaymentRecord | null> {
     const { rows } = await this.pool.query<PaymentRow>(
       `UPDATE payments.payments
@@ -215,8 +222,6 @@ export class PgPaymentsRepository implements PaymentsRepository {
 
       const payment = toPayment(existing);
 
-      // Another callback already verified this reference: return the stored
-      // result without side effects.
       if (payment.status === 'verified') {
         const feeResult = await client.query<FeeRow>(
           `SELECT ${FEE_COLUMNS} FROM payments.fees WHERE id = $1`,

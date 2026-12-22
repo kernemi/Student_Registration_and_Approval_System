@@ -1,5 +1,3 @@
-// Document upload/download orchestration: validate first, authorize against
-// the parent application, store in MinIO, then record metadata. Validation is pure and lives in documentValidation.ts.
 import { createHash } from 'node:crypto';
 import type { Readable } from 'node:stream';
 import { z } from 'zod';
@@ -36,7 +34,6 @@ const uploadSchema = z.object({
 const applicationIdSchema = z.string().uuid('applicationId must be a valid UUID');
 const documentIdSchema = z.string().uuid('id must be a valid UUID');
 
-/** The snake_case representation defined by contracts/openapi/openapi.yaml. */
 export interface DocumentView {
   id: string;
   application_id: string;
@@ -107,9 +104,6 @@ export class DocumentsService {
     }
 
     const fileType = validation.fileType;
-    // Key derived from application + content hash: re-uploading the same bytes
-    // to the same application produces the same key and is rejected as a
-    // duplicate.
     const hash = createHash('sha256').update(input.file.buffer).digest('hex');
     const key = `documents/${body.applicationId}/${hash}.${fileType}`;
 
@@ -126,7 +120,6 @@ export class DocumentsService {
       return toDocumentView(record);
     } catch (error) {
       if (error instanceof DuplicateDocumentError) {
-        // The object already holds exactly these bytes, so leave it in place.
         throw conflict();
       }
       await this.storage.removeObject(key).catch(() => undefined);

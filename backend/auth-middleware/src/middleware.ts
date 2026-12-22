@@ -1,10 +1,6 @@
-// Shared Express middleware: `requireAuth` (401 on missing/invalid/expired/
-// revoked token) and `requireRole` (403 on a role violation). All responses use
-// the project-wide error contract `{ error: { code, message } }`.
 import type { Request, RequestHandler, Response } from 'express';
 import { verifyToken, TokenError, type AuthenticatedUser, type Role } from './tokens.js';
 
-// Make `req.auth` visible to every service that installs this middleware.
 declare module 'express-serve-static-core' {
   interface Request {
     auth?: AuthenticatedUser;
@@ -13,11 +9,6 @@ declare module 'express-serve-static-core' {
 
 export interface RequireAuthOptions {
   secret: string;
-  /**
-   * Optional revocation lookup. Return `null` when the user no longer exists or
-   * the session was revoked (logout sets `auth.users.revoked_at`). Without it,
-   * `requireAuth` only validates the token itself.
-   */
   loadUser?: (id: string) => Promise<AuthenticatedUser | null> | AuthenticatedUser | null;
 }
 

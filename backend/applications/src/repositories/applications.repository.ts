@@ -1,6 +1,3 @@
-// Data access for the `applications` schema. The interface keeps the service
-// layer free of PostgreSQL so API tests can run against an in-memory
-// implementation (the same pattern as the Auth service).
 import type { Pool } from 'pg';
 import type { Status } from '../stateMachine.js';
 

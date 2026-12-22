@@ -1,6 +1,3 @@
-// HMAC-SHA256 helpers shared by the provider adapters. The signed message is
-// exactly `reference|amount` with the amount rendered to two decimal places so
-// a JSON number and the sandbox page produce the same bytes.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export function canonicalAmount(amount: number): string {

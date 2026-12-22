@@ -3,10 +3,8 @@ export interface AppConfig {
   jwtSecret: string;
   port: number;
   redisUrl: string;
-  /** Base URL of the Payment service's internal approval hook. */
   paymentsUrl: string;
   internalApiKey: string;
-  /** Standard fee created on approval. */
   registrationFeeAmount: number;
   registrationFeeDescription: string;
 }

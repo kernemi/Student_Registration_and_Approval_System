@@ -1,5 +1,3 @@
-// SMTP port (MailHog in development). Kept behind an interface so the event
-// processor can be tested without a mail server.
 import nodemailer from 'nodemailer';
 
 export interface EmailMessage {
@@ -17,6 +15,9 @@ export interface SmtpConfig {
   host: string;
   port: number;
   from: string;
+  secure?: boolean;
+  user?: string;
+  pass?: string;
 }
 
 export class NodemailerEmailSender implements EmailSender {
@@ -26,8 +27,8 @@ export class NodemailerEmailSender implements EmailSender {
     this.transporter = nodemailer.createTransport({
       host: config.host,
       port: config.port,
-      secure: false,
-      // MailHog has no auth/TLS; a real provider would add credentials here.
+      secure: config.secure ?? config.port === 465,
+      ...(config.user ? { auth: { user: config.user, pass: config.pass ?? '' } } : {}),
     });
   }
 
@@ -42,16 +43,10 @@ export class NodemailerEmailSender implements EmailSender {
   }
 }
 
-/** Resolve the recipient address for an event's student. */
 export interface RecipientDirectory {
   emailFor(studentId: string): string;
 }
 
-/**
- * Development directory. The AsyncAPI payload intentionally carries no email
- * (loose coupling), so the MailHog demo maps the synthetic seeded students.
- * Unknown students get a deterministic synthetic address rather than failing.
- */
 export class ConfiguredRecipientDirectory implements RecipientDirectory {
   constructor(
     private readonly byStudentId: Record<string, string>,

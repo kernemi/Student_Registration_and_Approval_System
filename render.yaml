@@ -1,0 +1,205 @@
+services:
+  - type: web
+    name: uniflow-auth
+    runtime: docker
+    plan: free
+    dockerfilePath: backend/auth/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3001"
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 8h
+      - key: RATE_LIMIT_MAX
+        value: "5"
+      - key: CORS_ORIGIN
+        sync: false
+
+  - type: web
+    name: uniflow-applications
+    runtime: docker
+    plan: free
+    dockerfilePath: backend/applications/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3002"
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      - key: JWT_SECRET
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: PAYMENTS_URL
+        sync: false
+      - key: INTERNAL_API_KEY
+        sync: false
+      - key: REGISTRATION_FEE_AMOUNT
+        value: "1500"
+      - key: REGISTRATION_FEE_DESCRIPTION
+        value: Registration fee
+      - key: CORS_ORIGIN
+        sync: false
+
+  - type: web
+    name: uniflow-documents
+    runtime: docker
+    plan: free
+    dockerfilePath: backend/documents/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3003"
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      - key: JWT_SECRET
+        sync: false
+      - key: STORAGE_PROVIDER
+        value: supabase
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: documents
+      - key: CORS_ORIGIN
+        sync: false
+
+  - type: web
+    name: uniflow-payments
+    runtime: docker
+    plan: free
+    dockerfilePath: backend/payments/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3004"
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      - key: JWT_SECRET
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: INTERNAL_API_KEY
+        sync: false
+      - key: PAYMENT_PROVIDER
+        value: chapa
+      - key: PAYMENT_SIGNING_SECRET
+        sync: false
+      - key: CHAPA_SECRET
+        sync: false
+      - key: PORTAL_BASE_URL
+        sync: false
+      - key: PAYMENT_CALLBACK_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+
+  - type: web
+    name: uniflow-reports
+    runtime: docker
+    plan: free
+    dockerfilePath: backend/reports/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3006"
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      - key: JWT_SECRET
+        sync: false
+      - key: REPORT_DB_ROLE
+        value: report_reader
+      - key: CORS_ORIGIN
+        sync: false
+
+  - type: web
+    name: uniflow-notifications
+    runtime: docker
+    plan: free
+    dockerfilePath: notification/Dockerfile
+    dockerContext: notification
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3005"
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      - key: JWT_SECRET
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: SMTP_HOST
+        value: smtp-relay.brevo.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: NOTIFICATION_EMAILS
+        sync: false
+      - key: NOTIFICATION_EMAIL_DOMAIN
+        value: students.uniflow.local
+      - key: CORS_ORIGIN
+        sync: false
+
+  - type: web
+    name: uniflow-gateway
+    runtime: docker
+    plan: free
+    dockerfilePath: backend/gateway/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: AUTH_URL
+        sync: false
+      - key: APPLICATIONS_URL
+        sync: false
+      - key: DOCUMENTS_URL
+        sync: false
+      - key: PAYMENTS_URL
+        sync: false
+      - key: NOTIFICATIONS_URL
+        sync: false
+      - key: REPORTS_URL
+        sync: false

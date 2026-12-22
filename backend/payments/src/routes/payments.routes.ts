@@ -8,7 +8,6 @@ export interface PaymentsRouterOptions {
   jwtSecret: string;
 }
 
-/** `/api/fees`: registrar creation + the student's own fee list. */
 export function createFeesRouter(options: PaymentsRouterOptions): Router {
   const { controller, jwtSecret } = options;
   const router = Router();
@@ -20,13 +19,25 @@ export function createFeesRouter(options: PaymentsRouterOptions): Router {
   return router;
 }
 
-/** `/api/payments`: student checkout + the public provider callback. */
 export function createPaymentsRouter(options: PaymentsRouterOptions): Router {
   const { controller, jwtSecret } = options;
   const router = Router();
 
-  // Provider-facing, verified by signature rather than a user token.
   router.post('/callback', asyncHandler(controller.callback));
+  router.post('/chapa/webhook', asyncHandler(controller.chapaWebhook));
+
+  router.get(
+    '/chapa/verify',
+    requireAuth({ secret: jwtSecret }),
+    requireRole('student'),
+    asyncHandler(controller.chapaVerify),
+  );
+
+  router.get(
+    '/fees/:feeId/receipt',
+    requireAuth({ secret: jwtSecret }),
+    asyncHandler(controller.getFeeReceipt),
+  );
 
   router.post(
     '/checkout',

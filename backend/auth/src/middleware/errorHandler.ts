@@ -2,10 +2,6 @@ import type { NextFunction, Request, Response } from 'express';
 import { ZodError } from 'zod';
 import { HttpError } from '../lib/httpError.js';
 
-/**
- * Central error handler: maps known errors to the shared contract and returns
- * an opaque 500 for anything unexpected, never a stack trace.
- */
 export function errorHandler(
   error: unknown,
   _req: Request,
@@ -39,7 +35,6 @@ export function errorHandler(
     return;
   }
 
-  // body-parser errors (malformed JSON, oversized body) carry a 4xx status.
   if (typeof error === 'object' && error !== null && 'status' in error) {
     const status = (error as { status?: unknown }).status;
     if (typeof status === 'number' && status >= 400 && status < 500) {

@@ -8,7 +8,6 @@ export interface NotificationsRouterOptions {
   jwtSecret: string;
 }
 
-/** `/api/notifications`: both roles read and mark only their own rows. */
 export function createNotificationsRouter(options: NotificationsRouterOptions): Router {
   const { controller, jwtSecret } = options;
   const router = Router();

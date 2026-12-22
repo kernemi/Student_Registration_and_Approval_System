@@ -1,6 +1,5 @@
-// Express app factory. Dependencies are injected so API tests can run against
-// an in-memory repository without PostgreSQL.
 import express, { type Express } from 'express';
+import { createCorsMiddleware } from '@uniflow/auth-middleware';
 import type { UsersRepository } from './repositories/users.repository.js';
 import { AuthService } from './services/auth.service.js';
 import { createAuthController } from './controllers/auth.controller.js';
@@ -12,10 +11,8 @@ export interface AppDependencies {
   users: UsersRepository;
   jwtSecret: string;
   jwtExpiresIn?: string | number;
-  /** Maximum login attempts per window (default 5). */
   rateLimitMax?: number;
   rateLimitWindowMs?: number;
-  /** Injectable clock for deterministic rate-limit tests. */
   now?: () => number;
 }
 
@@ -24,7 +21,8 @@ export function createApp(deps: AppDependencies): Express {
 
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 1); // rate limit by the real client IP behind nginx
+  app.use(createCorsMiddleware());
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '100kb' }));
 
   app.get('/healthz', (_req, res) => {

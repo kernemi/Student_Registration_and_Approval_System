@@ -3,10 +3,6 @@ import { MulterError } from 'multer';
 import { ZodError } from 'zod';
 import { HttpError } from '../lib/httpError.js';
 
-/**
- * Central error handler: known errors map to the shared contract, unexpected
- * errors become an opaque 500 and never leak a stack trace.
- */
 export function errorHandler(
   error: unknown,
   _req: Request,
@@ -51,7 +47,6 @@ export function errorHandler(
     return;
   }
 
-  // body-parser / malformed multipart errors carry a 4xx status.
   if (typeof error === 'object' && error !== null && 'status' in error) {
     const status = (error as { status?: unknown }).status;
     if (typeof status === 'number' && status >= 400 && status < 500) {

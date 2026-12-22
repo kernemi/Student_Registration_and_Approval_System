@@ -1,5 +1,3 @@
-// Mock payment adapter (default). Checkout redirects to the portal-local
-// sandbox page, which posts a signed callback back to the Payment service.
 import {
   canonicalAmount,
   signReference,
@@ -25,8 +23,6 @@ export class MockProvider implements PaymentProvider {
       reference: input.reference,
       amount: canonicalAmount(input.amount),
       description: input.description,
-      // Sandbox-only: the server-generated signature lets the portal page post
-      // a valid callback without exposing PAYMENT_SIGNING_SECRET to the browser.
       signature: signReference(input.reference, input.amount, this.signingSecret),
     });
     const path = `/checkout/mock?${query.toString()}`;
@@ -48,8 +44,6 @@ export class MockProvider implements PaymentProvider {
       return { ok: false, reason: 'Invalid payment signature' };
     }
 
-    // The callback amount must equal the server-side fee amount. The payload
-    // amount is never trusted as the source of truth.
     if (canonicalAmount(input.amount) !== canonicalAmount(input.feeAmount)) {
       return { ok: false, reason: 'Payment amount does not match the fee' };
     }

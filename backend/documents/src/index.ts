@@ -1,13 +1,19 @@
-// @uniflow/documents — service entrypoint.
 import { Pool } from 'pg';
+import { resolvePgSsl } from '@uniflow/auth-middleware';
 import { createApp } from './app.js';
 import { loadConfig } from './config.js';
 import { PgDocumentsRepository } from './repositories/documents.repository.js';
-import { MinioDocumentStorage } from './storage.js';
+import { MinioDocumentStorage, SupabaseDocumentStorage } from './storage.js';
 
 const config = loadConfig();
-const pool = new Pool({ connectionString: config.databaseUrl });
-const storage = new MinioDocumentStorage(config.minio);
+const pool = new Pool({
+  connectionString: config.databaseUrl,
+  ssl: resolvePgSsl(config.databaseUrl),
+});
+const storage =
+  config.storageProvider === 'supabase' && config.supabase
+    ? new SupabaseDocumentStorage(config.supabase)
+    : new MinioDocumentStorage(config.minio);
 
 export const app = createApp({
   documents: new PgDocumentsRepository(pool),
@@ -17,11 +23,10 @@ export const app = createApp({
 
 if (process.env.NODE_ENV !== 'test') {
   try {
-    // The bucket is created once on startup.
     await storage.ensureBucket();
 
     const server = app.listen(config.port, () => {
-      console.log(`@uniflow/documents listening on ${config.port}`);
+      console.log(`@uniflow/documents listening on ${config.port} (${config.storageProvider})`);
     });
 
     const shutdown = (signal: string) => {
@@ -37,4 +42,3 @@ if (process.env.NODE_ENV !== 'test') {
     process.exit(1);
   }
 }
-

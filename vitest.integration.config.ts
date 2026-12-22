@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vitest/config';
 
-const envPath = path.resolve(process.cwd(), '.env');
+const envPath = path.resolve(process.cwd(), 'backend/.env');
 if (fs.existsSync(envPath)) {
   for (const rawLine of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
     const line = rawLine.trim();
@@ -23,13 +23,9 @@ if (fs.existsSync(envPath)) {
   }
 }
 
-/**
- * Integration tests run against a live `docker compose up --build` stack.
- * They live outside the default `npm test` glob because they need infrastructure.
- */
 export default defineConfig({
   test: {
-    include: ['tests/integration/**/*.test.ts'],
+    include: ['backend/tests/integration/**/*.test.ts'],
     exclude: ['**/node_modules/**', '**/dist/**'],
     environment: 'node',
     testTimeout: 30_000,

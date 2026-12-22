@@ -1,6 +1,3 @@
-// Read-only access to application+payment data. The production
-// repository runs the query as the `report_reader` role, which has SELECT only on
-// the applications and payments schemas (db/init.sql).
 import type { Pool } from 'pg';
 
 export const REPORT_STATUSES = [
@@ -19,9 +16,7 @@ export type ReportStatus = (typeof REPORT_STATUSES)[number];
 export interface ReportFilters {
   status?: ReportStatus;
   department?: string;
-  /** Inclusive lower bound on application submission date (UTC day). */
   from?: string;
-  /** Inclusive upper bound on application submission date (UTC day). */
   to?: string;
 }
 
@@ -137,8 +132,6 @@ export class PgReportsRepository implements ReportsRepository {
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN READ ONLY');
-      // The role is a validated SQL identifier and NOLOGIN; SET LOCAL limits it
-      // to this read transaction.
       await client.query(`SET LOCAL ROLE ${this.reportRole}`);
       const { rows } = await client.query<ReportDbRow>(sql, values);
       await client.query('COMMIT');

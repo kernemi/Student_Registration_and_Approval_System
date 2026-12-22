@@ -23,7 +23,7 @@ const NOW = new Date('2026-12-14T10:00:00.000Z');
 
 const contract = parseYaml(
   readFileSync(
-    new URL('../../../contracts/asyncapi/payment.completed.yaml', import.meta.url),
+    new URL('../../contracts/asyncapi/payment.completed.yaml', import.meta.url),
     'utf8',
   ),
 ) as {

@@ -25,7 +25,7 @@ jobs:
           - { pkg: '@uniflow/documents',        dir: 'backend/documents' }
           - { pkg: '@uniflow/payments',         dir: 'backend/payments' }
           - { pkg: '@uniflow/reports',          dir: 'backend/reports' }
-          - { pkg: '@uniflow/front',            dir: 'front' }
+          - { pkg: '@uniflow/front',            dir: 'frontend' }
           - { pkg: '@uniflow/auth-middleware',  dir: 'backend/auth-middleware' }
 
     steps:
@@ -104,13 +104,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
 
       - name: Apply schema (init.sql)
-        run: psql -h localhost -U postgres -d uniflow -v ON_ERROR_STOP=1 -f db/init.sql
+        run: psql -h localhost -U postgres -d uniflow -v ON_ERROR_STOP=1 -f backend/db/init.sql
 
       - name: Apply seed (seed.sql)
-        run: psql -h localhost -U postgres -d uniflow -v ON_ERROR_STOP=1 -f db/seed.sql
+        run: psql -h localhost -U postgres -d uniflow -v ON_ERROR_STOP=1 -f backend/db/seed.sql
 
       - name: Smoke test (counts + constraint rejections)
-        run: psql -h localhost -U postgres -d uniflow -v ON_ERROR_STOP=1 -f db/tests/smoke-test.sql
+        run: psql -h localhost -U postgres -d uniflow -v ON_ERROR_STOP=1 -f backend/db/tests/smoke-test.sql
 
   integration:
     name: docker compose integration
@@ -133,7 +133,7 @@ jobs:
         run: npm run verify:compose
 
       - name: Integration suite (up, payment flow, stopped service)
-        run: bash scripts/integration.sh
+        run: bash backend/scripts/integration.sh
 
       - name: Compose logs on failure
         if: failure()

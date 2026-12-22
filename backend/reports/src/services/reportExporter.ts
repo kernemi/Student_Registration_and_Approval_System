@@ -151,7 +151,6 @@ export async function exportXlsx(rows: ApplicationReportRow[]): Promise<Buffer> 
     });
   }
 
-  // Always produce a valid workbook, including the no-match case.
   sheet.autoFilter = { from: 'A1', to: 'K1' };
   const buffer = await workbook.xlsx.writeBuffer();
   return Buffer.from(buffer);

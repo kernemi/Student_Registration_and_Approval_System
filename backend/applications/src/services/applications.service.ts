@@ -63,19 +63,15 @@ const REVIEW_EVENT_BY_DECISION: Record<ReviewDecision, Event> = {
   return: 'return',
 };
 
-/** Injected dependencies; every field is optional for unit tests. */
 export interface ApplicationsServiceOptions {
   now?: () => Date;
   eventPublisher?: EventPublisher;
-  /** IFeeCreateAPI: creates the pending fee on approval. */
   feeClient?: FeeCreateClient;
-  /** Standard registration fee used by the approval hook. */
   feeAmount?: number;
   feeDescription?: string;
   logger?: { info(message: string): void; warn(message: string): void };
 }
 
-/** The snake_case representation defined by contracts/openapi/openapi.yaml. */
 export interface ApplicationView {
   id: string;
   student_id: string;
@@ -184,11 +180,6 @@ export class ApplicationsService {
     return toApplicationView(updated);
   }
 
-  /**
-   * Registrar action: pull a SUBMITTED application into review
-   * (SUBMITTED -> UNDER_REVIEW). Any other status is rejected with 400 and
-   * the status is left unchanged.
-   */
   async startReview(
     principal: AuthenticatedUser,
     id: string,
@@ -206,15 +197,6 @@ export class ApplicationsService {
     return toApplicationView(updated);
   }
 
-  /**
-   * Registrar review decision: approve | reject | return. The decision is
-   * dispatched through the state machine; reject/return require a comment
-   * and store it on the application. A successful
-   * decision also publishes the application.reviewed event. On approval the
-   * service first creates the pending fee through IFeeCreateAPI, then records
-   * APPROVED and completes the system transition APPROVED -> AWAITING_PAYMENT
-   * via feeCreated.
-   */
   async review(
     principal: AuthenticatedUser,
     id: string,
@@ -230,14 +212,10 @@ export class ApplicationsService {
       throw illegalTransition(record.status, event, decision.reason);
     }
 
-    // Create the fee before persisting the approval: a payment outage must
-    // leave the application in UNDER_REVIEW so the registrar can retry, and
-    // must not publish a review event for an approval that has no fee.
     if (body.decision === 'approve') {
       await this.createApprovalFee(record);
     }
 
-    // reject/return store the comment; approve may carry an optional one.
     const options: StatusUpdateOptions = {};
     if (body.comment !== undefined) options.reviewComment = body.comment;
 
@@ -259,11 +237,6 @@ export class ApplicationsService {
     return toApplicationView(updated);
   }
 
-  /**
-   * Create the one pending fee for an approved application. The Payment
-   * service's internal endpoint is idempotent on application_id, so a retried
-   * approval never duplicates a fee.
-   */
   private async createApprovalFee(record: ApplicationRecord): Promise<void> {
     const { feeClient, feeAmount = 1500, feeDescription = 'Registration fee' } =
       this.options;
@@ -288,11 +261,9 @@ export class ApplicationsService {
     }
   }
 
-  /** Apply the system transition APPROVED -> AWAITING_PAYMENT (feeCreated). */
   private async completeFeeCreated(updated: ApplicationRecord): Promise<ApplicationRecord> {
     const transition = canTransition(updated.status, 'feeCreated', 'system');
     if (!transition.allowed) {
-      // The fee exists; leave the recorded status and surface the mismatch.
       this.logger.warn(
         `[applications] approved application ${updated.id} stayed in ${updated.status}: ${transition.reason}`,
       );
@@ -304,11 +275,6 @@ export class ApplicationsService {
     return awaiting;
   }
 
-  /**
-   * Dispatch an internal/system event (used by the fee-created hook and the
-   * payment.completed consumer). No HTTP route may call this
-   * with a system role.
-   */
   async transitionAsSystem(id: string, event: Event): Promise<ApplicationView> {
     const record = await this.applications.findById(id);
     if (!record) throw notFound();
@@ -321,7 +287,6 @@ export class ApplicationsService {
     return toApplicationView(updated);
   }
 
-  /** Owner or registrar may read. */
   private async findAccessible(
     principal: AuthenticatedUser,
     id: string,
@@ -334,7 +299,6 @@ export class ApplicationsService {
     return record;
   }
 
-  /** Only the owning student may edit or submit. */
   private async findOwned(
     principal: AuthenticatedUser,
     id: string,
@@ -344,7 +308,6 @@ export class ApplicationsService {
     return record;
   }
 
-  /** Review actions are registrar-only. */
   private assertRegistrar(principal: AuthenticatedUser): void {
     if (principal.role !== 'registrar') {
       throw forbidden('Only the registrar can perform review actions');

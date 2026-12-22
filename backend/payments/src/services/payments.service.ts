@@ -1,8 +1,4 @@
-// Fee and payment orchestration. Verification happens
-// through the configured PaymentProvider; the signature and the server-side fee
-// amount are both required before a payment is accepted. Idempotency is
-// enforced by the unique payments.reference key plus an atomic completion.
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { AuthenticatedUser } from '@uniflow/auth-middleware';
 import { badRequest, conflict, forbidden, notFound } from '../lib/httpError.js';
@@ -13,6 +9,7 @@ import type {
 } from '../repositories/payments.repository.js';
 import { DuplicateFeeError } from '../repositories/payments.repository.js';
 import type { PaymentProvider } from '../providers/types.js';
+import { ChapaProvider } from '../providers/chapaProvider.js';
 import {
   assertPaymentCompletedEvent,
   buildPaymentCompletedEvent,
@@ -44,7 +41,8 @@ const callbackSchema = z.object({
   amount: z.number().positive('Amount must be greater than zero'),
 });
 
-/** Snake_case representation from contracts/openapi/openapi.yaml. */
+const txRefSchema = z.string().trim().min(1, 'tx_ref is required').max(64);
+
 export interface FeeView {
   id: string;
   student_id: string;
@@ -63,6 +61,21 @@ export interface PaymentResult {
   ok: boolean;
   reference: string;
   reason?: string;
+  chapaReference?: string;
+}
+
+export interface FeeReceiptView {
+  feeId: string;
+  applicationId: string;
+  description: string;
+  amount: number;
+  status: FeeRecord['status'];
+  reference: string | null;
+  provider: string | null;
+  paidAt: string | null;
+  chapaReference?: string;
+  paymentMethod?: string;
+  processorReference?: string;
 }
 
 export function toFeeView(fee: FeeRecord): FeeView {
@@ -85,7 +98,6 @@ export class PaymentsService {
     private readonly callbackUrl = '/api/payments/callback',
   ) {}
 
-  /** Registrar (or the later approval hook) creates a pending fee. */
   async createFee(principal: AuthenticatedUser, input: unknown): Promise<FeeView> {
     this.assertRegistrar(principal);
     const body = createFeeSchema.parse(input);
@@ -111,11 +123,6 @@ export class PaymentsService {
     }
   }
 
-  /**
-   * Approval hook (called by the Application service, never by a browser).
-   * Idempotent on `application_id`: a retried approval returns the existing
-   * fee instead of a 409.
-   */
   async createFeeForApproval(input: unknown): Promise<FeeView> {
     const body = createFeeSchema.parse(input);
 
@@ -139,17 +146,12 @@ export class PaymentsService {
     }
   }
 
-  /** Students see only their own pending and paid fees. */
   async listMyFees(principal: AuthenticatedUser): Promise<FeeView[]> {
     this.assertStudent(principal);
     const fees = await this.payments.listFeesByStudent(principal.id);
     return fees.map(toFeeView);
   }
 
-  /**
-   * Start checkout for one of the caller's pending fees. The amount is taken
-   * from the fee row, never from the request.
-   */
   async checkout(principal: AuthenticatedUser, input: unknown): Promise<CheckoutResult> {
     this.assertStudent(principal);
     const body = checkoutSchema.parse(input);
@@ -161,7 +163,10 @@ export class PaymentsService {
       throw conflict('FEE_ALREADY_PAID', 'This fee has already been paid');
     }
 
-    const reference = `${this.provider.name.toUpperCase()}-${randomUUID()}`;
+    const reference =
+      this.provider.name === 'chapa'
+        ? `CHAPA-${randomBytes(7).toString('hex').toUpperCase()}`
+        : `${this.provider.name.toUpperCase()}-${randomUUID()}`;
     const { checkoutUrl } = await this.provider.initCheckout({
       reference,
       amount: fee.amount,
@@ -179,11 +184,6 @@ export class PaymentsService {
     return { reference, checkoutUrl };
   }
 
-  /**
-   * Provider-facing callback. A payment is accepted only when the signature is
-   * valid AND the payload amount equals the server-side fee amount. Replaying a
-   * verified reference returns the original result without side effects.
-   */
   async callback(input: unknown): Promise<PaymentResult> {
     const body = callbackSchema.parse(input);
 
@@ -194,7 +194,6 @@ export class PaymentsService {
 
     const fee = await this.payments.findFeeById(payment.feeId);
     if (!fee) {
-      // Data-integrity failure: the payment row outlived its fee.
       throw badRequest('UNKNOWN_REFERENCE', 'The fee for this payment no longer exists');
     }
 
@@ -215,6 +214,143 @@ export class PaymentsService {
       );
     }
 
+    return this.finalizeVerifiedPayment(payment, fee);
+  }
+
+  async handleChapaWebhook(
+    body: unknown,
+    rawBody: Buffer | undefined,
+    signatureHeader: string | undefined,
+  ): Promise<PaymentResult> {
+    if (!(this.provider instanceof ChapaProvider)) {
+      throw badRequest('PROVIDER_MISMATCH', 'Chapa webhook is only enabled when PAYMENT_PROVIDER=chapa');
+    }
+
+    const bodyToVerify = rawBody ?? Buffer.from(JSON.stringify(body ?? {}));
+    if (!this.provider.verifyWebhookSignature(bodyToVerify, signatureHeader)) {
+      throw badRequest('INVALID_SIGNATURE', 'Invalid Chapa webhook signature');
+    }
+
+    const payload = (body ?? {}) as { tx_ref?: unknown; trx_ref?: unknown; reference?: unknown };
+    const rawRef = payload.tx_ref ?? payload.trx_ref ?? payload.reference;
+    const reference = txRefSchema.parse(rawRef);
+
+    return this.verifyByReference(reference, signatureHeader ?? 'chapa-webhook');
+  }
+
+  async verifyChapaForStudent(
+    principal: AuthenticatedUser,
+    txRef: unknown,
+  ): Promise<PaymentResult> {
+    this.assertStudent(principal);
+    if (!(this.provider instanceof ChapaProvider)) {
+      throw badRequest('PROVIDER_MISMATCH', 'Chapa verification is only enabled when PAYMENT_PROVIDER=chapa');
+    }
+
+    const reference = txRefSchema.parse(txRef);
+    const payment = await this.payments.findPaymentByReference(reference);
+    if (!payment) {
+      throw notFound('Payment reference not found');
+    }
+    const fee = await this.payments.findFeeById(payment.feeId);
+    if (!fee) {
+      throw notFound('Fee not found');
+    }
+    if (fee.studentId !== principal.id) {
+      throw forbidden();
+    }
+
+    return this.verifyByReference(reference, 'chapa-verify');
+  }
+
+  async getFeeReceipt(principal: AuthenticatedUser, feeId: string): Promise<FeeReceiptView> {
+    const parsedId = z.string().uuid().parse(feeId);
+    const fee = await this.payments.findFeeById(parsedId);
+    if (!fee) throw notFound('Fee not found');
+    if (principal.role !== 'registrar' && fee.studentId !== principal.id) {
+      throw forbidden();
+    }
+    if (fee.status !== 'paid') {
+      throw badRequest('FEE_NOT_PAID', 'Receipt is only available for paid fees');
+    }
+
+    const payment = await this.payments.findVerifiedPaymentByFeeId(fee.id);
+    const receipt: FeeReceiptView = {
+      feeId: fee.id,
+      applicationId: fee.applicationId,
+      description: fee.description,
+      amount: fee.amount,
+      status: fee.status,
+      reference: payment?.reference ?? null,
+      provider: payment?.provider ?? null,
+      paidAt: payment?.paidAt ? payment.paidAt.toISOString() : null,
+    };
+
+    if (payment?.provider === 'chapa' && this.provider instanceof ChapaProvider) {
+      try {
+        const verified = await this.provider.verifyCallback({
+          reference: payment.reference,
+          signature: 'chapa-receipt',
+          amount: fee.amount,
+          feeAmount: fee.amount,
+        });
+        if (verified.ok) {
+          if (verified.chapaReference) receipt.chapaReference = verified.chapaReference;
+          if (verified.paymentMethod) receipt.paymentMethod = verified.paymentMethod;
+          if (verified.processorReference) receipt.processorReference = verified.processorReference;
+        }
+      } catch {
+        // Return local receipt data even if Chapa verify API is temporarily unreachable.
+      }
+    }
+
+    return receipt;
+  }
+
+  private async verifyByReference(reference: string, signature: string): Promise<PaymentResult> {
+    const payment = await this.payments.findPaymentByReference(reference);
+    if (!payment) {
+      throw badRequest('UNKNOWN_REFERENCE', 'Unknown payment reference');
+    }
+    const fee = await this.payments.findFeeById(payment.feeId);
+    if (!fee) {
+      throw badRequest('UNKNOWN_REFERENCE', 'The fee for this payment no longer exists');
+    }
+
+    const verification = await this.provider.verifyCallback({
+      reference,
+      signature,
+      amount: fee.amount,
+      feeAmount: fee.amount,
+    });
+
+    if (payment.status === 'verified') {
+      return {
+        ok: true,
+        reference: payment.reference,
+        ...(verification.chapaReference ? { chapaReference: verification.chapaReference } : {}),
+      };
+    }
+
+    if (!verification.ok) {
+      throw badRequest(
+        'INVALID_PAYMENT',
+        verification.reason ?? 'Payment verification failed',
+      );
+    }
+
+    const result = await this.finalizeVerifiedPayment(payment, fee);
+    return {
+      ...result,
+      ...(verification.chapaReference ? { chapaReference: verification.chapaReference } : {}),
+    };
+  }
+
+  private async finalizeVerifiedPayment(
+    payment: PaymentRecord,
+    fee: FeeRecord,
+  ): Promise<PaymentResult> {
+    void fee;
     if (payment.status === 'verified') {
       return { ok: true, reference: payment.reference };
     }
@@ -225,8 +361,6 @@ export class PaymentsService {
     const completed = await this.payments.completePayment(payment.reference, this.now());
 
     if (!completed) {
-      // A concurrent callback may have completed the reference between the read
-      // and the atomic update. Return the stored result if so.
       const current = await this.payments.findPaymentByReference(payment.reference);
       if (current?.status === 'verified') {
         return { ok: true, reference: current.reference };

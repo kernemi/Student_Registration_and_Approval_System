@@ -1,4 +1,5 @@
 import { Pool } from 'pg';
+import { resolvePgSsl } from '@uniflow/auth-middleware';
 import { createApp } from './app.js';
 import { loadConfig } from './config.js';
 import { PgApplicationsRepository } from './repositories/applications.repository.js';
@@ -9,7 +10,10 @@ import { RegistrationConsumer } from './services/registrationConsumer.js';
 import type { ApplicationsService } from './services/applications.service.js';
 
 const config = loadConfig();
-const pool = new Pool({ connectionString: config.databaseUrl });
+const pool = new Pool({
+  connectionString: config.databaseUrl,
+  ssl: resolvePgSsl(config.databaseUrl),
+});
 const repository = new PgApplicationsRepository(pool);
 
 const eventPublisher = new RedisEventPublisher(config.redisUrl, 'application.reviewed');
@@ -24,8 +28,6 @@ export const app = createApp({
   feeDescription: config.registrationFeeDescription,
 });
 
-// The consumer reuses the HTTP service so both paths share the same state
-// machine and repository (a second instance would be equally safe).
 const service = app.locals.applicationsService as ApplicationsService;
 const consumer = new RegistrationConsumer(service);
 const subscriber = new RedisEventSubscriber(

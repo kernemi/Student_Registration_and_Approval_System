@@ -1,4 +1,5 @@
 import express, { type Express } from 'express';
+import { createCorsMiddleware } from '@uniflow/auth-middleware';
 import type { ApplicationsRepository } from './repositories/applications.repository.js';
 import { ApplicationsService } from './services/applications.service.js';
 import { createApplicationsController } from './controllers/applications.controller.js';
@@ -10,11 +11,8 @@ import type { FeeCreateClient } from './clients/feeClient.js';
 export interface AppDependencies {
   applications: ApplicationsRepository;
   jwtSecret: string;
-  /** Injectable clock for deterministic submitted_at assertions. */
   now?: () => Date;
-  /** Publishes application.reviewed events (no-op when omitted). */
   eventPublisher?: EventPublisher;
-  /** Creates the pending fee on approval (no-op when omitted). */
   feeClient?: FeeCreateClient;
   feeAmount?: number;
   feeDescription?: string;
@@ -32,6 +30,7 @@ export function createApp(deps: AppDependencies): Express {
   const app = express();
   app.locals.applicationsService = service;
   app.disable('x-powered-by');
+  app.use(createCorsMiddleware());
   app.use(express.json({ limit: '100kb' }));
 
   app.get('/healthz', (_req, res) => {

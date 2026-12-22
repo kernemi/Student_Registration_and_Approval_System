@@ -1,6 +1,5 @@
-// Express app factory. Dependencies are injected so API tests can run against
-// an in-memory repository and storage without PostgreSQL or MinIO.
 import express, { type Express } from 'express';
+import { createCorsMiddleware } from '@uniflow/auth-middleware';
 import type { DocumentsRepository } from './repositories/documents.repository.js';
 import type { DocumentStorage } from './storage.js';
 import { DocumentsService } from './services/documents.service.js';
@@ -19,6 +18,7 @@ export function createApp(deps: AppDependencies): Express {
 
   const app = express();
   app.disable('x-powered-by');
+  app.use(createCorsMiddleware());
   app.use(express.json({ limit: '100kb' }));
 
   app.get('/healthz', (_req, res) => {
