@@ -146,8 +146,8 @@ services:
     name: uniflow-notifications
     runtime: docker
     plan: free
-    dockerfilePath: notification/Dockerfile
-    dockerContext: notification
+    dockerfilePath: backend/notification/Dockerfile
+    dockerContext: backend/notification
     healthCheckPath: /healthz
     envVars:
       - key: NODE_ENV

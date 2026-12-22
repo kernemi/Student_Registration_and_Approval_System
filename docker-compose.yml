@@ -217,10 +217,10 @@ services:
     networks:
       - uniflownet
 
-  # ---- Standalone Notification microservice (notification/) ------------
+  # ---- Standalone Notification microservice (backend/notification/) ----
   notifications:
     build:
-      context: ./notification
+      context: ./backend/notification
       dockerfile: Dockerfile
     environment:
       CORS_ORIGIN: ${CORS_ORIGIN:-*}

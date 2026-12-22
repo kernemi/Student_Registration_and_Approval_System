@@ -26,7 +26,7 @@ const APPLICATION = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 
 function contract(file: string) {
   return parseYaml(
-    readFileSync(new URL(`../../backend/contracts/asyncapi/${file}`, import.meta.url), 'utf8'),
+    readFileSync(new URL(`../../contracts/asyncapi/${file}`, import.meta.url), 'utf8'),
   ) as {
     title: string;
     type: string;
