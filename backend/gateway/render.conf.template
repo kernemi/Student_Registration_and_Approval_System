@@ -2,13 +2,20 @@ server {
   listen ${PORT};
   server_name _;
 
+  resolver 1.1.1.1 8.8.8.8 valid=30s ipv6=off;
+  proxy_connect_timeout 30s;
+  proxy_read_timeout 90s;
+  proxy_send_timeout 90s;
+
   location = /healthz {
     access_log off;
+    default_type text/plain;
     return 200 'gateway up\n';
   }
 
   location /api/auth/ {
-    proxy_pass ${AUTH_URL};
+    set $auth_upstream "${AUTH_URL}";
+    proxy_pass $auth_upstream$request_uri;
     proxy_ssl_server_name on;
     proxy_set_header Host $proxy_host;
     proxy_set_header X-Real-IP $remote_addr;
@@ -17,7 +24,8 @@ server {
   }
 
   location /api/applications {
-    proxy_pass ${APPLICATIONS_URL};
+    set $applications_upstream "${APPLICATIONS_URL}";
+    proxy_pass $applications_upstream$request_uri;
     proxy_ssl_server_name on;
     proxy_set_header Host $proxy_host;
     proxy_set_header X-Real-IP $remote_addr;
@@ -26,7 +34,8 @@ server {
   }
 
   location /api/documents {
-    proxy_pass ${DOCUMENTS_URL};
+    set $documents_upstream "${DOCUMENTS_URL}";
+    proxy_pass $documents_upstream$request_uri;
     proxy_ssl_server_name on;
     proxy_set_header Host $proxy_host;
     proxy_set_header X-Real-IP $remote_addr;
@@ -36,7 +45,8 @@ server {
   }
 
   location /api/fees {
-    proxy_pass ${PAYMENTS_URL};
+    set $payments_upstream "${PAYMENTS_URL}";
+    proxy_pass $payments_upstream$request_uri;
     proxy_ssl_server_name on;
     proxy_set_header Host $proxy_host;
     proxy_set_header X-Real-IP $remote_addr;
@@ -45,7 +55,8 @@ server {
   }
 
   location /api/payments/ {
-    proxy_pass ${PAYMENTS_URL};
+    set $payments_upstream "${PAYMENTS_URL}";
+    proxy_pass $payments_upstream$request_uri;
     proxy_ssl_server_name on;
     proxy_set_header Host $proxy_host;
     proxy_set_header X-Real-IP $remote_addr;
@@ -54,7 +65,8 @@ server {
   }
 
   location /api/notifications {
-    proxy_pass ${NOTIFICATIONS_URL};
+    set $notifications_upstream "${NOTIFICATIONS_URL}";
+    proxy_pass $notifications_upstream$request_uri;
     proxy_ssl_server_name on;
     proxy_set_header Host $proxy_host;
     proxy_set_header X-Real-IP $remote_addr;
@@ -63,7 +75,8 @@ server {
   }
 
   location /api/reports {
-    proxy_pass ${REPORTS_URL};
+    set $reports_upstream "${REPORTS_URL}";
+    proxy_pass $reports_upstream$request_uri;
     proxy_ssl_server_name on;
     proxy_set_header Host $proxy_host;
     proxy_set_header X-Real-IP $remote_addr;
