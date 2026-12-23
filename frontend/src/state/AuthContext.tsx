@@ -16,7 +16,7 @@ import {
   setUnauthorizedHandler,
 } from '../lib/api.js';
 
-export type Role = 'student' | 'registrar';
+export type Role = 'student' | 'registrar' | 'admin';
 
 export interface AuthUser {
   id: string;
@@ -41,6 +41,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function homePathForRole(role: Role): string {
+  if (role === 'admin') return '/admin';
   return role === 'registrar' ? '/registrar' : '/student';
 }
 

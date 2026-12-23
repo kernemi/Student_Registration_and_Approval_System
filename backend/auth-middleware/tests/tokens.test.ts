@@ -44,7 +44,7 @@ describe('signToken / verifyToken', () => {
 
   it('rejects a token with an invalid role claim', () => {
     // Hand-craft a token with a bogus role using the same secret.
-    const forged = signToken({ ...USER, role: 'admin' as never }, { secret: SECRET });
+    const forged = signToken({ ...USER, role: 'superadmin' as never }, { secret: SECRET });
     expect(() => verifyToken(forged, SECRET)).toThrow(TokenError);
   });
 

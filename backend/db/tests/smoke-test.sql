@@ -19,7 +19,7 @@ DO $$
 DECLARE n integer;
 BEGIN
   SELECT count(*) INTO n FROM auth.users;
-  IF n <> 5 THEN RAISE EXCEPTION 'auth.users: expected 5 rows, got %', n; END IF;
+  IF n <> 7 THEN RAISE EXCEPTION 'auth.users: expected 7 rows, got %', n; END IF;
 
   SELECT count(*) INTO n FROM applications.applications;
   IF n <> 11 THEN RAISE EXCEPTION 'applications: expected 11 rows, got %', n; END IF;
@@ -39,11 +39,13 @@ BEGIN
   SELECT count(*) INTO n FROM notifications.notifications;
   IF n <> 2 THEN RAISE EXCEPTION 'notifications: expected 2 rows, got %', n; END IF;
 
-  -- 4 students + 1 registrar
+  -- 4 students + 2 registrars + 1 admin
   SELECT count(*) INTO n FROM auth.users WHERE role = 'student';
   IF n <> 4 THEN RAISE EXCEPTION 'expected 4 students, got %', n; END IF;
   SELECT count(*) INTO n FROM auth.users WHERE role = 'registrar';
-  IF n <> 1 THEN RAISE EXCEPTION 'expected 1 registrar, got %', n; END IF;
+  IF n <> 2 THEN RAISE EXCEPTION 'expected 2 registrars, got %', n; END IF;
+  SELECT count(*) INTO n FROM auth.users WHERE role = 'admin';
+  IF n <> 1 THEN RAISE EXCEPTION 'expected 1 admin, got %', n; END IF;
 END
 $$;
 
@@ -88,7 +90,7 @@ $$;
 DO $$
 BEGIN
   INSERT INTO auth.users (name, email, password_hash, role)
-  VALUES ('Bad Role', 'bad-role@example.com', 'x', 'admin');
+  VALUES ('Bad Role', 'bad-role@example.com', 'x', 'superadmin');
   RAISE EXCEPTION 'CHECK users.role accepted an invalid role';
 EXCEPTION WHEN check_violation THEN NULL;
 END

@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 
-export type Role = 'student' | 'registrar';
+export type Role = 'student' | 'registrar' | 'admin';
 
 export interface TokenClaims {
   sub: string;
@@ -57,7 +57,7 @@ export function verifyToken(token: string, secret: string): TokenClaims {
     typeof decoded !== 'object' ||
     decoded === null ||
     typeof decoded.sub !== 'string' ||
-    (decoded.role !== 'student' && decoded.role !== 'registrar')
+    (decoded.role !== 'student' && decoded.role !== 'registrar' && decoded.role !== 'admin')
   ) {
     throw new TokenError('Token is invalid', 'invalid');
   }

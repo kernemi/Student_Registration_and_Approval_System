@@ -59,7 +59,7 @@ export function AppShell() {
           {user && (
             <nav className="flex items-center gap-1" aria-label="Primary">
               <NavLink to={homePathForRole(user.role)} end className={navLinkClasses}>
-                {user.role === 'registrar' ? 'Queue' : 'Dashboard'}
+                {user.role === 'admin' ? 'Admin' : user.role === 'registrar' ? 'Queue' : 'Dashboard'}
               </NavLink>
               {user.role === 'student' && (
                 <>

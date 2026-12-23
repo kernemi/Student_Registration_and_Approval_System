@@ -43,7 +43,8 @@ CREATE TABLE auth.users (
   name          varchar(100) NOT NULL,
   email         citext       NOT NULL UNIQUE,
   password_hash varchar(100) NOT NULL,                 -- bcrypt (cost 10)
-  role          varchar(20)  NOT NULL CHECK (role IN ('student', 'registrar')),
+  role          varchar(20)  NOT NULL CHECK (role IN ('student', 'registrar', 'admin')),
+  active        boolean      NOT NULL DEFAULT true,
   revoked_at    timestamptz                            -- set on logout (token invalidation)
 );
 

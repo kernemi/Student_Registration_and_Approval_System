@@ -14,6 +14,7 @@ import { NotificationsPage } from './pages/NotificationsPage.js';
 import { RegistrarApplicantPage } from './pages/RegistrarApplicantPage.js';
 import { RegistrarDashboard } from './pages/RegistrarDashboard.js';
 import { RegistrarReportsPage } from './pages/RegistrarReportsPage.js';
+import { AdminDashboard } from './pages/AdminDashboard.js';
 import { StudentDashboard } from './pages/StudentDashboard.js';
 import { StudentHelpPage } from './pages/StudentHelpPage.js';
 import { NotFoundPage } from './pages/NotFoundPage.js';
@@ -33,6 +34,14 @@ export function AppRoutes() {
               <RequireAuth>
                 <NotificationsPage />
               </RequireAuth>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <RequireRole role="admin">
+                <AdminDashboard />
+              </RequireRole>
             }
           />
           <Route

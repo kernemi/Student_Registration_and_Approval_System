@@ -76,7 +76,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     emailFrom: env.SMTP_FROM?.trim() || 'no-reply@uniflow.local',
     emailDirectory: parseEmailDirectory(env.NOTIFICATION_EMAILS),
     emailFallbackDomain: env.NOTIFICATION_EMAIL_DOMAIN?.trim() || 'students.uniflow.local',
-    registrarUserIds: (env.REGISTRAR_USER_ID ?? '33333333-3333-4333-8333-333333333333')
+    registrarUserIds: (
+      env.REGISTRAR_USER_ID ??
+      '33333333-3333-4333-8333-333333333333,77777777-7777-4777-8777-777777777777'
+    )
       .split(',')
       .map((id) => id.trim())
       .filter(Boolean),
