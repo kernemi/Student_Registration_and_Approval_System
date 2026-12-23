@@ -20,4 +20,8 @@ export class RedisEventPublisher implements EventPublisher {
   async publish(event: ApplicationReviewedEvent): Promise<void> {
     await this.client.publish(this.channel, JSON.stringify(event));
   }
+
+  async publishTo(channel: string, event: object): Promise<void> {
+    await this.client.publish(channel, JSON.stringify(event));
+  }
 }

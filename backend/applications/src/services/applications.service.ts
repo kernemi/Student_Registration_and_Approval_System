@@ -20,6 +20,10 @@ import {
   type ReviewDecision,
   buildApplicationReviewedEvent,
 } from '../events/applicationReviewedEvent.js';
+import {
+  type SubmittedEventPublisher,
+  buildApplicationSubmittedEvent,
+} from '../events/applicationSubmittedEvent.js';
 import type { FeeCreateClient } from '../clients/feeClient.js';
 
 const personalDataSchema = z.object({
@@ -66,6 +70,7 @@ const REVIEW_EVENT_BY_DECISION: Record<ReviewDecision, Event> = {
 export interface ApplicationsServiceOptions {
   now?: () => Date;
   eventPublisher?: EventPublisher;
+  submittedEventPublisher?: SubmittedEventPublisher;
   feeClient?: FeeCreateClient;
   feeAmount?: number;
   feeDescription?: string;
@@ -177,6 +182,18 @@ export class ApplicationsService {
       submittedAt: this.now(),
     });
     if (!updated) throw notFound();
+
+    if (this.options.submittedEventPublisher) {
+      const submittedPayload = buildApplicationSubmittedEvent(updated, this.now);
+      try {
+        await this.options.submittedEventPublisher.publish(submittedPayload);
+      } catch (error) {
+        this.logger.warn(
+          `[applications] failed to publish application.submitted for ${updated.id}: ${(error as Error).message}`,
+        );
+      }
+    }
+
     return toApplicationView(updated);
   }
 

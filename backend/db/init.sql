@@ -119,7 +119,7 @@ CREATE TABLE notifications.notifications (
   user_id    uuid         NOT NULL,
   event_id   varchar(64)  NOT NULL UNIQUE,             -- exactly-once dedup
   event_type varchar(30)  NOT NULL
-               CHECK (event_type IN ('payment.completed', 'application.reviewed')),
+               CHECK (event_type IN ('payment.completed', 'application.reviewed', 'application.submitted')),
   message    text         NOT NULL,
   "read"     boolean      NOT NULL DEFAULT false,
   created_at timestamptz  NOT NULL DEFAULT now()

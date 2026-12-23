@@ -19,6 +19,7 @@ export interface IngestLogger {
 export interface NotificationProcessorOptions {
   emailSender?: EmailSender;
   recipientDirectory?: RecipientDirectory;
+  registrarUserIds?: string[];
   logger?: IngestLogger;
   now?: () => Date;
 }
@@ -45,6 +46,31 @@ export class NotificationProcessor {
     }
 
     const content = buildNotificationContent(event);
+    const registrarIds = this.options.registrarUserIds ?? [];
+
+    if (event.eventType === 'application.submitted') {
+      if (registrarIds.length === 0) return 'invalid';
+      let created = 0;
+      for (const registrarId of registrarIds) {
+        const registrarEventId = `${event.payload.eventId}:r:${registrarId.slice(0, 8)}`;
+        try {
+          const row = await this.notifications.create({
+            userId: registrarId,
+            eventId: registrarEventId,
+            eventType: 'application.submitted',
+            message: content.message,
+            createdAt: this.now(),
+          });
+          if (row) created += 1;
+        } catch (error) {
+          this.logger.warn(
+            `[notifications] failed to store registrar submitted event ${registrarEventId}: ${(error as Error).message}`,
+          );
+        }
+      }
+      return created > 0 ? 'created' : 'duplicate';
+    }
+
     let notification: NotificationRecord | null;
     try {
       notification = await this.notifications.create({
@@ -64,6 +90,27 @@ export class NotificationProcessor {
     if (!notification) {
       this.logger.info(`[notifications] duplicate event ${content.eventId} ignored`);
       return 'duplicate';
+    }
+
+    if (event.eventType === 'payment.completed' && registrarIds.length > 0) {
+      const { amount, reference, eventId } = event.payload;
+      const registrarMessage = `Payment received (ETB ${amount.toFixed(2)}, ref ${reference}) - application is now registered.`;
+      for (const registrarId of registrarIds) {
+        const registrarEventId = `${eventId}:r:${registrarId.slice(0, 8)}`;
+        try {
+          await this.notifications.create({
+            userId: registrarId,
+            eventId: registrarEventId,
+            eventType: 'payment.completed',
+            message: registrarMessage,
+            createdAt: this.now(),
+          });
+        } catch (error) {
+          this.logger.warn(
+            `[notifications] failed to store registrar payment event ${registrarEventId}: ${(error as Error).message}`,
+          );
+        }
+      }
     }
 
     await this.sendEmail(event, content);

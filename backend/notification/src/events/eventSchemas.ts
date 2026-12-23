@@ -24,12 +24,25 @@ export const applicationReviewedSchema = z
   })
   .strict();
 
+export const applicationSubmittedSchema = z
+  .object({
+    eventId: z.string().uuid(),
+    applicationId: z.string().uuid(),
+    studentId: z.string().uuid(),
+    department: z.string().min(1),
+    semester: z.string().min(1),
+    submittedAt: z.string().datetime(),
+  })
+  .strict();
+
 export type PaymentCompletedPayload = z.infer<typeof paymentCompletedSchema>;
 export type ApplicationReviewedPayload = z.infer<typeof applicationReviewedSchema>;
+export type ApplicationSubmittedPayload = z.infer<typeof applicationSubmittedSchema>;
 
 export type ConsumedEvent =
   | { eventType: 'payment.completed'; payload: PaymentCompletedPayload }
-  | { eventType: 'application.reviewed'; payload: ApplicationReviewedPayload };
+  | { eventType: 'application.reviewed'; payload: ApplicationReviewedPayload }
+  | { eventType: 'application.submitted'; payload: ApplicationSubmittedPayload };
 
 export function parseEvent(channel: string, raw: string): ConsumedEvent | null {
   let parsed: unknown;
@@ -51,12 +64,21 @@ export function parseEvent(channel: string, raw: string): ConsumedEvent | null {
       ? { eventType: 'application.reviewed', payload: result.data }
       : null;
   }
+  if (channel === 'application.submitted') {
+    const result = applicationSubmittedSchema.safeParse(parsed);
+    return result.success
+      ? { eventType: 'application.submitted', payload: result.data }
+      : null;
+  }
   return null;
 }
 
 export function buildMessage(event: ConsumedEvent): string {
   if (event.eventType === 'payment.completed') {
     return `Payment received (ETB ${event.payload.amount.toFixed(2)}) - your registration is complete.`;
+  }
+  if (event.eventType === 'application.submitted') {
+    return `New application submitted for ${event.payload.department} (${event.payload.semester}).`;
   }
   const { decision, comment } = event.payload;
   if (decision === 'approve') return 'Your application was approved.';
@@ -93,6 +115,16 @@ export function buildNotificationContent(event: ConsumedEvent): NotificationCont
           'UniFlow',
         ].join('\n'),
       },
+    };
+  }
+
+  if (event.eventType === 'application.submitted') {
+    const { eventId, studentId } = event.payload;
+    return {
+      eventType: 'application.submitted',
+      userId: studentId,
+      eventId,
+      message: buildMessage(event),
     };
   }
 

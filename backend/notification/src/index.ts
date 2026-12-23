@@ -30,11 +30,12 @@ const processor = new NotificationProcessor(repository, {
     config.emailDirectory,
     config.emailFallbackDomain,
   ),
+  registrarUserIds: config.registrarUserIds,
 });
 
 const subscriber = new RedisEventSubscriber(
   config.redisUrl,
-  ['payment.completed', 'application.reviewed'],
+  ['payment.completed', 'application.reviewed', 'application.submitted'],
   (channel, raw) => processor.ingest(channel, raw),
 );
 

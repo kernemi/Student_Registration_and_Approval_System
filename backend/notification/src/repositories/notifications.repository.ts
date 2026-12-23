@@ -1,6 +1,6 @@
 import type { Pool } from 'pg';
 
-export type EventType = 'payment.completed' | 'application.reviewed';
+export type EventType = 'payment.completed' | 'application.reviewed' | 'application.submitted';
 
 export interface NotificationRecord {
   id: string;

@@ -23,6 +23,9 @@ export const app = createApp({
   applications: repository,
   jwtSecret: config.jwtSecret,
   eventPublisher,
+  submittedEventPublisher: {
+    publish: (event) => eventPublisher.publishTo('application.submitted', event),
+  },
   feeClient,
   feeAmount: config.registrationFeeAmount,
   feeDescription: config.registrationFeeDescription,

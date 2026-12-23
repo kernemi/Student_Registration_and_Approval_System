@@ -9,11 +9,12 @@ import {
 } from './helpers/fakes.js';
 
 const STUDENT = '11111111-1111-4111-8111-111111111111';
+const REGISTRAR = '33333333-3333-4333-8333-333333333333';
 const FEE = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
 const APPLICATION = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const NOW = new Date('2026-12-14T10:00:00.000Z');
 
-function makeProcessor(options: { emailFails?: boolean } = {}) {
+function makeProcessor(options: { emailFails?: boolean; registrarUserIds?: string[] } = {}) {
   const repo = new InMemoryNotificationsRepository();
   const email = new RecordingEmailSender();
   email.shouldFail = options.emailFails ?? false;
@@ -23,6 +24,7 @@ function makeProcessor(options: { emailFails?: boolean } = {}) {
     recipientDirectory: new FixedRecipientDirectory({
       [STUDENT]: 'student1@example.com',
     }),
+    ...(options.registrarUserIds ? { registrarUserIds: options.registrarUserIds } : {}),
     logger,
     now: () => NOW,
   });
@@ -158,6 +160,41 @@ describe('malformed events', () => {
     expect(repo.all).toHaveLength(0);
     expect(email.messages).toHaveLength(0);
     expect(logger.discarded).toBe(4);
+  });
+});
+
+describe('registrar notifications', () => {
+  it('notifies the registrar once on application.submitted', async () => {
+    const { repo, email, processor } = makeProcessor({ registrarUserIds: [REGISTRAR] });
+    const raw = JSON.stringify({
+      eventId: randomUUID(),
+      applicationId: APPLICATION,
+      studentId: STUDENT,
+      department: 'Computer Science',
+      semester: '2026-Fall',
+      submittedAt: '2026-12-23T13:00:00.000Z',
+    });
+
+    await expect(processor.ingest('application.submitted', raw)).resolves.toBe('created');
+    await expect(processor.ingest('application.submitted', raw)).resolves.toBe('duplicate');
+
+    expect(repo.all).toHaveLength(1);
+    expect(repo.all[0]?.userId).toBe(REGISTRAR);
+    expect(repo.all[0]?.eventType).toBe('application.submitted');
+    expect(repo.all[0]?.message).toContain('Computer Science');
+    expect(email.messages).toHaveLength(0);
+  });
+
+  it('notifies both student and registrar on payment.completed without duplicate email', async () => {
+    const { repo, email, processor } = makeProcessor({ registrarUserIds: [REGISTRAR] });
+    const raw = paymentPayload();
+
+    await expect(processor.ingest('payment.completed', raw)).resolves.toBe('created');
+    await expect(processor.ingest('payment.completed', raw)).resolves.toBe('duplicate');
+
+    expect(repo.all).toHaveLength(2);
+    expect(repo.all.map((n) => n.userId).sort()).toEqual([STUDENT, REGISTRAR].sort());
+    expect(email.messages).toHaveLength(1);
   });
 });
 

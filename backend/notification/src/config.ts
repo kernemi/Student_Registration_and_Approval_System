@@ -11,6 +11,7 @@ export interface AppConfig {
   emailFrom: string;
   emailDirectory: Record<string, string>;
   emailFallbackDomain: string;
+  registrarUserIds: string[];
 }
 
 function positiveInt(value: string | undefined, fallback: number, name: string): number {
@@ -75,6 +76,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     emailFrom: env.SMTP_FROM?.trim() || 'no-reply@uniflow.local',
     emailDirectory: parseEmailDirectory(env.NOTIFICATION_EMAILS),
     emailFallbackDomain: env.NOTIFICATION_EMAIL_DOMAIN?.trim() || 'students.uniflow.local',
+    registrarUserIds: (env.REGISTRAR_USER_ID ?? '33333333-3333-4333-8333-333333333333')
+      .split(',')
+      .map((id) => id.trim())
+      .filter(Boolean),
   };
 }
 

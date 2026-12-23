@@ -1,0 +1,30 @@
+# Standalone view of the `application.submitted` event payload.
+# Source of truth: backend/contracts/asyncapi/asyncapi.yaml
+title: ApplicationSubmittedPayload
+type: object
+additionalProperties: false
+required:
+  - eventId
+  - applicationId
+  - studentId
+  - department
+  - semester
+  - submittedAt
+properties:
+  eventId:
+    type: string
+    format: uuid
+    description: Unique event id; dedup key on the consumer side.
+  applicationId:
+    type: string
+    format: uuid
+  studentId:
+    type: string
+    format: uuid
+  department:
+    type: string
+  semester:
+    type: string
+  submittedAt:
+    type: string
+    format: date-time

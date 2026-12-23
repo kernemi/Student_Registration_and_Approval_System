@@ -6,6 +6,7 @@ import { createApplicationsController } from './controllers/applications.control
 import { createApplicationsRouter } from './routes/applications.routes.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import type { EventPublisher } from './events/applicationReviewedEvent.js';
+import type { SubmittedEventPublisher } from './events/applicationSubmittedEvent.js';
 import type { FeeCreateClient } from './clients/feeClient.js';
 
 export interface AppDependencies {
@@ -13,6 +14,7 @@ export interface AppDependencies {
   jwtSecret: string;
   now?: () => Date;
   eventPublisher?: EventPublisher;
+  submittedEventPublisher?: SubmittedEventPublisher;
   feeClient?: FeeCreateClient;
   feeAmount?: number;
   feeDescription?: string;
@@ -22,6 +24,7 @@ export function createApp(deps: AppDependencies): Express {
   const service = new ApplicationsService(deps.applications, {
     now: deps.now,
     eventPublisher: deps.eventPublisher,
+    submittedEventPublisher: deps.submittedEventPublisher,
     feeClient: deps.feeClient,
     feeAmount: deps.feeAmount,
     feeDescription: deps.feeDescription,

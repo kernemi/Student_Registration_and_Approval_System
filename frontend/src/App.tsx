@@ -15,6 +15,7 @@ import { RegistrarApplicantPage } from './pages/RegistrarApplicantPage.js';
 import { RegistrarDashboard } from './pages/RegistrarDashboard.js';
 import { RegistrarReportsPage } from './pages/RegistrarReportsPage.js';
 import { StudentDashboard } from './pages/StudentDashboard.js';
+import { StudentHelpPage } from './pages/StudentHelpPage.js';
 import { NotFoundPage } from './pages/NotFoundPage.js';
 
 export function AppRoutes() {
@@ -55,6 +56,14 @@ export function AppRoutes() {
             element={
               <RequireRole role="student">
                 <MyFeesPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/student/help"
+            element={
+              <RequireRole role="student">
+                <StudentHelpPage />
               </RequireRole>
             }
           />

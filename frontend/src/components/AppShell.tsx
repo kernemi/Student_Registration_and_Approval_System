@@ -62,9 +62,14 @@ export function AppShell() {
                 {user.role === 'registrar' ? 'Queue' : 'Dashboard'}
               </NavLink>
               {user.role === 'student' && (
-                <NavLink to="/student/fees" className={navLinkClasses}>
-                  Fees
-                </NavLink>
+                <>
+                  <NavLink to="/student/fees" className={navLinkClasses}>
+                    Fees
+                  </NavLink>
+                  <NavLink to="/student/help" className={navLinkClasses}>
+                    Help
+                  </NavLink>
+                </>
               )}
               {user.role === 'registrar' && (
                 <NavLink to="/registrar/reports" className={navLinkClasses}>

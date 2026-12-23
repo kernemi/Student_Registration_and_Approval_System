@@ -12,6 +12,7 @@ import { Button } from '../design-system/index.js';
 const eventLabels: Record<Notification['event_type'], string> = {
   'payment.completed': 'Payment',
   'application.reviewed': 'Review',
+  'application.submitted': 'Submission',
 };
 
 export function NotificationsPage() {

@@ -29,6 +29,20 @@ channels:
       message:
         $ref: '#/components/messages/PaymentCompleted'
 
+  application.submitted:
+    description: >
+      Published by the Application service when a student submits
+      or resubmits an application. Consumer: Notification service
+      (registrar in-app notification).
+    subscribe:
+      operationId: onApplicationSubmitted
+      message:
+        $ref: '#/components/messages/ApplicationSubmitted'
+    publish:
+      operationId: publishApplicationSubmitted
+      message:
+        $ref: '#/components/messages/ApplicationSubmitted'
+
   application.reviewed:
     description: >
       Published by the Application service when a registrar
@@ -52,6 +66,12 @@ components:
       summary: A registration fee has been paid and verified.
       payload:
         $ref: '#/components/schemas/PaymentCompletedPayload'
+    ApplicationSubmitted:
+      name: applicationSubmitted
+      title: Application submitted
+      summary: A student submitted or resubmitted an application.
+      payload:
+        $ref: '#/components/schemas/ApplicationSubmittedPayload'
     ApplicationReviewed:
       name: applicationReviewed
       title: Application reviewed
@@ -98,6 +118,34 @@ components:
           minLength: 1
           maxLength: 64
           description: Payment reference (idempotency key).
+
+    ApplicationSubmittedPayload:
+      type: object
+      additionalProperties: false
+      required:
+        - eventId
+        - applicationId
+        - studentId
+        - department
+        - semester
+        - submittedAt
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        applicationId:
+          type: string
+          format: uuid
+        studentId:
+          type: string
+          format: uuid
+        department:
+          type: string
+        semester:
+          type: string
+        submittedAt:
+          type: string
+          format: date-time
 
     ApplicationReviewedPayload:
       type: object
