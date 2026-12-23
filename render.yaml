@@ -23,6 +23,16 @@ services:
         value: "5"
       - key: CORS_ORIGIN
         sync: false
+      - key: APPLICATIONS_URL
+        sync: false
+      - key: DOCUMENTS_URL
+        sync: false
+      - key: PAYMENTS_URL
+        sync: false
+      - key: NOTIFICATIONS_URL
+        sync: false
+      - key: REPORTS_URL
+        sync: false
 
   - type: web
     name: uniflow-applications

@@ -141,7 +141,7 @@ export class DocumentsService {
     const found = await this.documents.findById(documentId);
     if (!found) throw notFound();
 
-    if (principal.role !== 'registrar' && found.studentId !== principal.id) {
+    if (principal.role !== 'registrar' && principal.role !== 'admin' && found.studentId !== principal.id) {
       throw forbidden();
     }
 
@@ -177,7 +177,11 @@ export class DocumentsService {
   }
 
   private assertCanRead(principal: AuthenticatedUser, application: ApplicationOwner): void {
-    if (principal.role !== 'registrar' && application.studentId !== principal.id) {
+    if (
+      principal.role !== 'registrar' &&
+      principal.role !== 'admin' &&
+      application.studentId !== principal.id
+    ) {
       throw forbidden('You do not have permission to access these documents');
     }
   }

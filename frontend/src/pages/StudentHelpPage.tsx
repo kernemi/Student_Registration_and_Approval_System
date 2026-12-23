@@ -167,8 +167,8 @@ export function StudentHelpPage() {
         >
           <ul className="space-y-2.5">
             {STATUS_GUIDE.map((item) => (
-              <li key={item.status} className="flex items-start gap-3 text-sm">
-                <div className="w-36 shrink-0 pt-0.5">
+              <li key={item.status} className="flex flex-col gap-1 text-sm sm:flex-row sm:items-start sm:gap-3">
+                <div className="sm:w-36 sm:shrink-0 sm:pt-0.5">
                   <StatusBadge status={item.status} />
                 </div>
                 <span className="text-slate-600">{item.meaning}</span>

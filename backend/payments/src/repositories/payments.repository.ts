@@ -50,11 +50,25 @@ export class DuplicateFeeError extends Error {
   }
 }
 
+export interface FeeOverviewRecord {
+  id: string;
+  studentId: string;
+  applicationId: string;
+  amount: number;
+  description: string;
+  status: FeeStatus;
+  latestReference: string | null;
+  latestProvider: ProviderName | null;
+  latestPaymentStatus: PaymentStatus | null;
+  paidAt: Date | null;
+}
+
 export interface PaymentsRepository {
   createFee(data: CreateFeeData): Promise<FeeRecord>;
   findFeeById(id: string): Promise<FeeRecord | null>;
   findFeeByApplicationId(applicationId: string): Promise<FeeRecord | null>;
   listFeesByStudent(studentId: string): Promise<FeeRecord[]>;
+  listFeesOverview?(): Promise<FeeOverviewRecord[]>;
   createPayment(data: CreatePaymentData): Promise<PaymentRecord>;
   findPaymentByReference(reference: string): Promise<PaymentRecord | null>;
   findVerifiedPaymentByFeeId(feeId: string): Promise<PaymentRecord | null>;
@@ -158,6 +172,49 @@ export class PgPaymentsRepository implements PaymentsRepository {
       [studentId],
     );
     return rows.map(toFee);
+  }
+
+  async listFeesOverview(): Promise<FeeOverviewRecord[]> {
+    const { rows } = await this.pool.query<{
+      id: string;
+      student_id: string;
+      application_id: string;
+      amount: string;
+      description: string;
+      status: FeeStatus;
+      latest_reference: string | null;
+      latest_provider: ProviderName | null;
+      latest_payment_status: PaymentStatus | null;
+      paid_at: Date | string | null;
+    }>(
+      `SELECT
+         f.id, f.student_id, f.application_id, f.amount, f.description, f.status,
+         p.reference AS latest_reference,
+         p.provider AS latest_provider,
+         p.status AS latest_payment_status,
+         p.paid_at
+       FROM payments.fees f
+       LEFT JOIN LATERAL (
+         SELECT reference, provider, status, paid_at
+           FROM payments.payments
+          WHERE fee_id = f.id
+          ORDER BY paid_at DESC NULLS LAST, id DESC
+          LIMIT 1
+       ) p ON TRUE
+       ORDER BY f.status ASC, f.description ASC`,
+    );
+    return rows.map((row) => ({
+      id: row.id,
+      studentId: row.student_id,
+      applicationId: row.application_id,
+      amount: Number(row.amount),
+      description: row.description,
+      status: row.status,
+      latestReference: row.latest_reference,
+      latestProvider: row.latest_provider,
+      latestPaymentStatus: row.latest_payment_status,
+      paidAt: row.paid_at ? new Date(row.paid_at) : null,
+    }));
   }
 
   async createPayment(data: CreatePaymentData): Promise<PaymentRecord> {

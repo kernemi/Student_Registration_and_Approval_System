@@ -15,6 +15,7 @@ import { RegistrarApplicantPage } from './pages/RegistrarApplicantPage.js';
 import { RegistrarDashboard } from './pages/RegistrarDashboard.js';
 import { RegistrarReportsPage } from './pages/RegistrarReportsPage.js';
 import { AdminDashboard } from './pages/AdminDashboard.js';
+import { ItDashboard } from './pages/ItDashboard.js';
 import { StudentDashboard } from './pages/StudentDashboard.js';
 import { StudentHelpPage } from './pages/StudentHelpPage.js';
 import { NotFoundPage } from './pages/NotFoundPage.js';
@@ -41,6 +42,14 @@ export function AppRoutes() {
             element={
               <RequireRole role="admin">
                 <AdminDashboard />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/it"
+            element={
+              <RequireRole role="it">
+                <ItDashboard />
               </RequireRole>
             }
           />
@@ -95,7 +104,7 @@ export function AppRoutes() {
           <Route
             path="/registrar/reports"
             element={
-              <RequireRole role="registrar">
+              <RequireRole roles={['registrar', 'admin']}>
                 <RegistrarReportsPage />
               </RequireRole>
             }

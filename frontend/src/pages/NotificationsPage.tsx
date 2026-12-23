@@ -13,6 +13,7 @@ const eventLabels: Record<Notification['event_type'], string> = {
   'payment.completed': 'Payment',
   'application.reviewed': 'Review',
   'application.submitted': 'Submission',
+  announcement: 'Announcement',
 };
 
 export function NotificationsPage() {
@@ -83,8 +84,8 @@ export function NotificationsPage() {
         <p className="text-sm text-slate-500">Loading your notifications…</p>
       ) : notifications.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-          No notifications yet. You will be notified when an application is reviewed or a
-          payment is received.
+          No notifications yet. You will be notified when an application is submitted or
+          reviewed, a payment is received, or an announcement is posted.
         </div>
       ) : (
         <ul className="space-y-2">
@@ -110,7 +111,7 @@ export function NotificationsPage() {
                     </span>
                   )}
                 </div>
-                <p className="mt-1 font-medium text-[#1F2937]">{notification.message}</p>
+                <p className="mt-1 break-words font-medium text-[#1F2937]">{notification.message}</p>
                 <p className="mt-1 text-xs text-slate-500">
                   {formatNotificationTime(notification.created_at)}
                 </p>

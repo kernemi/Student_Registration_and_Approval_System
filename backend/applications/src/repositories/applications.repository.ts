@@ -35,6 +35,19 @@ export interface StatusUpdateOptions {
   reviewComment?: string | null;
 }
 
+export interface SystemSettingsRecord {
+  registrationFeeAmount: number;
+  activeSemester: string;
+  departments: string[];
+  updatedAt: Date;
+}
+
+export interface UpdateSystemSettingsData {
+  registrationFeeAmount?: number;
+  activeSemester?: string;
+  departments?: string[];
+}
+
 export interface ApplicationsRepository {
   create(studentId: string, data: CreateApplicationData): Promise<ApplicationRecord>;
   findById(id: string): Promise<ApplicationRecord | null>;
@@ -46,6 +59,8 @@ export interface ApplicationsRepository {
     status: Status,
     options?: StatusUpdateOptions,
   ): Promise<ApplicationRecord | null>;
+  getSettings?(): Promise<SystemSettingsRecord>;
+  updateSettings?(data: UpdateSystemSettingsData): Promise<SystemSettingsRecord>;
 }
 
 interface ApplicationRow {
@@ -175,5 +190,62 @@ export class PgApplicationsRepository implements ApplicationsRepository {
       ],
     );
     return rows[0] ? toRecord(rows[0]) : null;
+  }
+
+  async getSettings(): Promise<SystemSettingsRecord> {
+    const { rows } = await this.pool.query<{
+      registration_fee_amount: string;
+      active_semester: string;
+      departments: string[];
+      updated_at: Date;
+    }>(
+      `SELECT registration_fee_amount, active_semester, departments, updated_at
+         FROM applications.settings
+        WHERE id = 1`,
+    );
+    const row = rows[0];
+    if (!row) {
+      return {
+        registrationFeeAmount: 1500,
+        activeSemester: '2026-Fall',
+        departments: ['Software Engineering', 'Computer Science', 'Electrical Engineering'],
+        updatedAt: new Date(),
+      };
+    }
+    return {
+      registrationFeeAmount: Number(row.registration_fee_amount),
+      activeSemester: row.active_semester,
+      departments: Array.isArray(row.departments) ? row.departments : [],
+      updatedAt: new Date(row.updated_at),
+    };
+  }
+
+  async updateSettings(data: UpdateSystemSettingsData): Promise<SystemSettingsRecord> {
+    const { rows } = await this.pool.query<{
+      registration_fee_amount: string;
+      active_semester: string;
+      departments: string[];
+      updated_at: Date;
+    }>(
+      `UPDATE applications.settings
+          SET registration_fee_amount = COALESCE($1, registration_fee_amount),
+              active_semester         = COALESCE($2, active_semester),
+              departments             = COALESCE($3::jsonb, departments),
+              updated_at              = now()
+        WHERE id = 1
+        RETURNING registration_fee_amount, active_semester, departments, updated_at`,
+      [
+        data.registrationFeeAmount ?? null,
+        data.activeSemester ?? null,
+        data.departments ? JSON.stringify(data.departments) : null,
+      ],
+    );
+    const row = rows[0]!;
+    return {
+      registrationFeeAmount: Number(row.registration_fee_amount),
+      activeSemester: row.active_semester,
+      departments: Array.isArray(row.departments) ? row.departments : [],
+      updatedAt: new Date(row.updated_at),
+    };
   }
 }

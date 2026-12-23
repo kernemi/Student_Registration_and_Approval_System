@@ -64,6 +64,28 @@ export interface PaymentResult {
   chapaReference?: string;
 }
 
+export interface FeesOverviewView {
+  fees: Array<{
+    id: string;
+    student_id: string;
+    application_id: string;
+    amount: number;
+    description: string;
+    status: FeeRecord['status'];
+    latest_reference: string | null;
+    latest_provider: string | null;
+    latest_payment_status: string | null;
+    paid_at: string | null;
+  }>;
+  summary: {
+    total_fees: number;
+    paid_count: number;
+    pending_count: number;
+    total_collected: number;
+    total_pending: number;
+  };
+}
+
 export interface FeeReceiptView {
   feeId: string;
   applicationId: string;
@@ -263,11 +285,60 @@ export class PaymentsService {
     return this.verifyByReference(reference, 'chapa-verify');
   }
 
+  async listFeesOverview(): Promise<FeesOverviewView> {
+    const rows = this.payments.listFeesOverview ? await this.payments.listFeesOverview() : [];
+    const fees = rows.map((row) => ({
+      id: row.id,
+      student_id: row.studentId,
+      application_id: row.applicationId,
+      amount: row.amount,
+      description: row.description,
+      status: row.status,
+      latest_reference: row.latestReference,
+      latest_provider: row.latestProvider,
+      latest_payment_status: row.latestPaymentStatus,
+      paid_at: row.paidAt ? row.paidAt.toISOString() : null,
+    }));
+
+    let paidCount = 0;
+    let pendingCount = 0;
+    let totalCollected = 0;
+    let totalPending = 0;
+    for (const f of fees) {
+      if (f.status === 'paid') {
+        paidCount += 1;
+        totalCollected += f.amount;
+      } else {
+        pendingCount += 1;
+        totalPending += f.amount;
+      }
+    }
+
+    return {
+      fees,
+      summary: {
+        total_fees: fees.length,
+        paid_count: paidCount,
+        pending_count: pendingCount,
+        total_collected: Number(totalCollected.toFixed(2)),
+        total_pending: Number(totalPending.toFixed(2)),
+      },
+    };
+  }
+
+  async verifyChapaForAdmin(txRef: unknown): Promise<PaymentResult> {
+    if (!(this.provider instanceof ChapaProvider)) {
+      throw badRequest('PROVIDER_MISMATCH', 'Manual Chapa verify is only enabled when PAYMENT_PROVIDER=chapa');
+    }
+    const reference = txRefSchema.parse(txRef);
+    return this.verifyByReference(reference, 'chapa-admin-verify');
+  }
+
   async getFeeReceipt(principal: AuthenticatedUser, feeId: string): Promise<FeeReceiptView> {
     const parsedId = z.string().uuid().parse(feeId);
     const fee = await this.payments.findFeeById(parsedId);
     if (!fee) throw notFound('Fee not found');
-    if (principal.role !== 'registrar' && fee.studentId !== principal.id) {
+    if (principal.role !== 'registrar' && principal.role !== 'admin' && fee.studentId !== principal.id) {
       throw forbidden();
     }
     if (fee.status !== 'paid') {

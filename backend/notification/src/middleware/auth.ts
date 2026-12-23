@@ -1,7 +1,7 @@
 import type { Request, RequestHandler, Response } from 'express';
 import jwt from 'jsonwebtoken';
 
-export type Role = 'student' | 'registrar' | 'admin';
+export type Role = 'student' | 'registrar' | 'admin' | 'it';
 
 export interface AuthenticatedUser {
   id: string;
@@ -51,7 +51,10 @@ export function requireAuth(options: { secret: string }): RequestHandler {
         typeof decoded !== 'object' ||
         decoded === null ||
         typeof decoded.sub !== 'string' ||
-        (decoded.role !== 'student' && decoded.role !== 'registrar' && decoded.role !== 'admin')
+        (decoded.role !== 'student' &&
+          decoded.role !== 'registrar' &&
+          decoded.role !== 'admin' &&
+          decoded.role !== 'it')
       ) {
         res.status(401).json({ error: { code: 'UNAUTHORIZED', message: 'Invalid token' } });
         return;

@@ -3,7 +3,8 @@ import { api } from './api.js';
 export type NotificationEventType =
   | 'payment.completed'
   | 'application.reviewed'
-  | 'application.submitted';
+  | 'application.submitted'
+  | 'announcement';
 
 export interface Notification {
   id: string;

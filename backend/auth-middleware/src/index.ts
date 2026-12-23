@@ -11,6 +11,7 @@ export {
 export {
   requireAuth,
   requireRole,
+  requireAnyRole,
   type RequireAuthOptions,
 } from './middleware.js';
 export { createCorsMiddleware, resolvePgSsl } from './http.js';

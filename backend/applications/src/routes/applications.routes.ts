@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth, requireRole } from '@uniflow/auth-middleware';
+import { requireAnyRole, requireAuth, requireRole } from '@uniflow/auth-middleware';
 import type { ApplicationsController } from '../controllers/applications.controller.js';
 import { asyncHandler } from '../lib/asyncHandler.js';
 
@@ -15,10 +15,13 @@ export function createApplicationsRouter(options: ApplicationsRouterOptions): Ro
   const router = Router();
   router.use(authenticated);
 
+  router.get('/settings', asyncHandler(controller.getSettings));
+  router.put('/admin/settings', requireRole('admin'), asyncHandler(controller.updateSettings));
+
   router.post('/', requireRole('student'), asyncHandler(controller.create));
   router.get('/me', requireRole('student'), asyncHandler(controller.listMine));
 
-  router.get('/', requireRole('registrar'), asyncHandler(controller.listForRegistrar));
+  router.get('/', requireAnyRole('registrar', 'admin'), asyncHandler(controller.listForRegistrar));
 
   router.get('/:id', asyncHandler(controller.get));
 
@@ -30,4 +33,3 @@ export function createApplicationsRouter(options: ApplicationsRouterOptions): Ro
 
   return router;
 }
-

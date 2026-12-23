@@ -18,6 +18,26 @@ export interface CreateUserData {
   role: Role;
 }
 
+export interface AuditLogRecord {
+  id: string;
+  actorId: string | null;
+  actorRole: string;
+  action: string;
+  targetType: string;
+  targetId: string | null;
+  details: Record<string, unknown>;
+  createdAt: Date;
+}
+
+export interface CreateAuditLogData {
+  actorId: string | null;
+  actorRole: string;
+  action: string;
+  targetType: string;
+  targetId?: string | null;
+  details?: Record<string, unknown>;
+}
+
 export class DuplicateEmailError extends Error {
   constructor() {
     super('An account with this email already exists');
@@ -32,8 +52,11 @@ export interface UsersRepository {
   create(data: CreateUserData): Promise<UserRecord>;
   updateRole(id: string, role: Role): Promise<UserRecord | null>;
   setActive(id: string, active: boolean): Promise<UserRecord | null>;
+  updatePassword(id: string, passwordHash: string): Promise<UserRecord | null>;
   clearRevocation(id: string): Promise<void>;
   revoke(id: string): Promise<void>;
+  recordAuditLog?(entry: CreateAuditLogData): Promise<void>;
+  listAuditLogs?(limit?: number): Promise<AuditLogRecord[]>;
 }
 
 interface UserRow {
@@ -44,6 +67,17 @@ interface UserRow {
   role: Role;
   active: boolean;
   revoked_at: Date | null;
+}
+
+interface AuditLogRow {
+  id: string;
+  actor_id: string | null;
+  actor_role: string;
+  action: string;
+  target_type: string;
+  target_id: string | null;
+  details: Record<string, unknown>;
+  created_at: Date;
 }
 
 const COLUMNS = 'id, name, email, password_hash, role, active, revoked_at';
@@ -57,6 +91,19 @@ function toRecord(row: UserRow): UserRecord {
     role: row.role,
     active: row.active,
     revokedAt: row.revoked_at,
+  };
+}
+
+function toAuditRecord(row: AuditLogRow): AuditLogRecord {
+  return {
+    id: row.id,
+    actorId: row.actor_id,
+    actorRole: row.actor_role,
+    action: row.action,
+    targetType: row.target_type,
+    targetId: row.target_id,
+    details: row.details ?? {},
+    createdAt: new Date(row.created_at),
   };
 }
 
@@ -112,10 +159,7 @@ export class PgUsersRepository implements UsersRepository {
 
   async updateRole(id: string, role: Role): Promise<UserRecord | null> {
     const { rows } = await this.pool.query<UserRow>(
-      `UPDATE auth.users
-          SET role = $2
-        WHERE id = $1
-        RETURNING ${COLUMNS}`,
+      `UPDATE auth.users SET role = $2 WHERE id = $1 RETURNING ${COLUMNS}`,
       [id, role],
     );
     return rows[0] ? toRecord(rows[0]) : null;
@@ -131,11 +175,49 @@ export class PgUsersRepository implements UsersRepository {
     return rows[0] ? toRecord(rows[0]) : null;
   }
 
+  async updatePassword(id: string, passwordHash: string): Promise<UserRecord | null> {
+    const { rows } = await this.pool.query<UserRow>(
+      `UPDATE auth.users
+          SET password_hash = $2, revoked_at = now()
+        WHERE id = $1
+        RETURNING ${COLUMNS}`,
+      [id, passwordHash],
+    );
+    return rows[0] ? toRecord(rows[0]) : null;
+  }
+
   async clearRevocation(id: string): Promise<void> {
     await this.pool.query('UPDATE auth.users SET revoked_at = NULL WHERE id = $1', [id]);
   }
 
   async revoke(id: string): Promise<void> {
     await this.pool.query('UPDATE auth.users SET revoked_at = now() WHERE id = $1', [id]);
+  }
+
+  async recordAuditLog(entry: CreateAuditLogData): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO auth.audit_logs (actor_id, actor_role, action, target_type, target_id, details)
+       VALUES ($1, $2, $3, $4, $5, $6::jsonb)`,
+      [
+        entry.actorId,
+        entry.actorRole,
+        entry.action,
+        entry.targetType,
+        entry.targetId ?? null,
+        JSON.stringify(entry.details ?? {}),
+      ],
+    );
+  }
+
+  async listAuditLogs(limit = 100): Promise<AuditLogRecord[]> {
+    const safeLimit = Math.max(1, Math.min(200, Math.floor(limit)));
+    const { rows } = await this.pool.query<AuditLogRow>(
+      `SELECT id, actor_id, actor_role, action, target_type, target_id, details, created_at
+         FROM auth.audit_logs
+        ORDER BY created_at DESC
+        LIMIT $1`,
+      [safeLimit],
+    );
+    return rows.map(toAuditRecord);
   }
 }

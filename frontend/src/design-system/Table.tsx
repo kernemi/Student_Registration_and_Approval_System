@@ -77,8 +77,8 @@ export function Table<T>({
   };
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-sm">
+    <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+      <table className="w-full min-w-[560px] border-collapse text-sm sm:min-w-0">
         {caption && <caption className="pb-2 text-left text-xs text-slate-500">{caption}</caption>}
         <thead>
           <tr>

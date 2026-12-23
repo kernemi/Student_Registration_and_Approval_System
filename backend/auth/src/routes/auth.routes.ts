@@ -1,5 +1,5 @@
 import { Router, type RequestHandler } from 'express';
-import { requireAuth, requireRole, type Role } from '@uniflow/auth-middleware';
+import { requireAnyRole, requireAuth, requireRole, type Role } from '@uniflow/auth-middleware';
 import type { AuthController } from '../controllers/auth.controller.js';
 import { asyncHandler } from '../lib/asyncHandler.js';
 
@@ -15,6 +15,8 @@ export function createAuthRouter(options: AuthRouterOptions): Router {
   const authenticated = requireAuth({ secret: jwtSecret, loadUser: loadPrincipal });
   const registrarOnly = requireRole('registrar');
   const adminOnly = requireRole('admin');
+  const itOnly = requireRole('it');
+  const adminOrIt = requireAnyRole('admin', 'it');
 
   const router = Router();
 
@@ -27,6 +29,12 @@ export function createAuthRouter(options: AuthRouterOptions): Router {
   router.post('/admin/users', authenticated, adminOnly, asyncHandler(controller.createUser));
   router.patch('/admin/users/:id/role', authenticated, adminOnly, asyncHandler(controller.updateUserRole));
   router.patch('/admin/users/:id/status', authenticated, adminOnly, asyncHandler(controller.updateUserStatus));
+  router.get('/admin/audit-logs', authenticated, adminOrIt, asyncHandler(controller.listAuditLogs));
+  router.post('/audit', authenticated, adminOrIt, asyncHandler(controller.createAuditLog));
+
+  router.get('/it/users', authenticated, itOnly, asyncHandler(controller.listUsers));
+  router.patch('/it/users/:id/password', authenticated, itOnly, asyncHandler(controller.resetUserPassword));
+  router.get('/it/health', authenticated, itOnly, asyncHandler(controller.systemHealth));
 
   return router;
 }

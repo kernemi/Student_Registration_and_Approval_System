@@ -13,11 +13,12 @@
 --   registrar@example.com  / password123   (registrar)
 --   registrar2@example.com / password123   (registrar)
 --   admin@example.com      / password123   (admin)
+--   it@example.com         / password123   (it)
 -- ===========================================================================
 
 BEGIN;
 
--- --- Users (4 students + 2 registrars + 1 admin) ---------------------------
+-- --- Users (4 students + 2 registrars + 1 admin + 1 IT) --------------------
 INSERT INTO auth.users (id, name, email, password_hash, role) VALUES
   ('11111111-1111-4111-8111-111111111111', 'Abebe Bikila',   'student1@example.com',
    crypt('password123', gen_salt('bf', 10)), 'student'),
@@ -32,7 +33,9 @@ INSERT INTO auth.users (id, name, email, password_hash, role) VALUES
   ('77777777-7777-4777-8777-777777777777', 'Registrar Daniel', 'registrar2@example.com',
    crypt('password123', gen_salt('bf', 10)), 'registrar'),
   ('66666666-6666-4666-8666-666666666666', 'System Admin',   'admin@example.com',
-   crypt('password123', gen_salt('bf', 10)), 'admin');
+   crypt('password123', gen_salt('bf', 10)), 'admin'),
+  ('88888888-8888-4888-8888-888888888888', 'IT Support',     'it@example.com',
+   crypt('password123', gen_salt('bf', 10)), 'it');
 
 -- --- Applications (all 8 statuses represented) -----------------------------
 INSERT INTO applications.applications

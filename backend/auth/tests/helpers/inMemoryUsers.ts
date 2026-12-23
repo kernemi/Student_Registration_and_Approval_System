@@ -89,6 +89,14 @@ export class InMemoryUsersRepository implements UsersRepository {
     return { ...user };
   }
 
+  async updatePassword(id: string, passwordHash: string): Promise<UserRecord | null> {
+    const user = this.users.get(id);
+    if (!user) return null;
+    user.passwordHash = passwordHash;
+    user.revokedAt = new Date();
+    return { ...user };
+  }
+
   async clearRevocation(id: string): Promise<void> {
     const user = this.users.get(id);
     if (user) user.revokedAt = null;

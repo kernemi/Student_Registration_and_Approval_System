@@ -72,13 +72,13 @@ export function RegistrarReportsPage() {
         </div>
       )}
 
-      <Card title="Application report" subtitle="Registrar-only export">
+      <Card title="Application report" subtitle="Registrar & admin export">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <label className="flex flex-col gap-1.5 text-sm font-semibold text-slate-700">
             Status
             <select
               aria-label="Status filter"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-[#1F2937] shadow-sm focus:border-[#0D9488] focus:outline-none focus:ring-2 focus:ring-teal-100"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal text-[#1F2937] shadow-sm focus:border-[#0D9488] focus:outline-none focus:ring-2 focus:ring-teal-100"
               value={status}
               onChange={(event) => setStatus(event.target.value)}
             >
@@ -91,23 +91,20 @@ export function RegistrarReportsPage() {
             </select>
           </label>
 
-          <div className="text-sm font-semibold text-slate-700">
-            <span className="mb-1.5 block">Department</span>
-            <Input
-              label="Department"
-              aria-label="Department filter"
-              placeholder="e.g. Software Engineering"
-              value={department}
-              onChange={(event) => setDepartment(event.target.value)}
-            />
-          </div>
+          <Input
+            label="Department"
+            aria-label="Department filter"
+            placeholder="e.g. Software Engineering"
+            value={department}
+            onChange={(event) => setDepartment(event.target.value)}
+          />
 
           <label className="flex flex-col gap-1.5 text-sm font-semibold text-slate-700">
             From
             <input
               aria-label="From date"
               type="date"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-[#1F2937] shadow-sm focus:border-[#0D9488] focus:outline-none focus:ring-2 focus:ring-teal-100"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal text-[#1F2937] shadow-sm focus:border-[#0D9488] focus:outline-none focus:ring-2 focus:ring-teal-100"
               value={from}
               onChange={(event) => setFrom(event.target.value)}
             />
@@ -118,7 +115,7 @@ export function RegistrarReportsPage() {
             <input
               aria-label="To date"
               type="date"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-[#1F2937] shadow-sm focus:border-[#0D9488] focus:outline-none focus:ring-2 focus:ring-teal-100"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal text-[#1F2937] shadow-sm focus:border-[#0D9488] focus:outline-none focus:ring-2 focus:ring-teal-100"
               value={to}
               onChange={(event) => setTo(event.target.value)}
             />
@@ -128,7 +125,7 @@ export function RegistrarReportsPage() {
             Format
             <select
               aria-label="Export format"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-[#1F2937] shadow-sm focus:border-[#0D9488] focus:outline-none focus:ring-2 focus:ring-teal-100"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal text-[#1F2937] shadow-sm focus:border-[#0D9488] focus:outline-none focus:ring-2 focus:ring-teal-100"
               value={format}
               onChange={(event) => setFormat(event.target.value as ReportFormat)}
             >
@@ -138,7 +135,7 @@ export function RegistrarReportsPage() {
           </label>
         </div>
 
-        <div className="mt-5 flex items-center gap-3">
+        <div className="mt-5 flex flex-wrap items-center gap-3">
           <Button onClick={() => void onDownload()} loading={busy} aria-label="Download report">
             Download report
           </Button>

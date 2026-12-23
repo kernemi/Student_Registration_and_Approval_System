@@ -4,6 +4,7 @@ import { signToken, type AuthenticatedUser, type Role } from '@uniflow/auth-midd
 import { HttpError, unauthorized } from '../lib/httpError.js';
 import {
   DuplicateEmailError,
+  type AuditLogRecord,
   type UserRecord,
   type UsersRepository,
 } from '../repositories/users.repository.js';
@@ -13,7 +14,7 @@ export const loginSchema = z.object({
   password: z.string().min(1),
 });
 
-const roleSchema = z.enum(['student', 'registrar', 'admin']);
+const roleSchema = z.enum(['student', 'registrar', 'admin', 'it']);
 
 const createUserSchema = z.object({
   name: z.string().trim().min(2, 'Name is required').max(100),
@@ -28,6 +29,17 @@ const updateRoleSchema = z.object({
 
 const updateStatusSchema = z.object({
   active: z.boolean(),
+});
+
+const resetPasswordSchema = z.object({
+  password: z.string().min(8, 'Password must be at least 8 characters').max(128),
+});
+
+const createAuditSchema = z.object({
+  action: z.string().trim().min(1).max(80),
+  targetType: z.string().trim().min(1).max(40),
+  targetId: z.string().trim().max(100).optional(),
+  details: z.record(z.unknown()).optional(),
 });
 
 const uuidSchema = z.string().uuid();
@@ -48,6 +60,17 @@ export interface AdminUserView {
   active: boolean;
 }
 
+export interface AuditLogView {
+  id: string;
+  actor_id: string | null;
+  actor_role: string;
+  action: string;
+  target_type: string;
+  target_id: string | null;
+  details: Record<string, unknown>;
+  created_at: string;
+}
+
 export interface LoginResult {
   token: string;
   user: PublicUser;
@@ -66,6 +89,19 @@ function toAdminUserView(user: UserRecord): AdminUserView {
     email: user.email,
     role: user.role,
     active: user.active,
+  };
+}
+
+function toAuditLogView(row: AuditLogRecord): AuditLogView {
+  return {
+    id: row.id,
+    actor_id: row.actorId,
+    actor_role: row.actorRole,
+    action: row.action,
+    target_type: row.targetType,
+    target_id: row.targetId,
+    details: row.details,
+    created_at: row.createdAt.toISOString(),
   };
 }
 
@@ -94,7 +130,11 @@ export class AuthService {
     }
 
     if (!user.active) {
-      throw new HttpError(403, 'ACCOUNT_DISABLED', 'Your account has been deactivated. Contact an administrator.');
+      throw new HttpError(
+        403,
+        'ACCOUNT_DISABLED',
+        'Your account has been deactivated. Contact an administrator.',
+      );
     }
 
     await this.users.clearRevocation(user.id);
@@ -128,7 +168,7 @@ export class AuthService {
     return all.map(toAdminUserView);
   }
 
-  async createUser(input: unknown): Promise<AdminUserView> {
+  async createUser(actor: AuthenticatedUser, input: unknown): Promise<AdminUserView> {
     const parsed = createUserSchema.safeParse(input);
     if (!parsed.success) {
       throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid user payload', parsed.error.flatten());
@@ -142,6 +182,10 @@ export class AuthService {
         passwordHash,
         role: parsed.data.role,
       });
+      await this.audit(actor, 'user.created', 'user', created.id, {
+        email: created.email,
+        role: created.role,
+      });
       return toAdminUserView(created);
     } catch (error) {
       if (error instanceof DuplicateEmailError) {
@@ -151,35 +195,110 @@ export class AuthService {
     }
   }
 
-  async updateUserRole(actorId: string, targetId: string, input: unknown): Promise<AdminUserView> {
+  async updateUserRole(
+    actor: AuthenticatedUser,
+    targetId: string,
+    input: unknown,
+  ): Promise<AdminUserView> {
     const id = uuidSchema.parse(targetId);
     const parsed = updateRoleSchema.safeParse(input);
     if (!parsed.success) {
       throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid role payload', parsed.error.flatten());
     }
 
-    if (actorId === id && parsed.data.role !== 'admin') {
+    if (actor.id === id && parsed.data.role !== 'admin') {
       throw new HttpError(400, 'SELF_DEMOTION_NOT_ALLOWED', 'You cannot remove your own admin role');
     }
 
     const updated = await this.users.updateRole(id, parsed.data.role);
     if (!updated) throw new HttpError(404, 'NOT_FOUND', 'User not found');
+    await this.audit(actor, 'user.role_updated', 'user', updated.id, {
+      email: updated.email,
+      role: updated.role,
+    });
     return toAdminUserView(updated);
   }
 
-  async setUserActive(actorId: string, targetId: string, input: unknown): Promise<AdminUserView> {
+  async setUserActive(
+    actor: AuthenticatedUser,
+    targetId: string,
+    input: unknown,
+  ): Promise<AdminUserView> {
     const id = uuidSchema.parse(targetId);
     const parsed = updateStatusSchema.safeParse(input);
     if (!parsed.success) {
       throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid status payload', parsed.error.flatten());
     }
 
-    if (actorId === id && !parsed.data.active) {
+    if (actor.id === id && !parsed.data.active) {
       throw new HttpError(400, 'SELF_DEACTIVATION_NOT_ALLOWED', 'You cannot deactivate your own account');
     }
 
     const updated = await this.users.setActive(id, parsed.data.active);
     if (!updated) throw new HttpError(404, 'NOT_FOUND', 'User not found');
+    await this.audit(actor, updated.active ? 'user.reactivated' : 'user.deactivated', 'user', updated.id, {
+      email: updated.email,
+    });
     return toAdminUserView(updated);
+  }
+
+  async resetUserPassword(
+    actor: AuthenticatedUser,
+    targetId: string,
+    input: unknown,
+  ): Promise<AdminUserView> {
+    const id = uuidSchema.parse(targetId);
+    const parsed = resetPasswordSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid password payload', parsed.error.flatten());
+    }
+
+    const passwordHash = await bcrypt.hash(parsed.data.password, 10);
+    const updated = await this.users.updatePassword(id, passwordHash);
+    if (!updated) throw new HttpError(404, 'NOT_FOUND', 'User not found');
+    await this.audit(actor, 'user.password_reset', 'user', updated.id, {
+      email: updated.email,
+    });
+    return toAdminUserView(updated);
+  }
+
+  async listAuditLogs(limit?: number): Promise<AuditLogView[]> {
+    if (!this.users.listAuditLogs) return [];
+    const rows = await this.users.listAuditLogs(limit);
+    return rows.map(toAuditLogView);
+  }
+
+  async recordExternalAudit(actor: AuthenticatedUser, input: unknown): Promise<void> {
+    const parsed = createAuditSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid audit log payload', parsed.error.flatten());
+    }
+    await this.audit(
+      actor,
+      parsed.data.action,
+      parsed.data.targetType,
+      parsed.data.targetId ?? null,
+      parsed.data.details,
+    );
+  }
+
+  private async audit(
+    actor: AuthenticatedUser,
+    action: string,
+    targetType: string,
+    targetId: string | null,
+    details?: Record<string, unknown>,
+  ): Promise<void> {
+    if (!this.users.recordAuditLog) return;
+    await this.users
+      .recordAuditLog({
+        actorId: actor.id,
+        actorRole: actor.role,
+        action,
+        targetType,
+        targetId,
+        details,
+      })
+      .catch(() => undefined);
   }
 }

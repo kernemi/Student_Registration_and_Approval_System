@@ -12,6 +12,8 @@ export interface PaymentsController {
   chapaWebhook(req: Request, res: Response): Promise<void>;
   chapaVerify(req: Request, res: Response): Promise<void>;
   getFeeReceipt(req: Request, res: Response): Promise<void>;
+  adminOverview(req: Request, res: Response): Promise<void>;
+  adminVerify(req: Request, res: Response): Promise<void>;
 }
 
 export function createPaymentsController(service: PaymentsService): PaymentsController {
@@ -51,6 +53,15 @@ export function createPaymentsController(service: PaymentsService): PaymentsCont
 
     async getFeeReceipt(req, res) {
       res.status(200).json(await service.getFeeReceipt(req.auth!, req.params.feeId ?? ''));
+    },
+
+    async adminOverview(_req, res) {
+      res.status(200).json(await service.listFeesOverview());
+    },
+
+    async adminVerify(req, res) {
+      const ref = (req.body as { reference?: unknown } | undefined)?.reference;
+      res.status(200).json(await service.verifyChapaForAdmin(ref));
     },
   };
 }

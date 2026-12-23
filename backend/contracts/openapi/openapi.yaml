@@ -781,7 +781,7 @@ components:
           type: string
         event_type:
           type: string
-          enum: [payment.completed, application.reviewed, application.submitted]
+          enum: [payment.completed, application.reviewed, application.submitted, announcement]
         message:
           type: string
         read:

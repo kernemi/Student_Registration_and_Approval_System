@@ -74,12 +74,16 @@ export function requireAuth(options: RequireAuthOptions): RequestHandler {
 }
 
 export function requireRole(role: Role): RequestHandler {
+  return requireAnyRole(role);
+}
+
+export function requireAnyRole(...roles: Role[]): RequestHandler {
   return (req, res, next) => {
     if (!req.auth) {
       unauthorized(res, 'Authentication required');
       return;
     }
-    if (req.auth.role !== role) {
+    if (!roles.includes(req.auth.role)) {
       forbidden(res, 'You do not have permission to perform this action');
       return;
     }

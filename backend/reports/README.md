@@ -1,67 +1,34 @@
 # @uniflow/reports
 
-Registrar-only read reports over applications and payments (Requirements 8.1-8.5).
+Read-only PDF and Excel (XLSX) reporting over applications and payments for **registrars** and **admins**.
 
 ## Endpoints
 
 | Method | Path | Auth | Result |
 |---|---|---|---|
-| `GET` | `/api/reports/applications` | registrar | `200` PDF/XLSX download; `400` invalid filters; `403` non-registrar |
+| `GET` | `/api/reports/applications` | `registrar` or `admin` | `200` PDF/XLSX download (`X-Report-Row-Count`); `400` invalid filters; `403` other roles |
 | `GET` | `/healthz` | none | `200 { service: "reports", status: "ok" }` |
 
-### Query filters
+Query filters: `status`, `department`, `from`, `to` (`YYYY-MM-DD`), `format` (`pdf` default or `xlsx`). Empty matches return a valid empty PDF/XLSX file.
 
-- `status` — one of the application statuses
-- `department` — exact department match
-- `from` / `to` — inclusive `YYYY-MM-DD` bounds on the application submission date
-- `format` — `pdf` (default) or `xlsx`
+## Data Access
 
-An empty result returns a valid empty PDF/XLSX payload (not an error). The
-response includes `X-Report-Row-Count`.
-
-## Data access
-
-This service is the documented cross-schema read exception: it queries
-`applications.applications`, `payments.fees`, and `payments.payments` as the
-read-only `report_reader` role inside a `READ ONLY` transaction (see
-`database/init.sql`).
+Documented cross-schema read exception: runs `SET ROLE report_reader` inside a `READ ONLY` transaction to query `applications.applications`, `payments.fees`, and `payments.payments` (`backend/db/init.sql`).
 
 ## Environment
 
 | Variable | Default (dev) | Purpose |
 |---|---|---|
 | `DATABASE_URL` | `postgres://postgres:postgres@localhost:5432/uniflow` | PostgreSQL |
+| `DB_SSL` | auto | Enable TLS (`true` on Render/Neon) |
 | `JWT_SECRET` | required in production | HS256 verification key |
-| `PORT` | `3006` | internal listen port |
-| `REPORT_DB_ROLE` | `report_reader` | read-only role assumed per report query |
-
-## Local demo
-
-```bash
-docker compose up -d --build postgres auth applications payments reports gateway
-
-# Registrar token
-curl -s -X POST localhost:8080/api/auth/login \
-  -H 'Content-Type: application/json' \
-  -d '{"email":"registrar@example.com","password":"password123"}'
-
-# PDF report (filtered)
-curl -s -H "Authorization: Bearer <registrar-token>" \
-  "http://localhost:8080/api/reports/applications?status=REJECTED&format=pdf" -o report.pdf
-
-# XLSX report
-curl -s -H "Authorization: Bearer <registrar-token>" \
-  "http://localhost:8080/api/reports/applications?format=xlsx" -o report.xlsx
-
-# Student gets 403
-curl -s -o /dev/null -w '%{http_code}\n' \
-  -H "Authorization: Bearer <student-token>" \
-  "http://localhost:8080/api/reports/applications?format=pdf"
-```
+| `REPORT_DB_ROLE` | `report_reader` | Read-only role assumed per query |
+| `CORS_ORIGIN` | `*` in Docker | Allowed browser origins |
+| `PORT` | `3006` | Internal listen port |
 
 ## Tests
 
+From `student-registration/`:
 ```bash
 npm test -w @uniflow/reports
 ```
-

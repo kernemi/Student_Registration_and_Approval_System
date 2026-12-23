@@ -43,10 +43,25 @@ CREATE TABLE auth.users (
   name          varchar(100) NOT NULL,
   email         citext       NOT NULL UNIQUE,
   password_hash varchar(100) NOT NULL,                 -- bcrypt (cost 10)
-  role          varchar(20)  NOT NULL CHECK (role IN ('student', 'registrar', 'admin')),
+  role          varchar(20)  NOT NULL CHECK (role IN ('student', 'registrar', 'admin', 'it')),
   active        boolean      NOT NULL DEFAULT true,
   revoked_at    timestamptz                            -- set on logout (token invalidation)
 );
+
+-- --- auth.audit_logs -------------------------------------------------------
+CREATE TABLE IF NOT EXISTS auth.audit_logs (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  actor_id    uuid,
+  actor_role  varchar(20)  NOT NULL,
+  action      varchar(80)  NOT NULL,
+  target_type varchar(40)  NOT NULL,
+  target_id   varchar(100),
+  details     jsonb        NOT NULL DEFAULT '{}'::jsonb,
+  created_at  timestamptz  NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at
+  ON auth.audit_logs (created_at DESC);
 
 -- --- applications.applications --------------------------------------------
 CREATE TABLE applications.applications (
@@ -81,6 +96,17 @@ CREATE TABLE applications.documents (
 );
 
 CREATE INDEX idx_documents_application_id ON applications.documents (application_id);
+
+-- --- applications.settings -------------------------------------------------
+CREATE TABLE IF NOT EXISTS applications.settings (
+  id                      smallint PRIMARY KEY CHECK (id = 1),
+  registration_fee_amount numeric(10,2) NOT NULL DEFAULT 1500.00 CHECK (registration_fee_amount > 0),
+  active_semester         varchar(40)   NOT NULL DEFAULT '2026-Fall',
+  departments             jsonb         NOT NULL DEFAULT '["Software Engineering","Computer Science","Electrical Engineering"]'::jsonb,
+  updated_at              timestamptz   NOT NULL DEFAULT now()
+);
+
+INSERT INTO applications.settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
 
 -- --- payments.fees ---------------------------------------------------------
 -- student_id / application_id carry no FK on purpose: the payments schema owns
@@ -120,7 +146,7 @@ CREATE TABLE notifications.notifications (
   user_id    uuid         NOT NULL,
   event_id   varchar(64)  NOT NULL UNIQUE,             -- exactly-once dedup
   event_type varchar(30)  NOT NULL
-               CHECK (event_type IN ('payment.completed', 'application.reviewed', 'application.submitted')),
+               CHECK (event_type IN ('payment.completed', 'application.reviewed', 'application.submitted', 'announcement')),
   message    text         NOT NULL,
   "read"     boolean      NOT NULL DEFAULT false,
   created_at timestamptz  NOT NULL DEFAULT now()

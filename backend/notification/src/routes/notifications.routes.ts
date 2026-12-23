@@ -15,6 +15,7 @@ export function createNotificationsRouter(options: NotificationsRouterOptions): 
 
   router.get('/', asyncHandler(controller.list));
   router.patch('/:id', asyncHandler(controller.markRead));
+  router.post('/admin/broadcast', asyncHandler(controller.broadcast));
 
   return router;
 }

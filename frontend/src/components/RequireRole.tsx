@@ -4,7 +4,15 @@ import { getStoredToken } from '../lib/api.js';
 import { homePathForRole, useAuth, type Role } from '../state/AuthContext.js';
 import { LoadingScreen } from './Loading.js';
 
-export function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
+export function RequireRole({
+  role,
+  roles,
+  children,
+}: {
+  role?: Role;
+  roles?: Role[];
+  children: ReactNode;
+}) {
   const { status, user } = useAuth();
 
   if (!getStoredToken()) {
@@ -19,7 +27,8 @@ export function RequireRole({ role, children }: { role: Role; children: ReactNod
     return <Navigate to="/login" replace />;
   }
 
-  if (user.role !== role) {
+  const allowed = roles ?? (role ? [role] : []);
+  if (allowed.length > 0 && !allowed.includes(user.role)) {
     return <Navigate to={homePathForRole(user.role)} replace />;
   }
 

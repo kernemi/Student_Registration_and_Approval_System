@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { AuthenticatedUser } from '../middleware/auth.js';
 import { forbidden, notFound } from '../lib/httpError.js';
@@ -7,6 +8,11 @@ import type {
 } from '../repositories/notifications.repository.js';
 
 const markReadSchema = z.object({ read: z.literal(true) });
+
+const broadcastSchema = z.object({
+  userIds: z.array(z.string().uuid()).min(1, 'At least one recipient is required').max(500),
+  message: z.string().trim().min(1, 'Message is required').max(1000),
+});
 
 export interface NotificationView {
   id: string;
@@ -53,5 +59,32 @@ export class NotificationsService {
     if (!updated) throw notFound();
     return toNotificationView(updated);
   }
-}
 
+  async broadcast(
+    principal: AuthenticatedUser,
+    input: unknown,
+  ): Promise<{ sent: number }> {
+    if (principal.role !== 'admin') {
+      throw forbidden('Only admins can send broadcast announcements');
+    }
+    const body = broadcastSchema.parse(input);
+    const uniqueIds = [...new Set(body.userIds)];
+    const now = new Date();
+    const batchId = randomUUID();
+    let sent = 0;
+
+    for (const userId of uniqueIds) {
+      const eventId = `${batchId}:a:${userId.slice(0, 8)}`;
+      const created = await this.notifications.create({
+        userId,
+        eventId,
+        eventType: 'announcement',
+        message: body.message,
+        createdAt: now,
+      });
+      if (created) sent += 1;
+    }
+
+    return { sent };
+  }
+}

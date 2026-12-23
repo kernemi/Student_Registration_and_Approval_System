@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth, requireRole } from '@uniflow/auth-middleware';
+import { requireAuth, requireAnyRole } from '@uniflow/auth-middleware';
 import type { ReportsService } from '../services/reports.service.js';
 import { createReportsController } from '../controllers/reports.controller.js';
 import { asyncHandler } from '../lib/asyncHandler.js';
@@ -15,7 +15,7 @@ export function createReportsRouter(options: ReportsRouterOptions): Router {
   const router = Router();
 
   router.use(requireAuth({ secret: jwtSecret }));
-  router.use(requireRole('registrar'));
+  router.use(requireAnyRole('registrar', 'admin'));
 
   router.get('/applications', asyncHandler(controller.applicationsReport));
 

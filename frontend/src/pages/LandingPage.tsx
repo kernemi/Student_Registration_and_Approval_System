@@ -62,7 +62,7 @@ export function LandingPage() {
 
   return (
     <div className="min-h-screen bg-[#F0FDFA] text-[#1F2937]">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
         <Link to="/" className="flex items-center gap-3 no-underline">
           <BrandMark />
           <div>
@@ -76,7 +76,7 @@ export function LandingPage() {
       </header>
 
       <main>
-        <section className="mx-auto grid w-full max-w-6xl gap-10 px-6 pb-16 pt-8 lg:grid-cols-2 lg:items-center lg:pb-24 lg:pt-14">
+        <section className="mx-auto grid w-full max-w-6xl gap-10 px-4 pb-14 pt-6 sm:px-6 lg:grid-cols-2 lg:items-center lg:pb-24 lg:pt-14">
           <div>
             <p className="inline-flex items-center rounded-full border border-teal-200 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#0D9488]">
               Admissions made simple
@@ -153,7 +153,7 @@ export function LandingPage() {
                   </div>
                 ))}
               </div>
-              <div className="mt-6 grid grid-cols-3 gap-3">
+              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="rounded-xl bg-[#F0FDFA] p-3">
                   <p className="m-0 text-xs text-slate-500">Applications</p>
                   <p className="m-0 mt-1 text-lg font-bold text-[#134E4A]">1</p>
@@ -172,7 +172,7 @@ export function LandingPage() {
         </section>
 
         <section className="border-y border-teal-100/80 bg-white/70">
-          <div className="mx-auto w-full max-w-6xl px-6 py-16">
+          <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
             <div className="max-w-2xl">
               <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#0D9488]">Why students choose it</p>
               <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#134E4A]">Built for a smooth registration experience.</h2>
@@ -191,7 +191,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section id="how-it-works" className="mx-auto w-full max-w-6xl px-6 py-16">
+        <section id="how-it-works" className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
           <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#0D9488]">How it works</p>
@@ -216,8 +216,8 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="px-6 pb-20">
-          <div className="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-6 rounded-[2rem] bg-[#134E4A] px-8 py-10 text-white sm:flex-row sm:items-center">
+        <section className="px-4 pb-16 sm:px-6 sm:pb-20">
+          <div className="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-6 rounded-[2rem] bg-[#134E4A] px-6 py-8 text-white sm:flex-row sm:items-center sm:px-8 sm:py-10">
             <div>
               <h2 className="m-0 text-2xl font-bold tracking-tight">Ready to begin?</h2>
               <p className="mt-2 text-sm text-teal-100">Sign in to manage your application or review student submissions.</p>
@@ -229,9 +229,9 @@ export function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-teal-100/80 px-6 py-6">
+      <footer className="border-t border-teal-100/80 px-4 py-6 sm:px-6">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <p className="m-0">UniFlow</p>
+          <p className="m-0">UniFlow · Student Registration &amp; Approval System</p>
           <p className="m-0">Secure. Simple. Transparent.</p>
         </div>
       </footer>

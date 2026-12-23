@@ -19,7 +19,7 @@ DO $$
 DECLARE n integer;
 BEGIN
   SELECT count(*) INTO n FROM auth.users;
-  IF n <> 7 THEN RAISE EXCEPTION 'auth.users: expected 7 rows, got %', n; END IF;
+  IF n <> 8 THEN RAISE EXCEPTION 'auth.users: expected 8 rows, got %', n; END IF;
 
   SELECT count(*) INTO n FROM applications.applications;
   IF n <> 11 THEN RAISE EXCEPTION 'applications: expected 11 rows, got %', n; END IF;
@@ -39,13 +39,15 @@ BEGIN
   SELECT count(*) INTO n FROM notifications.notifications;
   IF n <> 2 THEN RAISE EXCEPTION 'notifications: expected 2 rows, got %', n; END IF;
 
-  -- 4 students + 2 registrars + 1 admin
+  -- 4 students + 2 registrars + 1 admin + 1 it
   SELECT count(*) INTO n FROM auth.users WHERE role = 'student';
   IF n <> 4 THEN RAISE EXCEPTION 'expected 4 students, got %', n; END IF;
   SELECT count(*) INTO n FROM auth.users WHERE role = 'registrar';
   IF n <> 2 THEN RAISE EXCEPTION 'expected 2 registrars, got %', n; END IF;
   SELECT count(*) INTO n FROM auth.users WHERE role = 'admin';
   IF n <> 1 THEN RAISE EXCEPTION 'expected 1 admin, got %', n; END IF;
+  SELECT count(*) INTO n FROM auth.users WHERE role = 'it';
+  IF n <> 1 THEN RAISE EXCEPTION 'expected 1 it, got %', n; END IF;
 END
 $$;
 

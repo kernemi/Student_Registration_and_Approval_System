@@ -67,6 +67,26 @@ const REVIEW_EVENT_BY_DECISION: Record<ReviewDecision, Event> = {
   return: 'return',
 };
 
+const updateSettingsSchema = z.object({
+  registration_fee_amount: z.number().positive().max(1_000_000).optional(),
+  active_semester: z.string().trim().min(1).max(40).optional(),
+  departments: z.array(z.string().trim().min(1).max(80)).min(1).max(50).optional(),
+});
+
+export interface SystemSettingsView {
+  registration_fee_amount: number;
+  active_semester: string;
+  departments: string[];
+  updated_at: string;
+}
+
+const DEFAULT_SETTINGS: SystemSettingsView = {
+  registration_fee_amount: 1500,
+  active_semester: '2026-Fall',
+  departments: ['Software Engineering', 'Computer Science', 'Electrical Engineering'],
+  updated_at: new Date().toISOString(),
+};
+
 export interface ApplicationsServiceOptions {
   now?: () => Date;
   eventPublisher?: EventPublisher;
@@ -254,16 +274,60 @@ export class ApplicationsService {
     return toApplicationView(updated);
   }
 
+  async getSettings(): Promise<SystemSettingsView> {
+    if (!this.applications.getSettings) {
+      return {
+        ...DEFAULT_SETTINGS,
+        registration_fee_amount: this.options.feeAmount ?? DEFAULT_SETTINGS.registration_fee_amount,
+      };
+    }
+    const s = await this.applications.getSettings();
+    return {
+      registration_fee_amount: s.registrationFeeAmount,
+      active_semester: s.activeSemester,
+      departments: s.departments,
+      updated_at: s.updatedAt.toISOString(),
+    };
+  }
+
+  async updateSettings(input: unknown): Promise<SystemSettingsView> {
+    if (!this.applications.updateSettings) {
+      throw new HttpError(500, 'SETTINGS_UNAVAILABLE', 'Settings storage is not configured');
+    }
+    const body = updateSettingsSchema.parse(input);
+    const updated = await this.applications.updateSettings({
+      registrationFeeAmount: body.registration_fee_amount,
+      activeSemester: body.active_semester,
+      departments: body.departments,
+    });
+    return {
+      registration_fee_amount: updated.registrationFeeAmount,
+      active_semester: updated.activeSemester,
+      departments: updated.departments,
+      updated_at: updated.updatedAt.toISOString(),
+    };
+  }
+
   private async createApprovalFee(record: ApplicationRecord): Promise<void> {
     const { feeClient, feeAmount = 1500, feeDescription = 'Registration fee' } =
       this.options;
     if (!feeClient) return;
 
+    let amount = feeAmount;
+    if (this.applications.getSettings) {
+      try {
+        const settings = await this.applications.getSettings();
+        amount = settings.registrationFeeAmount;
+      } catch {
+        amount = feeAmount;
+      }
+    }
+
     try {
       await feeClient.createFee({
         studentId: record.studentId,
         applicationId: record.id,
-        amount: feeAmount,
+        amount,
         description: feeDescription,
       });
     } catch (error) {
@@ -310,7 +374,11 @@ export class ApplicationsService {
   ): Promise<ApplicationRecord> {
     const record = await this.applications.findById(id);
     if (!record) throw notFound();
-    if (principal.role !== 'registrar' && record.studentId !== principal.id) {
+    if (
+      principal.role !== 'registrar' &&
+      principal.role !== 'admin' &&
+      record.studentId !== principal.id
+    ) {
       throw forbidden();
     }
     return record;

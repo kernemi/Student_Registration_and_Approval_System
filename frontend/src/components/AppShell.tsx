@@ -6,7 +6,7 @@ import { NotificationsBell } from './NotificationsBell.js';
 
 const navLinkClasses = ({ isActive }: { isActive: boolean }) =>
   [
-    'rounded-lg px-3 py-2 text-sm font-semibold transition-colors',
+    'whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-colors',
     isActive ? 'bg-teal-50 text-[#134E4A]' : 'text-slate-500 hover:bg-[#F0FDFA] hover:text-[#1F2937]',
   ].join(' ');
 
@@ -47,7 +47,7 @@ export function AppShell() {
   return (
     <div className="flex min-h-screen flex-col bg-[#F0FDFA]">
       <header className="sticky top-0 z-30 border-b border-teal-100/80 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-4 px-6 py-3">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-3 px-4 py-3 sm:gap-4 sm:px-6">
           <Link to="/" className="flex items-center gap-3 no-underline">
             <BrandMark />
             <div className="leading-tight">
@@ -57,9 +57,15 @@ export function AppShell() {
           </Link>
 
           {user && (
-            <nav className="flex items-center gap-1" aria-label="Primary">
+            <nav className="flex flex-wrap items-center gap-1" aria-label="Primary">
               <NavLink to={homePathForRole(user.role)} end className={navLinkClasses}>
-                {user.role === 'admin' ? 'Admin' : user.role === 'registrar' ? 'Queue' : 'Dashboard'}
+                {user.role === 'admin'
+                  ? 'Admin'
+                  : user.role === 'it'
+                    ? 'IT Console'
+                    : user.role === 'registrar'
+                      ? 'Queue'
+                      : 'Dashboard'}
               </NavLink>
               {user.role === 'student' && (
                 <>
@@ -71,7 +77,7 @@ export function AppShell() {
                   </NavLink>
                 </>
               )}
-              {user.role === 'registrar' && (
+              {(user.role === 'registrar' || user.role === 'admin') && (
                 <NavLink to="/registrar/reports" className={navLinkClasses}>
                   Reports
                 </NavLink>
@@ -96,13 +102,13 @@ export function AppShell() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
         <Outlet />
       </main>
 
-      <footer className="border-t border-teal-100/80 bg-white/60 px-6 py-5">
+      <footer className="border-t border-teal-100/80 bg-white/60 px-4 py-5 sm:px-6">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-1 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <p className="m-0">UniFlow</p>
+          <p className="m-0">UniFlow · Student Registration &amp; Approval System</p>
           <p className="m-0">Need help? Contact your registrar office.</p>
         </div>
       </footer>

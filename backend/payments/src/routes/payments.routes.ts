@@ -39,6 +39,20 @@ export function createPaymentsRouter(options: PaymentsRouterOptions): Router {
     asyncHandler(controller.getFeeReceipt),
   );
 
+  router.get(
+    '/admin/overview',
+    requireAuth({ secret: jwtSecret }),
+    requireRole('admin'),
+    asyncHandler(controller.adminOverview),
+  );
+
+  router.post(
+    '/admin/verify',
+    requireAuth({ secret: jwtSecret }),
+    requireRole('admin'),
+    asyncHandler(controller.adminVerify),
+  );
+
   router.post(
     '/checkout',
     requireAuth({ secret: jwtSecret }),
