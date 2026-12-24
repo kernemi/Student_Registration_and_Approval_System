@@ -1,0 +1,22 @@
+{
+  "installCommand": "npm ci --workspace @uniflow/front --include-workspace-root --no-audit --no-fund",
+  "buildCommand": "npm run build:front",
+  "outputDirectory": "frontend/dist",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/((?!assets/).*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, no-cache, must-revalidate"
+        }
+      ]
+    }
+  ]
+}
